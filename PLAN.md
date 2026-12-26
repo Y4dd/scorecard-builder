@@ -47,6 +47,7 @@ Decisions up to the end of Phase 0 are in [`docs/decisions/kickoff.md`](docs/dec
 - 2026-12-26: **People keep their places while a slider moves,** and the list re-sorts when it is let go, so one person can be followed. The user judges it in P1-T5's taste check.
 - 2026-12-26: **The volume warning sits below the sliders** (P1-T3), because it can come and go as they move, and nothing above a slider may change height.
 - 2026-12-26: **The printed page is nearly full** with ten people and five marks (P1-T3). Anything Phase 3 adds to it must replace something or be made smaller.
+- 2026-12-26: **A slider moved by hand lands on whole percents,** while the other weights keep tenths (P1-T5). Once a slider left on a tenth is moved, only Reset restores the start.
 
 ---
 

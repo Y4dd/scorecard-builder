@@ -246,7 +246,7 @@ Helpers are in `e2e/helpers.ts`, fixtures in `e2e/fixtures.ts`.
 | Helper | What it does | Tested by | First used on a real feature |
 |---|---|---|---|
 | `readPayouts(page)` | The payout table as shown: a list of cells per person, then the total cost | `compare.spec.ts` | today |
-| `moveSlider(page, 'Tickets closed', 27.5)` | Sets a slider to a percentage | `compare.spec.ts` | today |
+| `moveSlider(page, 'Tickets closed', 28)` | Sets a slider to a percentage | `compare.spec.ts` | today |
 | `accessibilityProblems(page)` | Runs the accessibility engine on the page as it is now | `accessibility.spec.ts` | today, then P0-T7 |
 | `buildScenario(people, changes)` | A scenario from short rows, `['Ada Moss', 100, null, 4.7]`; null leaves a result out | `fixtures.spec.ts`, through `compare()` | P2-T1 |
 | `goodCsv`, `badCsvs` | The sample team as a file with `actual_payout`, and one file per rejection rule with the row and column the message must name | `fixtures.spec.ts` | P2-T5 |
