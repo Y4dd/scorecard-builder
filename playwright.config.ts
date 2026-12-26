@@ -1,0 +1,29 @@
+import { createHash } from 'node:crypto'
+import { defineConfig, devices } from '@playwright/test'
+
+// A port per worktree (4200 to 4999, none blocked by a browser), so sessions testing at the same
+// time never open each other's build.
+const hash = createHash('sha1')
+  .update(import.meta.dirname)
+  .digest()
+  .readUInt16BE(0)
+const port = 4200 + (hash % 800)
+const url = `http://127.0.0.1:${port}`
+
+export default defineConfig({
+  testDir: 'e2e',
+  forbidOnly: !!process.env.CI,
+  // The HTML reporter starts a web server when a test fails.
+  reporter: 'list',
+  use: { baseURL: url },
+  projects: [
+    { name: 'chromium', use: devices['Desktop Chrome'] },
+    { name: 'firefox', use: devices['Desktop Firefox'] },
+    { name: 'webkit', use: devices['Desktop Safari'] },
+  ],
+  webServer: {
+    command: `npm run build && npx vite preview --host 127.0.0.1 --port ${port} --strictPort`,
+    url,
+    reuseExistingServer: false,
+  },
+})

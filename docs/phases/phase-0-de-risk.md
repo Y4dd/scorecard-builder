@@ -24,12 +24,14 @@ The question: how must weights, scores and money be held so that every payout ma
 
 **Acceptance.** Automated: a seeded random test finds no payout that differs from the exact one, or from one recomputed from the figures as they will be shown; the 130 tickets, 62%, 4.1 row gives $280.00 both ways; the 120 tickets, 60%, 4.2 rating case totals exactly 50; rescaled weights always total 100 and are never negative or NaN. Manual (the user): none.
 
-### P0-T2: Stack and the real check
+### P0-T2: Stack and the real check [done 2026-12-26]
 **Depends on:** none. **Model:** Sonnet.
 
 Set up the pinned stack from `docs/architecture.md`, `dev`, `build` and `e2e` scripts, a `.gitignore` (include `local/`, `dist/` and test output), and the LICENSE file (MIT, copyright Y4dd). Replace the placeholder `check` with typecheck, lint, format check, unit tests and `test:scripts`. The unit tests cover `src/**/*.test.ts`. Pin the Node version for `mise`.
 
 **Acceptance.** Automated: `npm ci` on a clean clone sets the hooks path; `check` passes, and fails on a planted type error, lint error, format error and failing test; `build` writes `dist/`; one e2e test opens the built page in three engines; no installed package falls outside the license rule. Manual (the user): none.
+
+**Built:** versions as `docs/architecture.md` pins them; Node is pinned in `mise.toml`. No `vite.config.ts`, because Vite reads the Preact JSX settings from `tsconfig.json`. Biome follows the style the scripts already had, and warnings fail it. The license rule is a script test, so `check` enforces it. Each worktree gets its own e2e port. Details are in `docs/decisions/phase-0.md`.
 
 ### P0-T3: CI, the gated release and real Safari
 **Depends on:** P0-T2. **Model:** Opus.

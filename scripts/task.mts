@@ -26,7 +26,7 @@ const sectionOf = (id: string, docs: Doc[]) => {
 export function taskContext(id: string, docs: Doc[]): string {
   const own = sectionOf(id, docs)
   if (!own) throw new Error(`No section for ${id} in docs/phases/`)
-  const file = docs.find((d) => d.text.includes(own))!
+  const file = docs.find((d) => d.text.includes(own)) as Doc
   const tasksAt = file.text.search(/^## Tasks/m)
   if (tasksAt < 0) throw new Error(`${file.file} has no "## Tasks" heading`)
   const intro = file.text.slice(0, tasksAt).replace(/\s*---\s*$/, '')

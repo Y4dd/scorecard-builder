@@ -18,7 +18,8 @@ describe('summarize', () => {
   open: P2-T2 (not started), P2-T3 (built)
 
 Manual checks waiting:
-- P2-T3: must-pass 1, 2 · taste 3 · blocks none · Chrome · 5 min`)
+- P2-T3: must-pass 1, 2 · taste 3 · blocks none · Chrome · 5 min`,
+    )
   })
 
   it('marks a taste-only check at least 7 days old as expired, never a must-pass one', () => {
@@ -37,15 +38,14 @@ Manual checks waiting:
       new Date('2026-12-05'),
     )
     assert.ok(
-      out.includes(
-        'P1-T1: taste 1 · blocks none · Chrome · 3 min — EXPIRED (taste only, 8 days)',
-      ),
+      out.includes('P1-T1: taste 1 · blocks none · Chrome · 3 min — EXPIRED (taste only, 8 days)'),
     )
     assert.equal(out.match(/EXPIRED/g)?.length, 1)
   })
 
   it('says when nothing waits', () => {
-    assert.equal(summarize([{ file: 'phase-3.md', text: '### P3-T1: Lane' }], []),
+    assert.equal(
+      summarize([{ file: 'phase-3.md', text: '### P3-T1: Lane' }], []),
       'phase-3.md: 1 not started\n\nManual checks waiting: none',
     )
   })

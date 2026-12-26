@@ -1,11 +1,34 @@
 {
   "name": "scorecard-builder",
   "private": true,
+  "license": "MIT",
+  "type": "module",
   "scripts": {
     "status": "node scripts/status.mts",
     "task": "node scripts/task.mts",
-    "test:scripts": "node --test scripts/status.test.mts scripts/task.test.mts",
-    "check": "npm run test:scripts",
+    "test:scripts": "node --test \"scripts/*.test.mts\"",
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc",
+    "lint": "biome ci --error-on-warnings",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "check": "npm run typecheck && npm run lint && npm test && npm run test:scripts",
+    "e2e": "playwright test",
     "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "papaparse": "5.7.2",
+    "preact": "11.3.0",
+    "valibot": "1.6.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/papaparse": "5.5.3",
+    "accessibility-checker-engine": "4.0.36",
+    "typescript": "7.1.2",
+    "vite": "7.3.8"
   }
 }
