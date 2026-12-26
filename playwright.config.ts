@@ -20,6 +20,8 @@ export default defineConfig({
     { name: 'chromium', use: devices['Desktop Chrome'] },
     { name: 'firefox', use: devices['Desktop Firefox'] },
     { name: 'webkit', use: devices['Desktop Safari'] },
+    // The installed Edge, for printing only: otherwise it is the same engine as Chromium.
+    { name: 'edge', testMatch: 'print.spec.ts', use: { channel: 'msedge' } },
   ],
   webServer: {
     command: `npm run build && npx vite preview --host 127.0.0.1 --port ${port} --strictPort`,

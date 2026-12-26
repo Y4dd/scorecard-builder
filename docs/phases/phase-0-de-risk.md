@@ -44,12 +44,14 @@ A workflow that runs `check` and `e2e` in three engines on every push to `main`.
 
 **Built:** real Safari works on GitHub's `macos-15` machines but not on `macos-26`, which never draws the page, so the release builds on `macos-15` and opens that build in Safari before publishing it. Safari runs per release, not per push, so a bad update to GitHub's Mac image can't turn every push red. The release takes a commit SHA instead of the newest commit, so it publishes the one the user approved. CI also runs on docs-only pushes, because the release needs a passed run for its exact commit. The gate is a script of its own, so it was tried without starting the release. `e2e/safari.mts` sends WebDriver requests itself, which saves a dependency. Details, and what Safari can't cover, are in `docs/decisions/phase-0.md`.
 
-### P0-T4: Spike: the Compare page on screen and on paper
+### P0-T4: Spike: the Compare page on screen and on paper [done 2026-12-26]
 **Depends on:** P0-T1, P0-T2. **Model:** Opus.
 
 The thinnest real slice: `src/types.ts`, `src/data/sampleScenario.ts` with the table in `docs/decisions/kickoff.md`, and a plain Compare page with ten people, an SVG chart sorted by difference, totals, a slider per weight and the "models, doesn't decide" notice, since P0-T5 publishes it. Its score and payout code goes in `src/logic/` and covers only the sample's two plans; P1-T1 extends it. The questions: does our own SVG do the job, or is a chart library needed? How long does a slider move take to update every payout? Does it print on one page, on Letter and A4, in Chrome, Edge and Firefox? Playwright makes PDFs only in Chromium, so find how Firefox can be automated, or record that it can't.
 
 **Acceptance.** Automated: the page shows the ten payouts and both totals from the kickoff table; the PDF page count is 1 on Letter and A4 in Chromium and Edge; the time a slider move takes is measured and recorded (target 100 ms on this PC), and the test allows a loose 500 ms so CI doesn't flake; the same page works at phone width. Manual (the user): none.
+
+**Built:** our own SVG is enough, so no chart library: its positions are percentages, which keeps the text readable on a phone. A slider move redraws everything in 4 to 29 ms, mostly waiting for the next frame. The page prints on one sheet of Letter and A4 in Chromium, Edge and Firefox, and a test checks all three; Firefox prints over WebDriver BiDi, with no new package. WebKit can't be automated for printing, so Safari's is unchecked. Totals show up to 4 decimals, so the total shown is the total used. `src/types.ts` leaves out the "actual payouts" plan until P1-T1 writes its payout code. Reset, explanations and gain and loss counts are left to Phase 1. Details are in `docs/decisions/phase-0.md`.
 
 ### P0-T5: Spike: the live address and the data rule
 **Depends on:** P0-T3, P0-T4. **Model:** Opus.

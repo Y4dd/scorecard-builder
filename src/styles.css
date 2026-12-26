@@ -1,0 +1,162 @@
+/* Plain on purpose: the theme is P0-T7. */
+body {
+  margin: 0;
+  font:
+    16px / 1.4 system-ui,
+    sans-serif;
+  color: #191919;
+  background: #fff;
+}
+
+main {
+  box-sizing: border-box;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+h1,
+h2,
+h3,
+p,
+figure {
+  margin: 0 0 8px;
+}
+
+h1 {
+  font-size: 24px;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+h3,
+caption {
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.notice {
+  padding: 8px 0;
+  border-block: 1px solid #767676;
+}
+
+.weights,
+figure {
+  margin-block: 16px;
+}
+
+.weight {
+  display: grid;
+  grid-template-columns: 9em 1fr 3.5em;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+}
+
+.weight span,
+td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.weight input {
+  width: 100%;
+  margin: 0;
+}
+
+.chart {
+  display: block;
+  font-size: 13px;
+}
+
+.chart text {
+  fill: #191919;
+}
+
+.chart .difference {
+  text-anchor: end;
+}
+
+.chart .tick {
+  text-anchor: middle;
+}
+
+/* Light against dark, so the plans can be told apart without color, on paper too. */
+.bar-0 {
+  fill: #8c8c8c;
+}
+
+.bar-1 {
+  fill: #1d4f91;
+}
+
+.grid {
+  stroke: #d0d0d0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th,
+td {
+  padding: 4px 3px;
+  border-bottom: 1px solid #d0d0d0;
+}
+
+th {
+  text-align: right;
+}
+
+th:first-child {
+  text-align: left;
+}
+
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  body {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  table {
+    font-size: 12px;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .screen-only {
+    display: none;
+  }
+
+  .weights,
+  figure {
+    margin-block: 8px;
+  }
+
+  .weight {
+    display: inline-block;
+    min-height: 0;
+    margin-right: 24px;
+  }
+
+  .weight span {
+    margin-left: 6px;
+  }
+
+  th,
+  td {
+    padding-block: 2px;
+  }
+}

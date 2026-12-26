@@ -1,0 +1,129 @@
+import { expect, type Page, test } from '@playwright/test'
+import { compareCopy } from '../src/copy/compare.ts'
+
+// Worked out outside the app: the table in docs/decisions/kickoff.md, then the same sums at 50/25/25.
+const AT_START = [
+  ['Priya Nair', '88', '$0.00', '$440.00', '+$440.00'],
+  ['Luis Ortega', '81.5', '$0.00', '$407.50', '+$407.50'],
+  ['Eva Lind', '77', '$0.00', '$385.00', '+$385.00'],
+  ['Sam Okafor', '45', '$0.00', '$0.00', '$0.00'],
+  ['Alex Kim', '11.5', '$0.00', '$0.00', '$0.00'],
+  ['Noor Hassan', '93.5', '$500.00', '$467.50', '−$32.50'],
+  ['Mei Tan', '77.5', '$500.00', '$387.50', '−$112.50'],
+  ['Dana Reyes', '57', '$500.00', '$285.00', '−$215.00'],
+  ['Tom Walsh', '56', '$500.00', '$280.00', '−$220.00'],
+  ['Jordan Blake', '42', '$500.00', '$0.00', '−$500.00'],
+  ['Total cost', '', '$2,500.00', '$2,652.50', '+$152.50'],
+]
+const TICKETS_AT_50 = [
+  ['Priya Nair', '81.6667', '$0.00', '$408.33', '+$408.33'],
+  ['Luis Ortega', '79.5833', '$0.00', '$397.92', '+$397.92'],
+  ['Eva Lind', '66.25', '$0.00', '$331.25', '+$331.25'],
+  ['Sam Okafor', '43.75', '$0.00', '$0.00', '$0.00'],
+  ['Alex Kim', '13.75', '$0.00', '$0.00', '$0.00'],
+  ['Noor Hassan', '91.25', '$500.00', '$456.25', '−$43.75'],
+  ['Mei Tan', '79.1667', '$500.00', '$395.83', '−$104.17'],
+  ['Tom Walsh', '66.6667', '$500.00', '$333.33', '−$166.67'],
+  ['Dana Reyes', '63.3333', '$500.00', '$316.67', '−$183.33'],
+  ['Jordan Blake', '52.5', '$500.00', '$262.50', '−$237.50'],
+  ['Total cost', '', '$2,500.00', '$2,902.08', '+$402.08'],
+]
+
+const tableRows = (page: Page) =>
+  page
+    .locator('tbody tr, tfoot tr')
+    .evaluateAll((rows) => rows.map((row) => [...row.children].map((cell) => cell.textContent)))
+
+/** Each person's name, bar lengths turned back into dollars, and difference, as the chart draws them. */
+const chartRows = (page: Page) =>
+  page.locator('.chart').evaluate((chart) => {
+    const width = (el: Element) => el.getBoundingClientRect().width
+    const grid = [...chart.querySelectorAll('.grid')].map((line) => line.getBoundingClientRect().x)
+    const dollar = (grid[grid.length - 1] - grid[0]) / 600
+    return [...chart.querySelectorAll('.person')].map((person) => {
+      const [name, difference] = [...person.querySelectorAll('text')].map(
+        (text) => text.textContent,
+      )
+      const bars = [...person.querySelectorAll('rect')].map((bar) => width(bar) / dollar)
+      return { name, bars, difference }
+    })
+  })
+
+async function expectFigures(page: Page, expected: string[][]) {
+  await expect.poll(() => tableRows(page)).toEqual(expected)
+  const chart = await chartRows(page)
+  expect(chart.map((row) => [row.name, row.difference])).toEqual(
+    expected.slice(0, -1).map((row) => [row[0], row[4]]),
+  )
+  for (const [i, { name, bars }] of chart.entries()) {
+    for (const plan of [0, 1]) {
+      const paid = Number(expected[i][2 + plan].replace('$', ''))
+      expect(Math.abs(bars[plan] - paid), `${name}, bar ${plan}`).toBeLessThan(5)
+    }
+  }
+}
+
+for (const [device, width, height] of [
+  ['laptop', 1280, 720],
+  ['phone', 375, 812],
+] as const) {
+  test.describe(`on a ${device}`, () => {
+    test.use({ viewport: { width, height } })
+
+    test('the sample shows every payout, both totals and the notice', async ({ page }) => {
+      await page.goto('/')
+      await expectFigures(page, AT_START)
+      await expect(page.getByRole('note')).toHaveText(compareCopy.notice)
+      await expect(page.getByRole('note')).toBeVisible()
+      await page.emulateMedia({ media: 'print' })
+      await expect(page.getByRole('note')).toBeVisible()
+    })
+
+    test('moving a slider updates every figure, and nothing runs off the side', async ({
+      page,
+    }) => {
+      await page.goto('/')
+      const slider = page.getByRole('slider', { name: 'Tickets closed' })
+      await slider.fill('500')
+      await expectFigures(page, TICKETS_AT_50)
+      await expect(page.locator('.weight span')).toHaveText(['50%', '25%', '25%'])
+      await expect(slider).toHaveAttribute('aria-valuetext', '50%')
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(overflow).toBe(0)
+
+      await slider.press('ArrowRight')
+      await expect(page.locator('.weight span')).toHaveText(['50.1%', '25%', '24.9%'])
+      await slider.fill('400')
+      await expectFigures(page, AT_START)
+    })
+  })
+}
+
+test('a slider move redraws every payout quickly', async ({ page, browserName }) => {
+  await page.goto('/')
+  // Timed inside the page, from the slider's event to just after the next frame is drawn.
+  const times = await page.evaluate(async () => {
+    const slider = document.querySelector<HTMLInputElement>('input[type=range]')
+    const cost = document.querySelector('tfoot td:nth-child(4)')
+    if (!slider || !cost) throw new Error('The page has no slider or no total cost')
+    const taken: number[] = []
+    for (let i = 0; i < 30; i++) {
+      const before = cost.textContent
+      const start = performance.now()
+      slider.value = String(410 + i * 10)
+      slider.dispatchEvent(new Event('input', { bubbles: true }))
+      await new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
+      taken.push(performance.now() - start)
+      if (cost.textContent === before) throw new Error(`Move ${i} changed nothing`)
+    }
+    return taken.sort((a, b) => a - b)
+  })
+  const [median, slowest] = [times[15], times[29]]
+  console.log(
+    `${browserName}: slider move ${median.toFixed(1)} ms, slowest ${slowest.toFixed(1)} ms`,
+  )
+  // The target is 100 ms (docs/decisions/phase-0.md, P0-T4). The limit is loose so CI doesn't flake.
+  expect(median).toBeLessThan(500)
+})

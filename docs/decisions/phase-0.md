@@ -157,3 +157,46 @@ The errors that remain with whole units come from ties: 0.3 ÷ 12.8 is exactly 2
 - **Validation (P1-T1, P2):** a typed weight has at most 1 decimal, and a cap or minimum at most 4. Three equal measures are 33.4, 33.3 and 33.3. A goal equal to its baseline throws here, so check it first.
 - **Large bonuses:** 4 decimals make a payout move in steps of a millionth of the bonus, so $100,000 moves in steps of 10 cents. It still matches the screen.
 - **Tests:** `check` runs 100,000 payouts in about a second. Run `PAYOUT_CASES=1000000` after changing the maths.
+
+## P0-T4: The Compare page on screen and on paper (2026-12-26)
+
+**Answers:** our own SVG does the job, a slider move is well inside 100 ms, and the page prints on one sheet of Letter and A4 in Chrome, Edge and Firefox. Firefox's printing can be automated.
+
+**The chart needs no library** (`src/components/PayoutChart.tsx`, about 70 lines).
+- Positions across are percentages and heights are pixels, so it fits any width with no script, and its text stays 13px on a phone. (A `viewBox` drawn for a laptop scales its text down with the chart.)
+- One bar is light and the other dark, so the plans can be told apart without color. Bars are SVG shapes, so they print even with the browser's "background graphics" setting off.
+- The scale is the most either plan can pay one person ($600 in the sample), so it stays still while a slider moves.
+- Two limits are marked in the code for Phase 2: a name longer than about 14 letters runs into the bars on a phone, and the scale is cut in thirds, which is round for $600 but not for every amount.
+- Would change the answer: hover details, zooming, or a second kind of chart.
+
+**How long a slider move takes,** from the slider's event until the next frame is drawn, on the development PC (30 moves, ten people, all figures and the chart redrawn):
+
+| Engine | Middle value | Slowest | The work alone, average of 100 |
+|---|---|---|---|
+| Chromium | 17 ms | 18 ms | 0.6 ms |
+| Firefox | 4 ms | 6 ms | 0.8 ms |
+| WebKit | 29 ms | 48 ms | 1.1 ms |
+
+Most of the time is waiting for the next frame. `e2e/compare.spec.ts` prints the first two figures on every run and fails above 500 ms.
+
+**Printing,** with 12 mm margins set in the page's own print styles:
+
+| Browser | Letter | A4 | How it was checked |
+|---|---|---|---|
+| Playwright's Chromium 161 | 1 page | 1 page | `e2e/print.spec.ts` |
+| Edge 159, the installed one | 1 page | 1 page | `e2e/print.spec.ts`, project `edge` |
+| Playwright's Firefox 162 | 1 page | 1 page | `e2e/print.spec.ts` |
+| Chrome 159 and Firefox 153, the installed ones | 1 page | 1 page | once, by script |
+
+- In Chrome, Letter has about 80px of height to spare and A4 about 150px. Verdana and Courier New still fit on Letter, and at 375px wide on screen. If a later change uses that room up, the test fails.
+- **Firefox:** Playwright can't print from it, but Firefox takes print commands over WebDriver BiDi, its standard remote control. Playwright starts it with `--remote-debugging-port` and opens the page, then the test sends `browsingContext.print`. No new package. In Playwright's Firefox, BiDi hung when no page was open yet, and when asked to open one itself. The installed Firefox 153, started without Playwright, connected and printed from its own first tab.
+- **WebKit has no automated way to print here,** so the test is skipped there with that reason. Printing from Safari is unchecked.
+- These runs make a PDF directly. The browsers' print dialogs, with a person's own margins or scale, weren't tried.
+
+**For later tasks**
+- Playwright's `Desktop Edge` device is Chromium with Edge's name. The real Edge needs `channel: 'msedge'`. A PC without Edge fails the `edge` project.
+- `compare(scenario, weights)` in `src/logic/compare.ts` returns everything the screen shows. P1-T1 adds Incomplete people (a missing result throws today) and the "actual payouts" plan, which `src/types.ts` leaves out until then. P1-T2 adds the other comparison figures.
+- `src/types.ts` holds a weight as `weightTenths`, as P0-T1 proposed.
+- Totals show up to 4 decimals (88, 81.6667), because P0-T1 found that a total to one decimal beside a payout often gives a different payout.
+- Losses use a true minus sign (−$32.50), as the kickoff table does. Tests must look for that character, not a hyphen.
+- `slider.fill('500')` moves a slider in Playwright, in tenths of a percent.
