@@ -475,7 +475,29 @@ td .swatch {
 /* Where the sentence takes more than one line, its dotted words need room between them to be pressed. */
 @media screen and (max-width: 899px) {
   .rule {
-    line-height: 24px;
+    line-height: max(24px, 1.45em);
+  }
+}
+
+/* A table too wide for the window scrolls by itself, not the whole page. Its box takes in the empty
+   space at both sides, so less is cut off, and a focused name keeps its whole outline. */
+@media screen {
+  .scrolls {
+    padding-inline: 16px;
+    margin-inline: -16px;
+    overflow-x: auto;
+    container-type: inline-size;
+  }
+
+  /* Its sentences are never wider than the box, so only the figures need scrolling to. */
+  caption {
+    max-width: 100cqi;
+  }
+
+  /* Less the space at the end of their cell, so this changes nothing in a table that fits. */
+  .mark p,
+  .working td > div {
+    max-width: calc(100cqi - 4px);
   }
 }
 
@@ -733,12 +755,24 @@ th:first-child {
     padding-inline: 6px 0;
   }
 
+  /* The arrows hang in the page's margin, or total scores with four decimals push the last amounts out of
+     the window.
+     shortcut: at 320 pixels in Form, the table still scrolls after most moves. The squares are then out of
+     the window, and with a score of 100 or more with four decimals, so is the amounts' last digit. Make
+     the page's margin smaller there if anyone meets that */
+  .payouts tbody th button {
+    gap: 4px;
+    margin-left: -12px;
+    outline-offset: 1px;
+  }
+
   /* A row is as high as its button, and Timetable's would be under 24px. */
   tbody th {
     height: 24px;
   }
 
   th:first-child,
+  .mark td,
   .working td {
     padding-left: 0;
   }
@@ -812,12 +846,22 @@ th:first-child {
   }
 
   .weights {
-    position: sticky;
-    top: 16px;
     grid-row: 4 / span 4;
     grid-column: 1;
     align-self: start;
     margin-top: -16px;
+  }
+}
+
+/* Only where all of them fit, or the last ones would stay out of reach until the page's end. An em here
+   is the reader's own text size, and the sliders are up to 25 high.
+   shortcut: a touch screen's are up to 58 pixels higher, so with large text the last can be cut off
+   there, ask for more height if anyone meets that
+   shortcut: 25 is for the sample's three sliders, work it out again once a team can have more (P2) */
+@media screen and (min-width: 900px) and (min-height: 26em) {
+  .weights {
+    position: sticky;
+    top: 16px;
   }
 }
 

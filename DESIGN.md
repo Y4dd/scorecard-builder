@@ -130,10 +130,10 @@ It is for a laptop in an office by day, so it is light only.
 
 ## Layout
 
-- **Laptop (900px and wider):** at most 1040px of content. A 280px left column holds the result, then the sliders, which start just above the bars and stay in view while the right column scrolls. On the right are the costs, the notice, the chart and the payout table. In Form, all ten people of the sample, the sliders and the total cost fit in a 1366 by 650 window, with 2px to spare: a new line in the left column has to replace another.
+- **Laptop (900px and wider):** at most 1040px of content. A 280px left column holds the result, then the sliders, which start just above the bars and stay in view while the right column scrolls, unless large text makes them taller than the window. On the right are the costs, the notice, the chart and the payout table. In Form, all ten people of the sample, the sliders and the total cost fit in a 1366 by 650 window, with 2px to spare: a new line in the left column has to replace another.
 - **Narrower:** one column, in the order of the page's code: result, costs, notice, chart, sliders, table. The sliders sit right below the bars they change.
 - **Nothing above a slider changes height while it moves.** Text that can come and go with the weights, such as the volume warning, goes below the sliders.
-- **Phone:** tables drop to 13px, and to 12px under 375px. Nothing scrolls sideways at 360px.
+- **Phone:** tables drop to 13px, and to 12px under 375px. The arrows beside the names hang in the page's margin. With wide text spacing, large text or the longest scores, the payout table scrolls sideways by itself, and its sentences stay in the window. The page doesn't, apart from the Theme menu with the first two.
 - **Spacing:** 28px above a section, 4px between a heading and its hint, 5px above and below a table row.
 - **Paper:** sheet color, header band and panels disappear, because browsers leave backgrounds out. Nothing may depend on one. Bars and squares are SVG, so they print. Controls are left out (`.screen-only`), and their values print as text. The result prints beside the costs and the notice, and the chart is drawn at 88%. The page is nearly full with ten people and five marks, so a new part must earn its space.
 

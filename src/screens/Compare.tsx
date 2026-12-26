@@ -123,49 +123,51 @@ export function Compare({ scenario }: { scenario: Scenario }) {
         </p>
       )}
 
-      <table class={sortedBy === weighting ? 'payouts' : 'payouts held'}>
-        <caption>
-          {compareCopy.table}
-          <span class="hint">
-            {workingCopy.hint} <span aria-hidden="true">{compareCopy.swatches}</span>
-          </span>
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">{compareCopy.person}</th>
-            <th scope="col">
-              <Term id="totalScore">{compareCopy.total}</Term>
-            </th>
-            {plans.map((plan, i) => (
-              <th scope="col" key={plan.id}>
-                <Swatch plan={i as 0 | 1} />
-                {plan.name}
+      <div class="scrolls">
+        <table class={sortedBy === weighting ? 'payouts' : 'payouts held'}>
+          <caption>
+            {compareCopy.table}
+            <span class="hint">
+              {workingCopy.hint} <span aria-hidden="true">{compareCopy.swatches}</span>
+            </span>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">{compareCopy.person}</th>
+              <th scope="col">
+                <Term id="totalScore">{compareCopy.total}</Term>
               </th>
-            ))}
-            <th scope="col">{compareCopy.difference}</th>
-          </tr>
-        </thead>
-        {people.map((person) => (
-          <PersonRows
-            key={person.performer.id}
-            person={person}
-            plans={plans}
-            weights={weighting.weights}
-          />
-        ))}
-        <tfoot>
-          <tr>
-            <th scope="row">{compareCopy.cost}</th>
-            <td />
-            <td>{money(costs[0])}</td>
-            <td>{money(costs[1])}</td>
-            <td>
-              {change(costs[1] - costs[0])}
-              <Swatch plan={undefined} />
-            </td>
-          </tr>
-        </tfoot>
-      </table>
+              {plans.map((plan, i) => (
+                <th scope="col" key={plan.id}>
+                  <Swatch plan={i as 0 | 1} />
+                  {plan.name}
+                </th>
+              ))}
+              <th scope="col">{compareCopy.difference}</th>
+            </tr>
+          </thead>
+          {people.map((person) => (
+            <PersonRows
+              key={person.performer.id}
+              person={person}
+              plans={plans}
+              weights={weighting.weights}
+            />
+          ))}
+          <tfoot>
+            <tr>
+              <th scope="row">{compareCopy.cost}</th>
+              <td />
+              <td>{money(costs[0])}</td>
+              <td>{money(costs[1])}</td>
+              <td>
+                {change(costs[1] - costs[0])}
+                <Swatch plan={undefined} />
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
       <p class="hint marks">{compareCopy.marks}</p>
       <Explanations />
     </>
