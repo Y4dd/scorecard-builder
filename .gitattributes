@@ -5,3 +5,6 @@
 *.jpg binary
 *.wav binary
 *.mp3 binary
+# Saved by Excel, kept byte for byte.
+e2e/excel/*.csv -text
+e2e/excel/*.txt -text

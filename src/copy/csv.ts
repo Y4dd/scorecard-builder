@@ -1,0 +1,34 @@
+import type { CsvProblem } from '../store/csv.ts'
+
+// Every message about a CSV file, or pasted cells, that can't be read.
+
+/** Says where to look first, as "Row 3, Solved first time: ". */
+export function csvProblemText({ code, row, column, cell = '', mark }: CsvProblem) {
+  const place = [row && `Row ${row}`, column].filter(Boolean).join(', ')
+  const where = place && `${place}: `
+  const typed = `“${cell}”`
+  const money = column === 'bonus_opportunity' || column === 'actual_payout'
+  const messages: Record<CsvProblem['code'], string> = {
+    notText:
+      'This isn’t a CSV file. In Excel, choose Save As and then “CSV UTF-8”, or copy the cells and paste them here.',
+    noHeader:
+      'this row must hold the column names: name, role, bonus_opportunity, and the name of each measure.',
+    noPeople: 'There are no people in it, only column names.',
+    quotes: 'a quote mark (") here has no partner, so the cells can’t be told apart.',
+    unknownColumn: 'no measure has this name.',
+    missingColumn: 'this column is missing.',
+    columnTwice: 'there is more than one column with this name.',
+    outside: `${cell ? `${typed} is in a column without a name` : 'this row has more cells than row 1'}. If a number is split over two cells, write it without a comma, such as 1250.`,
+    blank: 'the amount is empty. Write 0 if there is none.',
+    notANumber: money
+      ? `${typed} isn’t an amount in dollars, such as 500.`
+      : `${typed} isn’t a number. If there is no result, leave the cell empty.`,
+    otherMark: `${typed} can’t be read. Decimals have a ${mark === ',' ? 'comma' : 'period'} in this file, as in ${mark === ',' ? '4,5' : '4.5'}.`,
+    twoMeanings: `${typed} could mean ${cell.replace(/[.,]/, '')} or ${cell.replace(',', '.')}. Write it without the mark, or with another number of decimals.`,
+    percentSign: `${typed} has a % sign, but this measure’s unit isn’t %. Take out the sign, or change the unit.`,
+    fraction: `${typed} could mean ${cell}%, or be how a spreadsheet holds a percentage (0.5 for 50%). Write it with a % sign.`,
+    negative: `${typed} is below $0.`,
+    cents: `${typed} has more than 2 decimals. Write it with 2 at most, such as ${mark === ',' ? '1250,00' : '1250.00'}.`,
+  }
+  return where + messages[code]
+}

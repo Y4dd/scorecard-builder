@@ -1,0 +1,351 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { badCsvs, goodCsv } from '../../e2e/fixtures.ts'
+import { csvProblemText } from '../copy/csv.ts'
+import { sampleScenario } from '../data/sampleScenario.ts'
+import { compare } from '../logic/compare.ts'
+import type { Measure } from '../types.ts'
+import { decodeCsv, readCsv } from './csv.ts'
+
+const { measures } = sampleScenario
+const [tickets, solved, rating] = measures
+
+function read(text: string, forMeasures: readonly Measure[] = measures) {
+  let ids = 0
+  return readCsv(text, forMeasures, () => `person-${++ids}`)
+}
+
+function team(text: string, forMeasures?: readonly Measure[]) {
+  const answer = read(text, forMeasures)
+  assert.ok('team' in answer, `refused: ${JSON.stringify(answer)}`)
+  return answer.team
+}
+
+/** Each problem as "row column code". */
+function problems(text: string, forMeasures?: readonly Measure[]) {
+  const answer = read(text, forMeasures)
+  assert.ok('problems' in answer, 'nothing was refused')
+  return answer.problems.map(({ row, column, code }) => [row, column, code].join(' '))
+}
+
+/** A line per person: name, role, bonus and actual payout in cents, then the results. */
+function lines(text: string) {
+  const { performers, results, payoutsCents } = team(text)
+  return performers.map(({ id, name, role, bonusOpportunityCents }) => [
+    name,
+    role,
+    bonusOpportunityCents,
+    payoutsCents?.[id],
+    ...measures.map(
+      (m) => results.find((r) => r.performerId === id && r.measureId === m.id)?.value ?? null,
+    ),
+  ])
+}
+
+const header = 'name,role,bonus_opportunity,Tickets closed,Solved first time,Customer rating'
+/** One person's file, with these cells for the bonus and the three results. */
+const one = (cells: string[], delimiter = ',') =>
+  [header.split(','), ['Ada Moss', 'Agent', ...cells]]
+    .map((row) => row.map((cell) => (cell.includes(delimiter) ? `"${cell}"` : cell)))
+    .map((row) => row.join(delimiter))
+    .join('\n')
+/** What that person's bonus in cents and results are read as. */
+const figures = (cells: string[], delimiter?: string) => {
+  const [[, , bonus, , ...results]] = lines(one(cells, delimiter))
+  return [bonus, ...results]
+}
+
+test('the sample team comes out with the payouts of the table in docs/decisions/kickoff.md', () => {
+  const { performers, results, payoutsCents } = team(goodCsv)
+  const { people, costs } = compare({ ...sampleScenario, performers, results }, [400, 300, 300])
+  const paid = people.map((p) => [p.performer.name, p.payouts[0] / 100, p.payouts[1] / 100])
+  assert.deepEqual(paid.sort(), [
+    ['Alex Kim', 0, 0],
+    ['Dana Reyes', 500, 285],
+    ['Eva Lind', 0, 385],
+    ['Jordan Blake', 500, 0],
+    ['Luis Ortega', 0, 407.5],
+    ['Mei Tan', 500, 387.5],
+    ['Noor Hassan', 500, 467.5],
+    ['Priya Nair', 0, 440],
+    ['Sam Okafor', 0, 0],
+    ['Tom Walsh', 500, 280],
+  ])
+  assert.deepEqual(costs, [250_000, 265_250])
+  // The file's actual_payout column holds what Plan A paid.
+  for (const { performer, payouts } of people) {
+    assert.equal(payoutsCents?.[performer.id], payouts[0], performer.name)
+  }
+})
+
+for (const { rule, row, column, csv } of badCsvs) {
+  // These two wait for P2-T1's name rule (src/store/csv.ts says so).
+  const todo = column === 'name'
+  test(`refused, with its row and column: ${rule}`, { todo }, () => {
+    const answer = read(csv)
+    assert.ok('problems' in answer)
+    assert.deepEqual(
+      answer.problems.map((problem) => [problem.row, problem.column]),
+      [[row, column]],
+    )
+    assert.ok(csvProblemText(answer.problems[0]).startsWith(`Row ${row}, ${column}: `))
+  })
+}
+
+test('everything wrong is listed at once, in the order of the rows', () => {
+  const csv = `name,role,bonus_opportunity,Tickets closed,tickets closed,Calls,Solved first time
+Ada Moss,Agent,,abc,1,1,62
+,Agent,500,100,1,1,n/a
+ada moss ,Agent,-1,100,1,1,62,extra`
+  assert.deepEqual(problems(csv), [
+    '1 tickets closed columnTwice',
+    '1 Calls unknownColumn',
+    '1 Customer rating missingColumn',
+    '2 bonus_opportunity blank',
+    '2 Tickets closed notANumber',
+    '3 Solved first time notANumber',
+    '4 bonus_opportunity negative',
+    '4 H outside',
+  ])
+})
+
+// Made by e2e/excel/make.ps1. The three have the same sheet in them.
+const excelTeam = [
+  ['Zoë Müller', 'Support agent', 125_000, 125_000, 1130, 62, 4.1],
+  ['José Núñez', 'Support agent (part time)', 50_000, 0, 100, 82, 4.7],
+  ['Siobhán O’Brien', 'Lead, evenings', 100_050, null, 95, 70, null],
+  ['René "Ren" Dubé', 'Support agent', 50_000, 50_000, 122, 58, 3.9],
+]
+const fromExcel = (file: string) => readFileSync(`e2e/excel/${file}`)
+
+test('the files are as Excel saved them, not rewritten by git', () => {
+  for (const file of ['csv-utf8.csv', 'csv-plain.csv']) {
+    assert.ok(fromExcel(file).includes('4.1,,\r\n'), file)
+  }
+  assert.ok(
+    fromExcel('csv-utf8.csv')
+      .subarray(0, 3)
+      .equals(Buffer.from([0xef, 0xbb, 0xbf])),
+  )
+  // The apostrophe in O’Brien, which only Windows-1252 has here.
+  assert.ok(fromExcel('csv-plain.csv').includes(0x92))
+})
+
+test('Excel’s "CSV UTF-8" and plain "CSV" are read', () => {
+  assert.deepEqual(lines(decodeCsv(fromExcel('csv-utf8.csv'))), excelTeam)
+  assert.deepEqual(lines(decodeCsv(fromExcel('csv-plain.csv'))), excelTeam)
+})
+
+test('cells with tabs between them are read, as in a paste', () => {
+  // The same cells as text with tabs, which Excel saves in UTF-16. The clipboard itself wasn't used.
+  const pasted = new TextDecoder('utf-16le').decode(fromExcel('unicode-text.txt'))
+  assert.deepEqual(lines(pasted), excelTeam)
+})
+
+test('a file that isn’t text is refused in one line', () => {
+  assert.deepEqual(problems(decodeCsv(fromExcel('unicode-text.txt'))), ['  notText'])
+  assert.deepEqual(problems('Tom Walsh,Support agent,500'), ['1  noHeader'])
+  assert.deepEqual(problems(''), ['1  noHeader'])
+  assert.deepEqual(problems(`${header}\n,,,,,\n`), ['  noPeople'])
+})
+
+test('Google Sheets’ format is read', () => {
+  // Written by hand: UTF-8 without a mark at the start, and quotes only where a cell needs them.
+  const csv = [
+    'name,role,bonus_opportunity,actual_payout,Tickets closed,Solved first time,Customer rating',
+    'Zoë Müller,Support agent,"$1,250.00","$1,250.00","1,130",62%,4.1',
+    'José Núñez,"Support agent\n(part time)",$500.00,$0.00,100,82%,4.7',
+    'Siobhán O’Brien,"Lead, evenings","$1,000.50",,95,70%,',
+    '"René ""Ren"" Dubé",Support agent,$500.00,$500.00,122,58%,3.9',
+  ].join('\r\n')
+  assert.deepEqual(lines(decodeCsv(new TextEncoder().encode(csv))), excelTeam)
+})
+
+test('rows are numbered as in the spreadsheet, past empty rows and line breaks in cells', () => {
+  const csv = `${header}\r\n"Ada\nMoss",Agent,500,100,62,4\r\n,,,,,\r\nBen Hale,Agent,500,abc,62,4\r\n`
+  assert.deepEqual(problems(csv), ['4 Tickets closed notANumber'])
+  // The line ends of a Mac's old format, and a mix.
+  assert.deepEqual(problems(csv.replaceAll('\r\n', '\r')), ['4 Tickets closed notANumber'])
+  assert.deepEqual(problems(csv.replace('\r\n', '\n')), ['4 Tickets closed notANumber'])
+})
+
+test('the columns can come in any order, in any letter case, with a line break', () => {
+  const csv =
+    'customer RATING,"Solved\nfirst  time",Name,tickets closed,Bonus_Opportunity,ROLE\n4.1,62,Ada Moss,130,500,'
+  assert.deepEqual(lines(csv), [['Ada Moss', '', 50_000, undefined, 130, 62, 4.1]])
+})
+
+test('a blank result leaves the result out, and isn’t 0', () => {
+  assert.deepEqual(figures(['500', '', ' ', '0']), [50_000, null, null, 0])
+  // The last cells of a row can be missing altogether.
+  assert.deepEqual(lines(`${header}\nAda Moss,Agent,500`)[0].slice(4), [null, null, null])
+})
+
+test('without an actual_payout column there are no payouts, and a blank cell is a blank one', () => {
+  assert.equal(team(one(['500', '1', '62', '4'])).payoutsCents, null)
+  const csv = 'name,role,bonus_opportunity,actual_payout\nAda Moss,Agent,500,\nBen Hale,Agent,500,0'
+  assert.deepEqual(team(csv, []).payoutsCents, { 'person-1': null, 'person-2': 0 })
+})
+
+test('amounts and numbers are read as a spreadsheet writes them', () => {
+  assert.deepEqual(figures([' $1,250.00 ', '1,130', '62%', '4.1']), [125_000, 1130, 62, 4.1])
+  assert.deepEqual(figures(['$1,234,567.8', '-1,130', '-0%', '.5']), [123_456_780, -1130, 0, 0.5])
+  // An accounting format's zero.
+  assert.deepEqual(figures([' $-   ', '0', '0', '0']), [0, 0, 0, 0])
+  // 8.29 * 100 is 828.9999999999999.
+  assert.deepEqual(figures(['8.29', '66.66666667', '62.12 %', '4']), [829, 66.66666667, 62.12, 4])
+})
+
+const refusedNumbers = [
+  ['-', 'notANumber'],
+  ['1.23457E+14', 'notANumber'],
+  ['#DIV/0!', 'notANumber'],
+  ['1,25,000', 'notANumber'],
+  ['0,125', 'otherMark'],
+  ['4,5', 'otherMark'],
+  ['1 130', 'notANumber'],
+  ['100\n130', 'notANumber'],
+  ['4-May', 'notANumber'],
+  ['130 tickets', 'notANumber'],
+  ['NaN', 'notANumber'],
+  ['Infinity', 'notANumber'],
+  ['0x10', 'notANumber'],
+  ['9'.repeat(400), 'notANumber'],
+  ['12345678901234567890', 'notANumber'],
+  ['62%', 'percentSign'],
+]
+for (const [cell, code] of refusedNumbers) {
+  test(`the result ${JSON.stringify(cell.slice(0, 12))} is refused: ${code}`, () => {
+    const csv = `${header}\nAda Moss,Agent,500,"${cell}",62,4.1`
+    assert.deepEqual(problems(csv), [`2 Tickets closed ${code}`])
+  })
+}
+
+const refusedAmounts = [
+  ['', 'blank'],
+  ['-', 'notANumber'],
+  ['€500', 'notANumber'],
+  ['10%', 'notANumber'],
+  ['-$500.00', 'negative'],
+  ['($500.00)', 'notANumber'],
+  ['500.005', 'cents'],
+  ['1.250', 'cents'],
+  ['500,00', 'otherMark'],
+  ['99999999999999.99', 'notANumber'],
+]
+for (const [cell, code] of refusedAmounts) {
+  test(`the amount "${cell}" is refused: ${code}`, () => {
+    assert.deepEqual(problems(one([cell, '130', '62', '4.1'])), [`2 bonus_opportunity ${code}`])
+  })
+}
+
+test('in a file with semicolons a comma is the decimal mark', () => {
+  assert.deepEqual(figures(['$1.250,50', '1.130', '62,5%', '4,1'], ';'), [125_050, 1130, 62.5, 4.1])
+  assert.deepEqual(figures(['500', '130', '62', '4,125'], ';'), [50_000, 130, 62, 4.125])
+  assert.deepEqual(problems(one(['500.00', '1,130.5', '62', '4.1'], ';')), [
+    '2 bonus_opportunity otherMark',
+    '2 Tickets closed otherMark',
+    '2 Customer rating otherMark',
+  ])
+  // Nothing else in the file shows which mark its numbers have.
+  assert.deepEqual(problems(one(['500', '1.130', '62', '4'], ';')), [
+    '2 Tickets closed twoMeanings',
+  ])
+})
+
+test('in pasted cells another number has to show which mark is the decimal one', () => {
+  assert.deepEqual(figures(['$1,250', '1,130', '62%', '4.1'], '\t'), [125_000, 1130, 62, 4.1])
+  assert.deepEqual(figures(['1.250,00', '1.130', '62%', '4'], '\t'), [125_000, 1130, 62, 4])
+  assert.deepEqual(figures(['500', '1,130', '62.5', '4.125'], '\t'), [50_000, 1130, 62.5, 4.125])
+  assert.deepEqual(problems(one(['500', '1,130', '62%', '4'], '\t')), [
+    '2 Tickets closed twoMeanings',
+  ])
+  assert.deepEqual(problems(one(['500', '130', '62%', '4.125'], '\t')), [
+    '2 Customer rating twoMeanings',
+  ])
+  assert.deepEqual(problems(one(['500.00', '130', '62%', '4,5'], '\t')), [
+    '2 Customer rating otherMark',
+  ])
+})
+
+test('a small number for a measure in % can be a fraction, so it needs its % sign', () => {
+  const cases = [
+    { baseline: 60, goal: 80, cells: ['0.62', '1', '-0.05'] },
+    { baseline: 5, goal: 1, cells: ['0.05', '0.8'] }, // an error rate
+    { baseline: 80, goal: 120, cells: ['0.95', '1.05', '1.2'] }, // a quota
+  ]
+  for (const { cells, ...range } of cases) {
+    for (const unit of ['%', '% solved', 'Percent']) {
+      const forMeasures = [tickets, { ...solved, ...range, unit }, rating]
+      const solvedAs = (cell: string) =>
+        team(one(['500', '130', cell, '4']), forMeasures).results[1].value
+      for (const cell of cells) {
+        const refused = problems(one(['500', '130', cell, '4']), forMeasures)
+        assert.deepEqual(refused, ['2 Solved first time fraction'], cell)
+        assert.equal(solvedAs(`${cell}%`), Number(cell))
+      }
+      assert.deepEqual(['0', '62', '112.5'].map(solvedAs), [0, 62, 112.5])
+    }
+  }
+})
+
+test('numbers that contradict the file’s decimal mark put the others in doubt', () => {
+  assert.deepEqual(problems(one(['500', '1.250', '62', '4,5'])), [
+    '2 Tickets closed twoMeanings',
+    '2 Customer rating otherMark',
+  ])
+  assert.deepEqual(problems(one(['500.00', '1,130', '62', '4.1'], ';')), [
+    '2 bonus_opportunity otherMark',
+    '2 Tickets closed twoMeanings',
+    '2 Customer rating otherMark',
+  ])
+  // With nothing to contradict it, the separator decides.
+  assert.deepEqual(figures(['500', '1,130', '62', '4'], ';'), [50_000, 1.13, 62, 4])
+  assert.deepEqual(figures(['500', '1.130', '62', '4']), [50_000, 1.13, 62, 4])
+})
+
+test('a number split by its comma is refused, naming the cell outside the table', () => {
+  const csv = `${header}\nAda Moss,Agent,500,130,62,4.1\nBen Hale,Agent,1,250,130,62,4.1`
+  assert.deepEqual(problems(csv), ['3 G outside'])
+  // The last result is blank, so the extra cell is too.
+  assert.deepEqual(problems(`${header}\nBen Hale,Agent,1,250,130,62,`), ['2 G outside'])
+  assert.deepEqual(problems(`${header},\nAda Moss,Agent,500,130,62,4.1,good`), ['2 G outside'])
+})
+
+test('a quote mark without a partner is refused at its row', () => {
+  assert.deepEqual(problems(`${header}\nAda Moss,"Agent,500,130,62,4.1`), ['2  quotes'])
+  assert.deepEqual(problems(`${header}\nAda Moss,A,500,1,62,4\n"Ben" Hale,A,500,1,62,4`), [
+    '3  quotes',
+  ])
+})
+
+test('each problem has words, without a hole in them', () => {
+  const place = { row: 3, column: 'Tickets closed', cell: '1,250', mark: ',' } as const
+  const codes = [
+    [
+      'cents',
+      'Row 3, Tickets closed: “1,250” has more than 2 decimals. Write it with 2 at most, such',
+    ],
+    [
+      'twoMeanings',
+      'Row 3, Tickets closed: “1,250” could mean 1250 or 1.250. Write it without the',
+    ],
+    [
+      'otherMark',
+      'Row 3, Tickets closed: “1,250” can’t be read. Decimals have a comma in this file',
+    ],
+  ] as const
+  for (const [code, words] of codes) {
+    assert.ok(
+      csvProblemText({ code, ...place }).startsWith(words),
+      csvProblemText({ code, ...place }),
+    )
+  }
+  const blank = csvProblemText({ code: 'outside', row: 2, column: 'G', cell: '' })
+  assert.ok(blank.startsWith('Row 2, G: this row has more cells than row 1.'), blank)
+  assert.equal(
+    csvProblemText({ code: 'noPeople' }),
+    'There are no people in it, only column names.',
+  )
+})

@@ -78,6 +78,15 @@ One grid: name, role, bonus opportunity, a column per measure with its unit, and
 
 **Acceptance.** Automated: every fixture; every bad file changes nothing and names the row and column; files saved by the real Excel on this PC (driven from PowerShell, in "CSV UTF-8" and plain "CSV", with accents, a line break in a cell and formatted money and percentages) are kept as fixtures and import right; so do Google Sheets' format and pasted cells; the sample's team comes out with the kickoff table's payouts. Manual (the user): taste, is the preview clear enough to trust, 4 minutes.
 
+**The parser, landed on its own 2026-12-26:** `readCsv(text, measures, newId)` and `decodeCsv(bytes)` in `src/store/csv.ts`, the messages in `src/copy/csv.ts`. `newId` is how the screen gives out ids.
+- **Files from the real Excel** (16.0, US English) are in `e2e/excel/`, with the script that made them. Git keeps them byte for byte. The one with tabs is Excel's "Unicode Text" and stands in for pasted cells, so that the clipboard wasn't touched. Google Sheets' format and files with semicolons are written by hand in the tests, not saved by those programs.
+- **The decimal mark** follows the separator: a comma file has periods, a semicolon file commas. Pasted cells have tabs either way, so there another number has to show it (4.5 or 4,5). With none, "1,250" is refused. If a file's other numbers all show the opposite of its separator, its doubtful ones are refused too.
+- **Refused though a person might guess it:** "1.250" as money (three decimals, or a thousand), "62%" for a measure whose unit has no %, and a small number without a % sign for a measure in %, because a spreadsheet holds 62% as 0.62. Small means 1 or less, or a tenth of the lower of baseline and goal, so that 1.05 for a quota of 80% to 120% is caught. Written as "0.62%" it is read.
+- **A number split by its own comma** (1,250 without quotes) is noticed because the row is longer than the header. Excel 16.0 gives every row as many cells as the header (tried with a formatted and a filled cell far down), so its files pass. A row that also lacks its last cell can't be noticed: the preview has to show it.
+- **Excel's accounting format** writes a zero as "$-", so that is 0. A lone "-" is refused, because people also type it for "nothing". Numbers such as 1.23457E+14 are refused, because digits are already lost.
+- **Only dollars.** "€500" is refused, not read as $500.
+- **Still missing:** an empty or a repeated name isn't refused yet. That uses P2-T1's name rule, and comes with the screen.
+
 ### P2-T6: The Plans screen
 **Depends on:** P2-T3. **Model:** Opus.
 
