@@ -57,10 +57,12 @@
     display: flex;
     gap: 8px;
     align-items: center;
+    max-width: 100%;
   }
 
   .team input {
     width: 24ch;
+    min-width: 0;
   }
 
   /* Two lines are no higher than the field, so a message that comes and goes moves nothing below it. */

@@ -73,6 +73,13 @@ The backup prompt: the line under the header says that the team is only in this 
 
 **Acceptance.** Automated: the sample's three measures can be typed in from nothing but one renamed row; weights totaling 90% aren't saved and the total is named; a goal equal to the baseline is marked at that measure; a lower-is-better measure says so and scores right on Compare; everything works by keyboard; the accessibility engine passes at desktop and phone width, with errors showing. Manual (the user): taste, is it clear what to fill in and do the fields look right, 6 minutes.
 
+**The fields, landed on their own 2026-12-26:** how T4 and T6 use them. The look is in `DESIGN.md` ("Field" to "Rows of fields").
+- **`TextField` and `NumberField`** (`src/components/Field.tsx`) take `label`, `value`, `onChange` and `error`. `NumberField` has a `kind`: `number` (a % sign may be typed), `weight` (tenths) or `money` (cents). With `optional`, a blank is null. Otherwise it is NaN, like anything that isn't a number yet.
+- **In a grid,** `cell` hides the label, so give it a whole one, such as "Tom Walsh, Tickets closed". `onKeyDown` and the ref `field` are there for Enter. `typeInCell` finds a cell by that label, on the page or in one row.
+- **`fieldError(problems, 'goal', { measure })`** (`src/copy/fields.ts`) gives the short words for one field, with `{ performer }`, `{ plan }`, both, or `{ place }` for the compared plans. `problemText` stays for the line under the header, which has to say where.
+- **After a row is removed,** move the focus: its button is gone. The store draws the page before `onChange` returns, so the new page is there on the next line.
+- **Reading a number** is in `src/logic/typed.ts`, shared with the CSV reader.
+
 ### P2-T4: The People and data screen
 **Depends on:** P2-T3. **Model:** Opus.
 

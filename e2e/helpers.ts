@@ -26,12 +26,22 @@ export const placeScenario = (page: Page, baseURL: string, key: string, scenario
 export const moveSlider = (page: Page, measure: string, percent: number) =>
   page.getByRole('slider', { name: measure, exact: true }).fill(String(percent * WEIGHT_UNITS))
 
+/** By how many pixels the page scrolls sideways. */
+export const sideways = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+/** Twice the text size, as a reader's own setting gives everything sized in rem. */
+export const enlarge = (page: Page) =>
+  page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%'
+  })
+
 /** Waits for the page's font. Call it before measuring anything. */
 export const fontsReady = (page: Page) => page.evaluate(() => document.fonts.ready)
 
 /** Types over what is in a cell and leaves it. `label` is the name a screen reader gives the cell. */
-export async function typeInCell(page: Page, label: string, text: string) {
-  const cell = page.getByLabel(label, { exact: true })
+export async function typeInCell(within: Page | Locator, label: string, text: string) {
+  const cell = within.getByLabel(label, { exact: true })
   await cell.fill(text)
   await cell.press('Tab')
 }

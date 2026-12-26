@@ -1,1 +1,98 @@
 /* The Measures screen, inside main.measures. */
+.measures .intro {
+  max-width: 58ch;
+  margin-top: 8px;
+}
+
+.measures .intro + div {
+  margin-top: 20px;
+  border-top: var(--head-rule);
+}
+
+/* A row of fields per measure, and what its baseline rests on under them. */
+.measure {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+  padding: 16px 0 20px;
+  background: none;
+  border: 0;
+}
+
+.measure + .measure {
+  border-top: var(--row-rule);
+}
+
+.measure > * {
+  grid-column: span 2;
+}
+
+.measure > :nth-child(1),
+.measure > :nth-child(8) {
+  grid-column: 1 / -1;
+}
+
+.measure > :nth-child(9) {
+  grid-column: span 4;
+}
+
+/* Never narrower than its word. */
+.measure > button {
+  justify-self: end;
+}
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+  font-size: var(--small);
+}
+
+.check input {
+  flex: none;
+}
+
+/* On the line of the fields beside it, whose labels are above them. */
+.measure > .check,
+.measure > button {
+  margin-top: calc(1.45em + 4px);
+}
+
+@media (pointer: coarse) {
+  .check,
+  .measure > button,
+  .measures .add {
+    min-height: 44px;
+  }
+}
+
+/* In ems, which are the reader's own text size here: large text takes the narrower layouts. */
+@media (max-width: 22em) {
+  .measure > *,
+  .measure > :nth-child(9) {
+    grid-column: span 3;
+  }
+}
+
+@media (min-width: 56.25em) {
+  .measure {
+    grid-template-columns: minmax(0, 3.2fr) minmax(0, 1.2fr) repeat(6, minmax(0, 1fr));
+  }
+
+  .measure > *,
+  .measure > :nth-child(1) {
+    grid-column: span 1;
+  }
+
+  .measure > .check,
+  .measure > :nth-child(8),
+  .measure > :nth-child(9) {
+    grid-column: span 2;
+  }
+
+  .measure > button {
+    grid-column: -2;
+  }
+}

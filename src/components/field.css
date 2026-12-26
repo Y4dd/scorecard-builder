@@ -1,0 +1,39 @@
+/* A label, its field and what is wrong with it, one under the other. */
+.field {
+  min-width: 0;
+  font-size: var(--small);
+}
+
+.field label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.field input {
+  width: 100%;
+}
+
+/* No color of its own: a heavier edge, and the words under it. The text stays where it was. */
+.field [aria-invalid="true"] {
+  padding-inline: 6px;
+  border-width: 3px;
+}
+
+.field > p {
+  margin-top: 4px;
+  font-weight: var(--strong);
+  line-height: 1.25;
+}
+
+/* Under a heading, among other figures. */
+.cell [inputmode="decimal"] {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  letter-spacing: var(--figure-spacing);
+}
+
+@media screen and (pointer: coarse) {
+  .field input {
+    min-height: 44px;
+  }
+}

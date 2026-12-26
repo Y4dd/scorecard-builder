@@ -64,6 +64,13 @@ components:
     typography: "{typography.small}"
     rounded: "{rounded.none}"
     padding: "0 8px"
+  field:
+    backgroundColor: "{colors.field}"
+    textColor: "{colors.ink}"
+    typography: "{typography.small}"
+    rounded: "{rounded.none}"
+    height: "36px"
+    padding: "0 8px"
   slider-track:
     backgroundColor: "{colors.field}"
     height: "14px"
@@ -126,7 +133,7 @@ It is for a laptop in an office by day, so it is light only.
 - **Figure**: any column of money, scores or weights has digits of equal width (`tabular-nums`), set slightly closer because this font spaces them widely.
 
 ### Named Rules
-**The Two Weights Rule.** 400 and 700 only. Bold marks headings, totals and a weight's current value. It never marks a person.
+**The Two Weights Rule.** 400 and 700 only. Bold marks headings, totals, a weight's current value and what keeps the team from being saved. It never marks a person.
 
 ## Layout
 
@@ -164,8 +171,21 @@ Under the header, on the sheet at the small size: a sentence, then its buttons. 
 ### Question
 Asks before something is replaced or deleted (`src/components/Question.tsx`). A window in the sheet's color with a 1.5px ink edge over the dimmed page: a heading that names what goes, a sentence with the consequence, then two buttons that say what they do. The one that leaves everything as it is comes first and has the focus, and Escape does the same. Never "Yes", "No" or "OK".
 
-### Text field
-White, square, a 1px ink edge, 36px high (44px on a touch screen), text at the small size, its label before it. Designed for the team's name only: P2-T3 designs the rest.
+### Field
+White, square, a 1px ink edge, 36px high (44px on a touch screen), text at the small size. Its label stands above it, 4px away, at the small size in ink. (The team's name, alone in its line, has its label before it.) `TextField` and `NumberField` are in `src/components/Field.tsx`.
+- **Number:** plain, a weight or money. While it is typed in, it keeps the text as typed. When it is left, the number is written as everywhere else: `1,250`, `40%`, `$500`. It is never rounded: a number it can't use stays as typed, with its error. Where blank means something, such as no result, a blank is not an error.
+- **In a table** (`cell`): the heading names it, and a screen reader gets a label of its own that also names the row. Numbers stand right, with digits of equal width.
+
+### Error at a field
+The field's edge goes from 1px to 3px, and one or two short sentences stand under it, in bold ink at the small size, as "Not saved yet" is in the line under the header. They say what to type, not what was done wrong: "Type 100 or more." No color, icon or pop-up. The words are in `src/copy/fields.ts`, and `fieldError` finds them.
+- **When:** half a number isn't an error, so a new one waits until the field is left. One that shows goes as soon as it is put right. A new row shows at once what it needs.
+- The words can take several lines in a narrow field and push down what is below, never what is beside.
+
+### Rows of fields
+On the sheet, no panel: a 2px rule above the first row and a 1px line between rows, as in a table. Everything in a row that belongs to one thing is one group, named after it.
+- **Add** is a button under the last row, "Add a measure". The new row gets the focus in its first field.
+- **Remove** is a button at the end of each row, and always asks (Question). Its words say what goes with it. Then the focus goes to the Add button, because the button that had it is gone.
+- **Something that is still needed** can't be removed. The button stays, and the question is replaced by the reason, with a way to where it can be changed.
 
 ### Panel
 White, 1.5px ink border, 16px padding. Only for groups of controls. What the controls lead to sits on the sheet: the total cost is one small line right under the sliders' panel, each amount behind its plan's square, and it stays in view with them. Above the panel are two small lines: before a move, what to do; after one, whose pay it changed the most, from what to what, against the starting weights. They are always two lines, so the sliders never move.
@@ -211,9 +231,6 @@ The last section, Licenses, links the notices file that the build writes.
 
 ### Chart
 Two 10px bars per person, 2px apart, on thin grid lines. Its key is a sentence per plan that says what the plan pays, with that plan's square hanging to the left. A payout of nothing has no bar, so the chart writes "$0" in its place. All text uses `currentColor`, because the accessibility engine doesn't check text inside an SVG.
-
-### Not designed yet
-Number fields, editable cells and errors beside a field. The first task that needs one designs it by the rules above and adds it here.
 
 ## Do's and Don'ts
 

@@ -1,7 +1,7 @@
 // Narrow windows, wide text spacing and large text: nothing is cut off, overlaps or scrolls the page
 // sideways.
 import { expect, type Page, test } from '@playwright/test'
-import { accessibilityProblems, fontsReady, moveSlider } from './helpers.ts'
+import { accessibilityProblems, enlarge, fontsReady, moveSlider, sideways } from './helpers.ts'
 
 /** Most total scores have four decimals at the first weights. At the second, one is over 100 as well. */
 const widest = [
@@ -13,10 +13,6 @@ async function weigh(page: Page, [tickets, solved]: readonly [number, number]) {
   await moveSlider(page, 'Tickets closed', tickets)
   await moveSlider(page, 'Solved first time', solved)
 }
-
-/** By how many pixels the page scrolls sideways. */
-const sideways = (page: Page) =>
-  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
 /** How far the table's sentences go past the box that would cut them off. Everyone must be open. */
 const sentencesPast = (page: Page) =>
@@ -39,12 +35,6 @@ const spaceOut = (page: Page) =>
       p { margin-bottom: 2em !important; }
     `)
     document.adoptedStyleSheets = [sheet]
-  })
-
-/** Twice the text size, as a reader's own setting gives everything sized in rem. */
-const enlarge = (page: Page) =>
-  page.evaluate(() => {
-    document.documentElement.style.fontSize = '200%'
   })
 
 test('on a phone, every amount is in view after a move', async ({ page }) => {

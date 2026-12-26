@@ -1,4 +1,5 @@
 import Papa from 'papaparse'
+import { digits, type Mark, withoutPercent } from '../logic/typed.ts'
 import type { Measure, Performer, Result } from '../types.ts'
 
 /** What is wrong with a file and where. The words for each are in src/copy/csv.ts. */
@@ -38,7 +39,6 @@ export interface CsvTeam {
   payoutsCents: Record<string, number | null> | null
 }
 
-type Mark = '.' | ','
 type Place = Omit<CsvProblem, 'code'>
 
 const required = ['name', 'role', 'bonus_opportunity']
@@ -58,22 +58,6 @@ export function decodeCsv(bytes: Uint8Array): string {
     return new TextDecoder('windows-1252').decode(bytes)
   }
 }
-
-const numbers: Record<Mark, RegExp> = {
-  '.': /^(?=.*\d)(-?)\$? *(\d+|[1-9]\d{0,2}(?:,\d{3})+)?(?:\.(\d+))?$/,
-  ',': /^(?=.*\d)(-?)\$? *(\d+|[1-9]\d{0,2}(?:\.\d{3})+)?(?:,(\d+))?$/,
-}
-
-/** "$1,250.50" as "1250.50" when a period is the decimal mark, or undefined when it isn't a number then. */
-function digits(cell: string, mark: Mark): string | undefined {
-  // How Excel's accounting format writes a zero.
-  if (/^\$ *-$/.test(cell)) return '0'
-  const [found, sign, whole = '0', decimals] = numbers[mark].exec(cell) ?? []
-  if (found === undefined) return undefined
-  return sign + whole.replace(/\D/g, '') + (decimals ? `.${decimals}` : '')
-}
-
-const withoutPercent = (cell: string) => cell.replace(/\s*%$/, '')
 
 const spreadsheetLetter = (index: number): string =>
   (index < 26 ? '' : spreadsheetLetter(Math.floor(index / 26) - 1)) +

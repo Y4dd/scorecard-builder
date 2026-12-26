@@ -1,0 +1,107 @@
+import type { Ref, TargetedKeyboardEvent } from 'preact'
+import { useId, useState } from 'preact/hooks'
+import { numberKinds } from '../copy/fields.ts'
+import './field.css'
+
+export interface FieldProps {
+  label: string
+  /** In a table, whose headings name it. Then only a screen reader gets the label. */
+  cell?: boolean
+  /** The words beside it while something is wrong: `fieldError` in src/copy/fields.ts. */
+  error?: string
+  field?: Ref<HTMLInputElement>
+  onKeyDown?: (event: TargetedKeyboardEvent<HTMLInputElement>) => void
+}
+
+/** A field for text. What is typed goes out at each key, and the team saves itself. */
+export function TextField({
+  label,
+  cell,
+  error,
+  field,
+  onKeyDown,
+  value,
+  onChange,
+  onLeave,
+  inputMode,
+}: FieldProps & {
+  value: string
+  onChange: (text: string) => void
+  onLeave?: () => void
+  inputMode?: 'decimal'
+}) {
+  const id = useId()
+  // Half a number isn't an error, so a new one waits until the field is left. One that is already
+  // there goes as soon as it is put right.
+  const [waits, setWaits] = useState(false)
+  const shown = waits ? undefined : error
+  return (
+    <div class={cell ? 'field cell' : 'field'}>
+      <label for={id} class={cell ? 'unseen' : undefined}>
+        {label}
+      </label>
+      <input
+        ref={field}
+        id={id}
+        type="text"
+        inputMode={inputMode}
+        // Firefox could otherwise bring the last text back on a reload, without saving it.
+        autocomplete="off"
+        value={value}
+        aria-invalid={shown ? 'true' : undefined}
+        aria-describedby={shown && `${id}-error`}
+        onKeyDown={onKeyDown}
+        onInput={(event) => {
+          if (!error) setWaits(true)
+          onChange(event.currentTarget.value)
+        }}
+        onBlur={() => {
+          setWaits(false)
+          onLeave?.()
+        }}
+      />
+      {shown && <p id={`${id}-error`}>{shown}</p>}
+    </div>
+  )
+}
+
+type NumberFieldProps = FieldProps & { kind?: keyof typeof numberKinds } & (
+    | { optional?: false; value: number; onChange: (value: number) => void }
+    /** Blank is allowed, and is null. */
+    | { optional: true; value: number | null; onChange: (value: number | null) => void }
+  )
+
+/**
+ * A field for a number. It keeps what was typed until that is a number, which goes out as NaN, and
+ * never rounds. When it is left, the number is written as the app writes it elsewhere.
+ */
+// shortcut: text that isn't a number is gone when the screen is left, because the team holds only NaN.
+// The field is then empty with its error, keep the text beside the team if anyone misses it
+export function NumberField({ kind = 'number', ...props }: NumberFieldProps) {
+  const form = numberKinds[kind]
+  const [typed, setTyped] = useState<string | null>(null)
+  const read = (text: string) => {
+    const value = form.read(text)
+    return value === null && !props.optional ? Number.NaN : value
+  }
+  const { value, error } = props
+  // Another tab, or another field, can have changed the number since.
+  const isTyped = typed !== null && Object.is(read(typed), value)
+  const written = value === null || Number.isNaN(value) ? '' : form.write(value)
+  return (
+    <TextField
+      {...props}
+      inputMode="decimal"
+      value={isTyped ? typed : written}
+      onChange={(text) => {
+        setTyped(text)
+        const next = read(text)
+        if (props.optional) props.onChange(next)
+        else props.onChange(next ?? Number.NaN)
+      }}
+      onLeave={() => {
+        if (!error) setTyped(null)
+      }}
+    />
+  )
+}
