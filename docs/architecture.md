@@ -9,7 +9,7 @@ Versions are pinned exactly. "Checked" means the license was read from the libra
 | Concern | Choice | Why | License |
 |---|---|---|---|
 | Language | TypeScript 7.1.2 | Type check only; Vite and Node strip the types | Apache-2.0, checked |
-| Build | Vite 7.3.8 | Vite 8 needs lightningcss (MPL-2.0). 7 still gets security patches; move when it stops. Pages sub-path to verify in P0-T5 | MIT, checked |
+| Build | Vite 7.3.8 | Vite 8 needs lightningcss (MPL-2.0). 7 still gets security patches; move when it stops. The Pages sub-path works (P0-T5) | MIT, checked |
 | UI | Preact 11.3.0, no Vite preset | One package; React needs six. The preset pulls in a CC-BY license, so edits reload the whole page instead | MIT, checked |
 | Chart | None: our own SVG plus the data table | Ten paired bars are simple. Recharts brings 41 packages and needs React. Proved in P0-T4 | - |
 | CSV | Papa Parse 5.7.2, @types/papaparse 5.5.3 | Handles quotes and delimiters. Column errors are our code | MIT, checked |
@@ -37,7 +37,7 @@ e2e/           Playwright specs, helpers and fixtures
 ```
 
 ## Data rule in the build
-The built page carries a content security policy in a meta tag, because Pages gives no control over headers. It starts from "allow nothing" and opens only the site's own scripts, styles, fonts and images, with connections and form posts blocked. The policy can't stop a link or a page navigation, so an e2e test also fails on any request to another origin. To verify in all three engines in P0-T5, including that file export still works. Development runs without the policy, because Vite's live reload needs a connection.
+The built page carries a content security policy in a meta tag, because Pages gives no control over headers. It starts from "allow nothing" and opens only the site's own scripts, styles, fonts and images, with connections and form posts blocked. The policy can't stop a link or a page navigation, so an e2e test also fails on any request to another origin. Checked in all three engines and real Safari in P0-T5; file export still works. Development runs without the policy, because Vite's live reload needs a connection.
 
 ## The simulated input
 Tests drive the app the way a person would, without one:

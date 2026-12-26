@@ -21,7 +21,7 @@ Someone who runs a team, knows spreadsheets and is new to scorecards. HR leads a
 - Current Chrome, Edge, Firefox and Safari. Real Safari runs in every release on GitHub's `macos-15` machines (P0-T3).
 - Desktop first; the comparison and sliders also work on a phone, tested by emulation.
 - Prints on one page, US Letter and A4, in Chromium, Edge and Firefox (P0-T4). Safari is unchecked.
-- GitHub Pages under a sub-path: to verify in P0-T5.
+- GitHub Pages under `/scorecard-builder/`, with no control over response headers (checked in P0-T5).
 
 ---
 
@@ -55,6 +55,9 @@ Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3
 - 2026-12-26: **Every release opens its build in real Safari** on GitHub's `macos-15` machines; `macos-26` doesn't draw pages. If Safari starts too slowly, nothing is published: re-run the failed job (P0-T3).
 - 2026-12-26: **Real Safari can't be automated for** the printout, reading an imported file, the seven-day deletion or iPhone. Phases 2 and 3 need another way to check those (P0-T3).
 - 2026-12-26: **No chart library, and one-page printing is tested** (P0-T4). Our own SVG is enough. Letter and A4 print on one page in Chromium, Edge and Firefox, checked by e2e on every CI run, so a PC running e2e needs Edge installed. Printing from Safari can't be automated and is unchecked.
+- 2026-12-26: **The approved test page is live** at https://y4dd.github.io/scorecard-builder/, released once from `651d4e6`. That approval is now used; the next release needs its own yes (P0-T5).
+- 2026-12-26: **The built page can load only its own files:** no `data:` images or fonts, and nothing from another site. `vite.config.ts` holds the policy, and tests in three engines fail if a planted request gets out (P0-T5).
+- 2026-12-26: **Theme colors must be hex, rgb() or hsl()** (P0-T6). The accessibility engine can't read oklch() or color-mix(), so contrast in those colors goes unchecked. It also skips text inside an SVG, so P0-T7 must cover the chart's contrast another way: `fill: currentColor` for its text, and worked-out ratios for bars, sliders and the focus outline.
 
 ---
 
