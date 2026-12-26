@@ -54,4 +54,3 @@ Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3
 Every decision waiting on the user, one line each, deleted once answered: the question, the answer you recommend, and the tasks it blocks.
 
 - **Where should the feedback link go?** *A short form you own, such as Google Forms, because most managers have no GitHub account. Until then, GitHub issues.* Blocks: P1-T8.
-- **Should P0-T1 (exact numbers) run again?** Its session was deleted before it built anything. *Yes, in the spare worker session, because the Compare page is built on it.* Blocks: P0-T1, P0-T4, P0-T5, P0-T6, P0-T7.
