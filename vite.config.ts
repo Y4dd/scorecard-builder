@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite'
+import { pageCopy } from './src/copy/app.ts'
 
 // The data rule (docs/architecture.md): the page may use its own files and send nothing anywhere.
 // It is a meta tag because we found no way to set headers on GitHub Pages. Everything not named falls
@@ -21,6 +22,21 @@ export default defineConfig({
   // Small files would be inlined as data: addresses, which the policy blocks.
   build: { assetsInlineLimit: 0 },
   plugins: [
+    {
+      name: 'page-copy',
+      transformIndexHtml: () => [
+        {
+          tag: 'meta',
+          attrs: { name: 'description', content: pageCopy.description },
+          injectTo: 'head',
+        },
+        {
+          tag: 'noscript',
+          children: [{ tag: 'main', children: pageCopy.noScript }],
+          injectTo: 'body-prepend',
+        },
+      ],
+    },
     {
       name: 'data-rule',
       // Not in development, where live reload needs a connection.

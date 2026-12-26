@@ -1,5 +1,14 @@
 export const appName = 'Scorecard Builder'
 
+/** Put into the page as it is built (vite.config.ts), because it is read where no code runs. */
+export const pageCopy = {
+  /** For search results and shared links. */
+  description:
+    'See who would gain, who would lose and what it would cost if a weighted scorecard replaced a team’s bonus on one number. The team shown is invented.',
+  noScript:
+    'This page works everything out in your browser, so it needs JavaScript. Please turn JavaScript on, then reload the page.',
+}
+
 export const footerCopy = {
   sources: 'Where this comes from',
   back: 'Back to the comparison',
