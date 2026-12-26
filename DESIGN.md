@@ -158,18 +158,20 @@ Square corners everywhere. Borders are ink, 1.5px or 2px. Lines inside data are 
 On the sheet, first on the page: the team, a sentence saying what kind of plan replaces which, then the count who gain and the count who lose as titles, each with its largest change under it at the small size. Several who are level are counted, never one of them named. Under the largest loss, one line says why. How many get the same stands small beside the count who lose, or above it where there is no room.
 
 ### Header
-Ink band across the page, the app's name on the left, 56px high (64px on a touch screen). It takes two lines only on a narrow phone. Focus outlines inside it are white. On the right:
+Ink band across the page, the app's name on the left, 56px high (64px on a touch screen). It takes two lines only on a phone. Focus outlines inside it are white. On the right:
 - **With an own team,** the links between its screens at the small size, white and underlined. The open screen's link is a piece of the sheet: ink on pale blue, down to the band's lower edge, and the only one without an underline, so it shows without color too.
-- **On the sample,** the button "Make this mine", and a link back when there is a team.
+- **On the sample,** the buttons "Open a file" and "Make this mine", and a link back when there is a team.
 
-### Line under the header
-Only with an own team, on every screen, not printed. On the sheet at the small size: the team's name in a field, whether it is saved, and "Look at the sample". When it isn't saved, the line starts with "Not saved" in bold and says why, and a button that helps stands right after it. Two lines of it are no higher than the field, so on a laptop a message that comes and goes moves nothing below. There is no color, icon or pop-up.
+### Lines under the header
+Only with an own team, on every screen, not printed. On the sheet at the small size. The first holds the team's name in a field, whether it is saved, and "Look at the sample". When it isn't saved, the line starts with "Not saved" in bold and says why, and a button that helps stands right after it. Two lines of it are no higher than the field, so on a laptop a message that comes and goes moves nothing below. There is no color, icon or pop-up.
+
+The second is about files: "Download a copy", "Open a file", and where the team is kept and when it was last in a file. It is always there, so it never interrupts, and it stays at two lines or fewer on a laptop.
 
 ### Notice
 Under the header, on the sheet at the small size: a sentence, then its buttons. Only for something the person must know before going on, such as saved data that can't be read.
 
 ### Question
-Asks before something is replaced or deleted (`src/components/Question.tsx`). A window in the sheet's color with a 1.5px ink edge over the dimmed page: a heading that names what goes, a sentence with the consequence, then two buttons that say what they do. The one that leaves everything as it is comes first and has the focus, and Escape does the same. Never "Yes", "No" or "OK".
+Asks before something is replaced or deleted, or a file is opened (`src/components/Question.tsx`). It also says why a file can't be used and offers to choose another, because in the header there is no room for that. A window in the sheet's color with a 1.5px ink edge over the dimmed page: a heading that names what goes, a sentence with the consequence, then two buttons that say what they do. The one that leaves everything as it is comes first and has the focus, and Escape does the same. Never "Yes", "No" or "OK".
 
 ### Field
 White, square, a 1px ink edge, 36px high (44px on a touch screen), text at the small size. Its label stands above it, 4px away, at the small size in ink. (The team's name, alone in its line, has its label before it.) `TextField` and `NumberField` are in `src/components/Field.tsx`.

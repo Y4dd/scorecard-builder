@@ -204,7 +204,8 @@ test.describe('on a touch screen', () => {
     await page.goto('./')
     await fontsReady(page)
     for (const cell of await page.locator('.payouts tbody th').all()) {
-      expect((await cell.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+      // Firefox gives 43.9999 for 44 where the table starts between two pixels.
+      expect((await cell.boundingBox())?.height).toBeGreaterThan(43.99)
     }
   })
 })

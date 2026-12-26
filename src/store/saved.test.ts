@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sampleScenario } from '../data/sampleScenario.ts'
 import type { Scenario } from '../types.ts'
-import { isUnsaved, openStore, PREFIX, TEAM_KEY, UNREADABLE_KEY } from './saved.ts'
+import { COPY_KEY, isUnsaved, openStore, PREFIX, TEAM_KEY, UNREADABLE_KEY } from './saved.ts'
 
 /** A browser's storage: what is in it, and how many characters it takes. */
 class FakeStorage implements Storage {
@@ -289,4 +289,85 @@ test('another key changing is no news', () => {
   storage.setItem('another-site', 'x')
   store.check()
   assert.equal(store.saved.conflict, false)
+})
+
+test('the last copy is remembered with its version, until another team takes the place', () => {
+  const { storage, open } = browser(text('Mine'))
+  const store = open()
+  assert.equal(store.saved.copy?.how, undefined)
+  store.noteCopy('downloaded')
+  const { copy } = store.saved
+  assert.deepEqual([copy?.how, copy?.updatedAt], ['downloaded', sampleScenario.updatedAt])
+  store.change(team('Mine, changed'))
+  store.noteCopy('downloaded')
+  store.change(invalid('Mine, half typed'))
+  // A copy holds the last version without problems, so what was typed since isn't in it.
+  store.noteCopy('downloaded')
+  const version = store.saved.valid?.updatedAt
+  assert.equal(store.saved.copy?.updatedAt, version)
+  assert.deepEqual(open().saved.copy, store.saved.copy)
+  store.replace(team('From a file'))
+  assert.deepEqual([store.saved.copy, storage.getItem(COPY_KEY)], [null, null])
+})
+
+test('a copy downloaded in another tab counts here too', () => {
+  const { open } = browser(text('Mine'))
+  const [a, b] = [open(), open()]
+  a.noteCopy('downloaded')
+  b.check()
+  assert.deepEqual(b.saved.copy, a.saved.copy)
+})
+
+test('the record of the last copy never ends up beside another team', () => {
+  const { storage, open, inStorage } = browser(text('Mine'))
+  const store = open()
+  store.noteCopy('downloaded')
+  const mine = storage.getItem(COPY_KEY)
+  const room = [...storage.items].reduce((sum, [key, kept]) => sum + key.length + kept.length, 0)
+  storage.room = room
+  store.replace(team('From a file, with a longer name'))
+  store.noteCopy('opened')
+  assert.deepEqual([store.saved.failed, store.saved.copy?.how], [true, 'opened'])
+  // Another key changing doesn't bring the old team's record here.
+  store.check()
+  assert.equal(store.saved.copy?.how, 'opened')
+  assert.deepEqual([inStorage(), storage.getItem(COPY_KEY)], ['Mine', mine])
+  storage.room = Number.POSITIVE_INFINITY
+  store.retry()
+  assert.deepEqual(open().saved.copy, store.saved.copy)
+
+  // Nor beside the version that another tab saved.
+  const [a, b] = [open(), open()]
+  a.change(team('From A'))
+  a.noteCopy('downloaded')
+  b.replace(team('From a file'))
+  b.noteCopy('opened')
+  assert.ok(b.saved.conflict)
+  assert.deepEqual(open().saved.copy, a.saved.copy)
+  b.takeOther()
+  assert.deepEqual(b.saved.copy, a.saved.copy)
+})
+
+test('without storage, the last copy is remembered on the page', () => {
+  const { storage, open } = browser(text('Mine'))
+  const store = open()
+  storage.room = 0
+  store.noteCopy('downloaded')
+  assert.equal(store.saved.copy?.how, 'downloaded')
+  assert.equal(storage.getItem(COPY_KEY), null)
+})
+
+test('a record of the last copy that can’t be read counts as none', () => {
+  const at = '2026-12-26T12:00:00.000Z'
+  for (const [record, isRead] of [
+    [JSON.stringify({ how: 'downloaded', at, updatedAt: at }), true],
+    ['garbage', false],
+    ['{}', false],
+    [JSON.stringify({ how: 'downloaded', at: 'yesterday', updatedAt: at }), false],
+  ] as const) {
+    const { storage, open } = browser(text('Mine'))
+    storage.items.set(COPY_KEY, record)
+    const { copy, team } = open().saved
+    assert.deepEqual([copy !== null, team?.name], [isRead, 'Mine'], record)
+  }
 })

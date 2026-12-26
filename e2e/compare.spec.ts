@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { expect, type Page, test } from '@playwright/test'
 import { compareCopy } from '../src/copy/compare.ts'
+import { fileButtonsCopy } from '../src/copy/fileButtons.ts'
 import { teamCopy } from '../src/copy/team.ts'
 import { weightsCopy } from '../src/copy/weights.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
@@ -210,6 +211,7 @@ for (const [device, width, height] of [
       await page.goto('/')
       const term = (name: string) => page.locator('main').getByRole('button', { name, exact: true })
       const inOrder = [
+        page.getByRole('button', { name: fileButtonsCopy.open }),
         page.getByRole('button', { name: teamCopy.makeMine }),
         page.locator('.result .term'),
         term('goal'),

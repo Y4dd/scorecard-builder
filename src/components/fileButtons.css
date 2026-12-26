@@ -1,1 +1,27 @@
-/* Downloading a copy and opening a file, in the line under the header and in the header. */
+/* Downloading a copy and opening a file, in the lines under the header and in the header. */
+@media screen {
+  .files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: center;
+  }
+
+  /* A row of its own, or the line above has no room for what isn't saved and why. */
+  .team .files {
+    flex: 1 0 100%;
+    margin-top: 4px; /* clear of the name's focus outline */
+  }
+
+  /* Two lines are no higher than the buttons. */
+  .files > p {
+    flex: 1 1 30ch;
+    line-height: 1.25;
+  }
+}
+
+@media screen and (pointer: coarse) {
+  .files button {
+    min-height: 44px;
+  }
+}

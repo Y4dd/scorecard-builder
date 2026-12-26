@@ -68,6 +68,8 @@ function App({ saved }: { saved: Saved }) {
   const last = useRef<Place>(place)
   /** "Make this mine" was just used, so the new team's name is the first thing to change. */
   const made = useRef(false)
+  /** How many teams were put in place. */
+  const [shown, setShown] = useState(0)
 
   const comparing = place === 'sample' || place === 'compare'
   const sampleShows =
@@ -113,10 +115,14 @@ function App({ saved }: { saved: Saved }) {
   /** Shows a whole new team on the Compare screen. */
   function show(scenario: Scenario) {
     store.replace(scenario)
+    setShown(shown + 1)
+    behind.current = null // so it opens at its top, not where the last one was left
     location.hash = 'compare'
   }
 
-  const files = <FileButtons team={valid} sample={place === 'sample'} onOpen={show} />
+  const files = (
+    <FileButtons saved={saved} store={store} sample={place === 'sample'} onOpen={show} />
+  )
   const Screen = isEditor(place) ? editors[place] : null
   const compared = sampleShows ? sampleScenario : valid
   const back = sampleShows ? '#sample' : '#compare'
@@ -164,7 +170,8 @@ function App({ saved }: { saved: Saved }) {
       {/* Hidden, not removed, so coming back finds the sliders and the opened people as they were. */}
       <main class="compare" hidden={!comparing}>
         <Compare
-          key={String(sampleShows)}
+          // Another team starts with its own weights, not with the moves made for the last one.
+          key={`${sampleShows} ${shown}`}
           scenario={compared}
           own={sampleShows ? undefined : { problems: saved.problems, onChange: store.change }}
           namesHidden={namesHidden}
