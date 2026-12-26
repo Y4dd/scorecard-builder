@@ -1,4 +1,5 @@
 import type { Ref } from 'preact'
+import { noticesCopy } from '../copy/app.ts'
 import { freeCopies, type Point, type Source, sources, sourcesCopy } from '../copy/sources.ts'
 
 const { points, matrix } = sourcesCopy
@@ -46,6 +47,15 @@ export function Sources({ heading }: { heading: Ref<HTMLHeadingElement> }) {
               <li key={choice}>{choice}</li>
             ))}
           </ul>
+        </div>
+      </section>
+      <section>
+        <h3>{noticesCopy.heading}</h3>
+        <div>
+          <p>
+            {/* shortcut: only a build writes the file, so `npm run dev` has none, serve it there if needed */}
+            <a href={`${import.meta.env.BASE_URL}${noticesCopy.file}`}>{noticesCopy.link}</a>
+          </p>
         </div>
       </section>
     </>

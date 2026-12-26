@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite'
-import { pageCopy } from './src/copy/app.ts'
+import { notices, shipped } from './scripts/notices.mts'
+import { noticesCopy, pageCopy } from './src/copy/app.ts'
 
 // The data rule (docs/architecture.md): the page may use its own files and send nothing anywhere.
 // It is a meta tag because we found no way to set headers on GitHub Pages. Everything not named falls
@@ -19,8 +20,12 @@ export default defineConfig({
   base: '/scorecard-builder/',
   // A missing file is a 404 in `vite preview`, as on Pages, instead of the home page.
   appType: 'mpa',
-  // Small files would be inlined as data: addresses, which the policy blocks.
-  build: { assetsInlineLimit: 0 },
+  build: {
+    // Small files would be inlined as data: addresses, which the policy blocks.
+    assetsInlineLimit: 0,
+    // It only hurries preloading along in old browsers, and would be Vite's code to credit.
+    modulePreload: { polyfill: false },
+  },
   plugins: [
     {
       name: 'page-copy',
@@ -36,6 +41,22 @@ export default defineConfig({
           injectTo: 'body-prepend',
         },
       ],
+    },
+    // The notice of every package that ships, from what the build really bundled.
+    {
+      name: 'notices',
+      apply: 'build',
+      generateBundle(_, bundle) {
+        this.emitFile({
+          type: 'asset',
+          fileName: noticesCopy.file,
+          source: notices(
+            shipped(bundle, [...this.getWatchFiles()]),
+            process.cwd(),
+            noticesCopy.intro,
+          ),
+        })
+      },
     },
     {
       name: 'data-rule',

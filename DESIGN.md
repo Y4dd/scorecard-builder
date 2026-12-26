@@ -183,6 +183,8 @@ Two links at the small size on the sheet, on every screen, not printed: the sour
 ### Sources page
 Running text on the sheet, at most 75 characters a line. On a laptop each section's heading is in the 280px left column and its text on the right, under a thin line. A point is a bold sentence, its text, then its support and sources at the small size in quiet ink.
 
+The last section, Licenses, links the notices file that the build writes.
+
 ### Table
 - Names left, figures right. A 2px rule under the headings and above the totals, 1px between rows.
 - An ink line separates the people who gain, those who stay the same and those who lose. While a slider moves, people keep their places, so these lines look like the others until it is let go.

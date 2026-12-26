@@ -1,7 +1,7 @@
 // The sources page and the links in the footer.
 import { readFileSync } from 'node:fs'
 import { expect, type Page, test } from '@playwright/test'
-import { appName, footerCopy } from '../src/copy/app.ts'
+import { appName, footerCopy, noticesCopy } from '../src/copy/app.ts'
 import { compareCopy } from '../src/copy/compare.ts'
 import { freeCopies, type SourceId, sources, sourcesCopy } from '../src/copy/sources.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
@@ -73,6 +73,22 @@ test('it opens from a shared link and after a reload', async ({ page }) => {
   // Any other address shows the comparison.
   await page.goto('./#nothing-here')
   await expect(result(page)).toBeVisible()
+})
+
+test('the licenses file is linked, reads right and lists what ships', async ({ page, baseURL }) => {
+  await page.goto('./#sources')
+  await page.getByRole('link', { name: noticesCopy.link }).click()
+  await expect(page).toHaveURL(`${baseURL}${noticesCopy.file}`)
+  const file = page.locator('body')
+  // The intro has a curly apostrophe, which comes out wrong if the file isn't read as UTF-8.
+  await expect(file).toContainText(noticesCopy.intro)
+  for (const name of ['preact', '@fontsource-variable/public-sans']) {
+    const { version, license } = JSON.parse(
+      readFileSync(`node_modules/${name}/package.json`, 'utf8'),
+    )
+    await expect(file).toContainText(`${name} ${version} (${license})`)
+  }
+  await expect(file).toContainText('SIL OPEN FONT LICENSE')
 })
 
 test('every link to a study is marked checked, and all the limits and choices are shown', async ({

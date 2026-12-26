@@ -41,6 +41,9 @@ e2e/           Playwright specs, helpers and fixtures
 ## Data rule in the build
 The built page carries a content security policy in a meta tag, because no way to set response headers on Pages was found: GitHub users [ask for one](https://github.com/orgs/community/discussions/54257), and the live page sends no policy header (2026-12-26). It starts from "allow nothing" and opens only the site's own scripts, styles, fonts and images, with connections and form posts blocked. The policy can't stop a link or a page navigation, so an e2e test also fails on any request to another origin. Checked in all three engines and real Safari in P0-T5; file export still works. Development runs without the policy, because Vite's live reload needs a connection.
 
+## License notices
+The build writes `third-party-notices.txt`: the name, version and license text of every package it took code, a font or a stylesheet from (`scripts/notices.mts`). It fails on a package without a license text or with a license outside the rule, and on a bundled file it can't place. Once a package that isn't an ES module ships, such as Papa Parse, the file also carries Vite's notice for the helper Vite adds.
+
 ## The simulated input
 Tests drive the app the way a person would, without one:
 - **Fixture scenarios** placed in storage, or loaded through file import, before the page opens.

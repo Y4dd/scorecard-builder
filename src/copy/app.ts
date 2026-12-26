@@ -9,6 +9,14 @@ export const pageCopy = {
     'This page works everything out in your browser, so it needs JavaScript. Please turn JavaScript on, then reload the page.',
 }
 
+/** The license notices: the file the build writes (vite.config.ts) and the words around it. */
+export const noticesCopy = {
+  file: 'third-party-notices.txt',
+  heading: 'Licenses',
+  link: 'Licenses for the code and font this site uses',
+  intro: 'This site includes other people’s work. Each part is listed below with its license.',
+}
+
 export const footerCopy = {
   sources: 'Where this comes from',
   back: 'Back to the comparison',

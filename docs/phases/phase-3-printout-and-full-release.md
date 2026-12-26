@@ -40,7 +40,7 @@ What a manager takes to the meeting: the team, its period and the day it was pri
 **Depends on:** P3-T1, P3-T2. **Model:** Sonnet.
 
 - **README:** what the tool answers and for whom, a picture of the sample, what it doesn't do, that nothing entered leaves the device, how to run and test it, and where the evidence and the decisions are. Claims about research only as `docs/evidence.md` allows. The live address goes in only if the release has happened.
-- **Notices:** the built site ships code under MIT and a font under the SIL Open Font License, and both ask for their license text to go with it. Generate one plain text file with the notices of everything that ships, and link it from the Sources page. A test fails when a shipped package is missing from it.
+- **Notices:** done (side job, 2026-12-26): the build writes `third-party-notices.txt` from what it bundles, and the Sources page links it.
 - **Sweep:** all twelve acceptance tests of the specification, as changed in `docs/decisions/kickoff.md`, in one table in this file, each with the test that proves it. Write the ones that are missing. Then read the kickoff table row by row against the app and list what differs.
 
 **Acceptance.** Automated: every row of the table names a test that exists and passes; the README's commands work in a fresh clone. Manual (the user): none.
