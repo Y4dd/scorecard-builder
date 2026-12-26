@@ -50,6 +50,8 @@ Decisions up to the end of Phase 0 are in [`docs/decisions/kickoff.md`](docs/dec
 - 2026-12-26: **The address's hash picks the screen** (P1-T6): `#sources`, and anything else shows Compare. Compare stays mounted behind the others, so its sliders and opened people survive. Phase 2's screens follow this.
 - 2026-12-26: **The user set the goal "Finish the entire plan"**, without waiting for answers. So Phase 2 starts before the managers' test, and Form, the recommended theme, becomes the only one. The four candidates can still be opened at commit `d5456ba`, and the user can change the pick. Each release still needs its own yes.
 - 2026-12-26: **An own team saves itself** whenever it is valid, with no Save button, and the sample has no edit screens (details in Phase 2's "Settled at the start").
+- 2026-12-26: **The sample has its own address, `#sample`** (P2-T1). The other screens' addresses show it while there is no team, so a shared link always opens on something.
+- 2026-12-26: **Screens read and change the team only through `src/screens/props.ts`** (P2-T1). The store saves each change once it has no problems, and the line under the header says why when it doesn't.
 
 ---
 
