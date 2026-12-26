@@ -1,12 +1,15 @@
 import { expect, test } from '@playwright/test'
-import { accessibilityProblems } from './helpers.ts'
+import { accessibilityProblems, chooseTheme, themes } from './helpers.ts'
 
-for (const width of [1280, 375]) {
-  test(`the engine finds nothing wrong at ${width} pixels wide`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 812 })
-    await page.goto('./')
-    expect(await accessibilityProblems(page)).toEqual([])
-  })
+for (const theme of themes) {
+  for (const width of [1280, 375]) {
+    test(`${theme}: the engine finds nothing wrong at ${width} pixels wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 })
+      await page.goto('./')
+      await chooseTheme(page, theme)
+      expect(await accessibilityProblems(page)).toEqual([])
+    })
+  }
 }
 
 test('an unlabelled control, pale text and colors the engine can’t read are all reported', async ({

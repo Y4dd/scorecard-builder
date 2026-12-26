@@ -1,0 +1,55 @@
+/* Yearbook: a statistics yearbook. A serif, wide spacing, and rules only where a table needs them. */
+@import "@fontsource-variable/source-serif-4/opsz.css";
+
+[data-theme="yearbook"] {
+  --font: "Source Serif 4 Variable", Georgia, serif;
+  --stretch: normal;
+  --text: 1.0625rem;
+  --small: 0.9375rem;
+  --h1: 1.125rem;
+  --h2: 2.25rem;
+  --h3: 1.25rem;
+  --figure-spacing: normal;
+  --strong: 600;
+
+  --ground: #f3f6f5;
+  --ink: #13262a;
+  --quiet: #4a5f63;
+  --focus: #0b6b7d;
+  --field: #fff;
+  --edge: #4a5f63;
+  --radius: 2px;
+
+  --header: #f3f6f5;
+  --header-ink: #0a3a44;
+  --header-rule: 1px solid #0a3a44;
+
+  --panel: transparent;
+  --panel-edge: 0;
+  --panel-padding: 0;
+
+  --gap: 40px;
+  --row: 7px;
+  --row-rule: 0;
+  --head-rule: 1px solid #0a3a44;
+  --group-rule: 1px solid #4a5f63;
+  --band: transparent;
+
+  --bar-a: #9281ad;
+  --bar-a-edge: none;
+  --bar-b: #0a3a44;
+  --bar-b-edge: none;
+  --grid: #d3dcdb;
+
+  --track: #748a8d;
+  --track-edge: #748a8d;
+  --track-edge-width: 0px;
+  --track-height: 2px;
+  --fill: #0a3a44;
+  --thumb: #0a3a44;
+  --thumb-hover: #0b6b7d;
+  --thumb-edge: 0;
+  --thumb-width: 10px;
+  --thumb-height: 26px;
+  --thumb-radius: 2px;
+}

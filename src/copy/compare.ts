@@ -26,6 +26,7 @@ export const compareCopy = {
     `Payout per person under ${first} and ${second}, if last quarter repeated`,
   chartOrder: 'Largest gain first. The table below has the same figures.',
   table: 'Payouts if last quarter repeated',
+  swatches: 'The square beside a difference shows which plan pays that person more.',
   person: 'Person',
   total: 'Total score',
   difference: 'Difference',

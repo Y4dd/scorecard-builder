@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs'
 import type { Locator, Page } from '@playwright/test'
 import { compareCopy } from '../src/copy/compare.ts'
+import { themeCopy } from '../src/copy/theme.ts'
 import { WEIGHT_UNITS } from '../src/logic/weights.ts'
 import type { Scenario } from '../src/types.ts'
 
@@ -27,6 +28,15 @@ export const moveSlider = (page: Page, measure: string, percent: number) =>
   page
     .getByRole('slider', { name: measure, exact: true })
     .fill(String(Math.round(percent * WEIGHT_UNITS)))
+
+/** The theme candidates. These two go once the user has picked one (P0-T7). */
+export const themes = Object.keys(themeCopy.names)
+
+/** Picks a theme from the page's own menu and waits for its font. */
+export async function chooseTheme(page: Page, theme: string) {
+  await page.getByLabel(themeCopy.label).selectOption(theme)
+  await page.evaluate(() => document.fonts.ready)
+}
 
 /** Types over what is in a cell and leaves it. `label` is the name a screen reader gives the cell. */
 export async function typeInCell(page: Page, label: string, text: string) {

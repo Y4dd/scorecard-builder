@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { compareCopy } from '../src/copy/compare.ts'
-import { moveSlider, readPayouts } from './helpers.ts'
+import { chooseTheme, moveSlider, readPayouts, themes } from './helpers.ts'
 
 // Worked out outside the app: the table in docs/decisions/kickoff.md, then the same sums at 50/25/25.
 const AT_START = [
@@ -47,6 +47,15 @@ const chartRows = (page: Page) =>
 
 async function expectFigures(page: Page, expected: string[][]) {
   await expect.poll(() => readPayouts(page)).toEqual(expected)
+  // The square says which plan pays more: Plan B's for a gain, Plan A's for a loss.
+  const squares = await page
+    .locator('tbody td:last-child')
+    .evaluateAll((cells) => cells.map((cell) => cell.querySelector('rect')?.getAttribute('class')))
+  const plans = new Map([
+    ['+', 'bar-1'],
+    ['−', 'bar-0'],
+  ])
+  expect(squares).toEqual(expected.slice(0, -1).map((row) => plans.get(row[4][0])))
   const chart = await chartRows(page)
   expect(chart.map((row) => [row.name, row.difference])).toEqual(
     expected.slice(0, -1).map((row) => [row[0], row[4]]),
@@ -97,29 +106,32 @@ for (const [device, width, height] of [
   })
 }
 
-test('a slider move redraws every payout quickly', async ({ page, browserName }) => {
-  await page.goto('/')
-  // Timed inside the page, from the slider's event to just after the next frame is drawn.
-  const times = await page.evaluate(async () => {
-    const slider = document.querySelector<HTMLInputElement>('input[type=range]')
-    const cost = document.querySelector('tfoot td:nth-child(4)')
-    if (!slider || !cost) throw new Error('The page has no slider or no total cost')
-    const taken: number[] = []
-    for (let i = 0; i < 30; i++) {
-      const before = cost.textContent
-      const start = performance.now()
-      slider.value = String(410 + i * 10)
-      slider.dispatchEvent(new Event('input', { bubbles: true }))
-      await new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
-      taken.push(performance.now() - start)
-      if (cost.textContent === before) throw new Error(`Move ${i} changed nothing`)
-    }
-    return taken.sort((a, b) => a - b)
+for (const theme of themes) {
+  test(`${theme}: a slider move redraws every payout quickly`, async ({ page, browserName }) => {
+    await page.goto('/')
+    await chooseTheme(page, theme)
+    // Timed inside the page, from the slider's event to just after the next frame is drawn.
+    const times = await page.evaluate(async () => {
+      const slider = document.querySelector<HTMLInputElement>('input[type=range]')
+      const cost = document.querySelector('tfoot td:nth-child(4)')
+      if (!slider || !cost) throw new Error('The page has no slider or no total cost')
+      const taken: number[] = []
+      for (let i = 0; i < 30; i++) {
+        const before = cost.textContent
+        const start = performance.now()
+        slider.value = String(410 + i * 10)
+        slider.dispatchEvent(new Event('input', { bubbles: true }))
+        await new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
+        taken.push(performance.now() - start)
+        if (cost.textContent === before) throw new Error(`Move ${i} changed nothing`)
+      }
+      return taken.sort((a, b) => a - b)
+    })
+    const [median, slowest] = [times[15], times[29]]
+    console.log(
+      `${browserName}, ${theme}: slider move ${median.toFixed(1)} ms, slowest ${slowest.toFixed(1)} ms`,
+    )
+    // The target is 100 ms (docs/decisions/phase-0.md, P0-T4). The limit is loose so CI doesn't flake.
+    expect(median).toBeLessThan(500)
   })
-  const [median, slowest] = [times[15], times[29]]
-  console.log(
-    `${browserName}: slider move ${median.toFixed(1)} ms, slowest ${slowest.toFixed(1)} ms`,
-  )
-  // The target is 100 ms (docs/decisions/phase-0.md, P0-T4). The limit is loose so CI doesn't flake.
-  expect(median).toBeLessThan(500)
-})
+}

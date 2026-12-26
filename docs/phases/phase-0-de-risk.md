@@ -71,12 +71,14 @@ What `docs/architecture.md` describes under "The simulated input": a fixture sce
 
 **Built:** helpers in `e2e/helpers.ts` and fixtures in `e2e/fixtures.ts`. The CSV files are text in code, each bad one made from the good one by a single edit, so a test can check that it differs from the good one only there. A scenario is placed once rather than on every load, so a later save-and-reload test means something. The accessibility engine goes in through Playwright's `evaluate`, because the page's policy blocks a script tag. Typing in a cell and picking a file have no test yet, since the page has neither. The engine misses contrast in several places, the chart's text among them, which P0-T7 must cover another way; the helper reports any color the engine can't read. Details are in `docs/decisions/phase-0.md`.
 
-### P0-T7: The theme round
+### P0-T7: The theme round [built 2026-12-26, manual check pending]
 **Depends on:** P0-T4, P0-T5. **Model:** Opus.
 
 With the `impeccable` skill, build 3 or 4 theme candidates on the P0-T4 page, selectable in the app. Each covers type, color, spacing, the table, the chart and the slider. Gains and losses must be distinguishable without color and must not read as good and bad, such as green and red. Write `DESIGN.md` from the candidate you recommend, so later tasks don't wait. The user's pick then updates it, and the others are removed.
 
 **Acceptance.** Automated: every candidate passes the accessibility engine, including contrast, at desktop and phone width. Manual (the user): taste, pick one theme in one sitting, 15 minutes.
+
+**Built:** four themes, switched from a menu in the page's header: Form (recommended, the default), Timetable, Yearbook and Plain. Each is one file of CSS variables in `src/themes/`, so removing a theme is a small change. No theme gives gains or losses a color of their own: a small square beside each difference repeats the bar of the plan that pays that person more, a line separates those who gain, stay the same and lose, and the sign stays. Form is recommended because its two bars differ by shape, outlined and filled, and because white can mean "you can change this" on later data-entry screens. On a laptop the sliders now sit beside the chart and stay in view. Every theme passes the accessibility engine at both widths, a separate contrast test for what the engine can't see, one-page printing and the timing test. `PRODUCT.md` was added because the `impeccable` skill won't start without it. Details are in `docs/decisions/phase-0.md`.
 
 ### P0-T8: Check the evidence [done 2026-12-26]
 **Depends on:** none. **Model:** Opus.

@@ -1,0 +1,55 @@
+/* Timetable: narrow type in close, banded rows, plum and gold on white. */
+@import "@fontsource-variable/archivo/wdth.css";
+
+[data-theme="timetable"] {
+  --font: "Archivo Variable", system-ui, sans-serif;
+  --stretch: 84%;
+  --text: 1.0625rem;
+  --small: 0.9375rem;
+  --h1: 1.375rem;
+  --h2: 2rem;
+  --h3: 1.25rem;
+  --figure-spacing: normal;
+  --strong: 700;
+
+  --ground: #fff;
+  --ink: #241326;
+  --quiet: #5f4a62;
+  --focus: #a3269b;
+  --field: #fff;
+  --edge: #5f4a62;
+  --radius: 4px;
+
+  --header: #4a154d;
+  --header-ink: #fff;
+  --header-rule: 0;
+
+  --panel: #f3ebf4;
+  --panel-edge: 0;
+  --panel-padding: 16px;
+
+  --gap: 20px;
+  --row: 2px;
+  --row-rule: 0;
+  --head-rule: 3px solid #4a154d;
+  --group-rule: 1.5px solid #4a154d;
+  --band: #f3ebf4;
+
+  --bar-a: #a87708;
+  --bar-a-edge: none;
+  --bar-b: #4a154d;
+  --bar-b-edge: none;
+  --grid: #dccfde;
+
+  --track: #947d97;
+  --track-edge: #947d97;
+  --track-edge-width: 0px;
+  --track-height: 4px;
+  --fill: #4a154d;
+  --thumb: #fff;
+  --thumb-hover: #f3cf7a;
+  --thumb-edge: 5px solid #4a154d;
+  --thumb-width: 24px;
+  --thumb-height: 24px;
+  --thumb-radius: 50%;
+}

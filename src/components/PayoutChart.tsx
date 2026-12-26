@@ -21,7 +21,7 @@ export function PayoutChart({ plans, people, mostCents }: ReturnType<typeof comp
     <figure>
       <figcaption>
         <h3>{title}</h3>
-        <p>{compareCopy.chartOrder}</p>
+        <p class="hint">{compareCopy.chartOrder}</p>
       </figcaption>
       <svg class="chart" width="100%" height={bottom + 20} role="img" aria-label={title}>
         {plans.map((plan, i) => (

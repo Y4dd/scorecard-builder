@@ -1,0 +1,178 @@
+---
+name: Scorecard Builder
+description: A printed public form in one ink. White is where you can act.
+colors:
+  sheet: "#d9e8f3"
+  field: "#ffffff"
+  ink: "#10243f"
+  ink-quiet: "#3b506c"
+  row-line: "#9db4c8"
+  focus: "#0b57b8"
+typography:
+  title:
+    fontFamily: "Public Sans Variable, system-ui, sans-serif"
+    fontSize: "1.75rem"
+    fontWeight: 700
+    lineHeight: 1.2
+  heading:
+    fontFamily: "Public Sans Variable, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 700
+    lineHeight: 1.2
+  body:
+    fontFamily: "Public Sans Variable, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.45
+  small:
+    fontFamily: "Public Sans Variable, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.45
+  figure:
+    fontFamily: "Public Sans Variable, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    letterSpacing: "-0.035em"
+    fontFeature: "tnum"
+rounded:
+  none: "0"
+spacing:
+  hint: "4px"
+  row: "5px"
+  panel: "16px"
+  section: "28px"
+  column: "40px"
+components:
+  header:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.field}"
+    padding: "10px 16px"
+  panel:
+    backgroundColor: "{colors.field}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    padding: "16px"
+  select:
+    backgroundColor: "{colors.field}"
+    textColor: "{colors.ink}"
+    typography: "{typography.small}"
+    rounded: "{rounded.none}"
+    padding: "0 8px"
+  slider-track:
+    backgroundColor: "{colors.field}"
+    height: "14px"
+  slider-thumb:
+    backgroundColor: "{colors.field}"
+    width: "14px"
+    height: "28px"
+---
+
+# Design System: Scorecard Builder
+
+**Status (P0-T7, 2026-12-26):** written from **Form**, the recommended one of four candidates, so later tasks don't wait. The user's pick updates this file. Until then the other three are in `src/themes/`, and the Theme menu shows them.
+
+The app's values are in `src/themes/form.css`, and `src/styles.css` uses them. If this file and the CSS differ, the CSS is right: correct this file.
+
+## Overview
+
+**Creative North Star: "The public form"**
+
+A form that everyone fills in, printed in one ink on a tinted sheet, with the boxes you may write in left white. It suits a manager weighing a change to people's pay: calm, exact and official without being stern. Nothing on the page praises or warns.
+
+It is for a laptop in an office by day, so it is light only.
+
+**Key Characteristics:**
+- One dark blue ink on a pale blue sheet, with no second color for data.
+- White marks what can be changed.
+- Plan A is an empty box and Plan B a filled one, everywhere.
+- Square corners, plain rules and no shadows.
+
+## Colors
+
+### Primary
+- **Form Ink** (#10243f): all text, table rules, both plans' bars, slider tracks, and the header's background.
+- **Focus Blue** (#0b57b8): the keyboard focus outline only.
+
+### Neutral
+- **Pale Blue Sheet** (#d9e8f3): the page.
+- **Field White** (#ffffff): panels and controls that take input, text on the header, and the chart's grid lines.
+- **Quiet Ink** (#3b506c): hints under a heading. Never figures.
+- **Row Line** (#9db4c8): the thin line between table rows.
+
+### Named Rules
+**The White Means Yours Rule.** A white area holds something the user can change. Results, explanations and the notice sit on the sheet. (The chart's grid lines are the one other use of white.)
+
+**The Empty and Filled Rule.** Plan A is outlined and Plan B is solid, in the chart, its key, the table's headings and the squares beside differences. The first plan of any pair is outlined.
+
+**The No Verdict Rule.** A gain or a loss has no color of its own. Never green, red, a warning color, a tick, a cross or an up or down arrow.
+
+**The Plain Color Rule.** Write colors as hex. The accessibility engine can't read `oklch()` or `color-mix()`.
+
+## Typography
+
+**One family:** Public Sans (SIL Open Font License), self-hosted, falling back to the system's own.
+
+### Hierarchy
+- **Title** (700, 1.75rem): the scenario's name, once per screen.
+- **Heading** (700, 1.125rem): each section, the table's caption and the app's name.
+- **Body** (400, 1rem): labels and running text, at most 75 characters a line.
+- **Small** (400, 0.875rem): tables, hints and the notice. Chart text is 13px, so it keeps its size at any width.
+- **Figure**: any column of money, scores or weights has digits of equal width (`tabular-nums`), set slightly closer because this font spaces them widely.
+
+### Named Rules
+**The Two Weights Rule.** 400 and 700 only. Bold marks headings, totals and a weight's current value. It never marks a person.
+
+## Layout
+
+- **Laptop (900px and wider):** at most 1040px of content. A 280px left column holds the controls and stays in view while the right column (chart, then table) scrolls, so a change and its result are seen together.
+- **Narrower:** one column, in the order of the page's code: controls, chart, table.
+- **Phone:** tables drop to 13px, and to 12px under 375px. Nothing scrolls sideways at 360px.
+- **Spacing:** 28px above a section, 4px between a heading and its hint, 5px above and below a table row.
+- **Paper:** sheet color, header band and panels disappear, because browsers leave backgrounds out. Nothing may depend on one. Bars and squares are SVG, so they print. Controls are left out (`.screen-only`), and their values print as text.
+
+## Elevation & Depth
+
+Flat. No shadows and no layers: a panel is separated by its white fill and 1.5px ink border.
+
+## Shapes
+
+Square corners everywhere. Borders are ink, 1.5px or 2px. Lines inside data are 1px.
+
+## Components
+
+### Header
+Ink band across the page, the app's name on the left. Focus outlines inside it are white.
+
+### Panel
+White, 1.5px ink border, 16px padding. Only for groups of controls.
+
+### Slider
+A box that fills with ink, like Plan B's bar: 14px track with a 1.5px border, and a white 14 by 28px handle with a 2px border. The handle turns pale blue under the pointer. The measure's name is above it on the left, its weight in bold on the right. On a touch screen the row is 44px high. High-contrast mode uses the browser's own slider, and draws the bars outlined and filled in its own two colors.
+
+### Select
+White, square, 36px high (44px on a touch screen), text at the small size.
+
+### Table
+- Names left, figures right. A 2px rule under the headings and above the totals, 1px between rows.
+- An ink line separates the people who gain, those who stay the same and those who lose.
+- The square after a difference is the bar of the plan that pays that person more (`src/components/Swatch.tsx`). The plus or minus sign always stays, so the square is hidden from screen readers.
+
+### Chart
+Two 10px bars per person, 2px apart, on thin grid lines. All text uses `currentColor`, because the accessibility engine doesn't check text inside an SVG.
+
+### Not designed yet
+Buttons, links, text fields, editable cells, errors, and the marks for near-misses and flagged high scorers. The first task that needs one designs it by the rules above and adds it here.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** read every color, size and space from the variables in `src/themes/form.css`.
+- **Do** keep 4.5:1 contrast for text and 3:1 for bars, controls and focus outlines. `e2e/accessibility.spec.ts` and `e2e/themes.spec.ts` check them.
+- **Do** say in words anything a mark or a color says.
+- **Do** check a new part on paper.
+
+### Don't:
+- **Don't** give a gain or a loss its own color, icon or tone.
+- **Don't** put white behind something that can't be changed.
+- **Don't** animate the bars: a slider move must show its result at once.
+- **Don't** loosen the content security policy for a style. Set a changing value as a custom property from code, as the slider's `--share` does.

@@ -294,3 +294,41 @@ It takes about 0.1 to 0.2 seconds, checks what is on the page at that moment (so
 It did report: missing labels on an input, slider, select, file input and button, pale and half-transparent text, missing image and chart names, invalid ARIA, a table without headers, and tiny targets.
 
 **For P0-T7:** its acceptance says the engine covers contrast, and for the chart it doesn't. The simplest cover is to give the chart's text `fill: currentColor`, so it is always the page's text color on the page's background, a pair the engine checks as long as both are colors it can read. Bars, slider and focus outline need their contrast worked out separately.
+
+## P0-T7: The theme round (2026-12-26)
+
+**Four themes are ready to compare, and Form is recommended.** `DESIGN.md` is written from it. The user picks with `docs/manual-tests/P0-T7.md`.
+
+| Theme | Font (all OFL-1.1, read from each LICENSE file) | Plan A and Plan B bars | Contrast on the page, A and B | Between the bars |
+|---|---|---|---|---|
+| Form | Public Sans | outlined and filled, one navy | 12.5 and 12.5 | by shape; fills 12.5 |
+| Timetable | Archivo, narrowed to 84% | gold and plum | 4.0 and 13.9 | 3.5 |
+| Yearbook | Source Serif 4 | lilac and petrol | 3.2 and 11.3 | 3.5 |
+| Plain | Inter | gray and blue | 3.2 and 10.4 | 3.2 |
+
+The minimum is 3:1 for each (WCAG 1.4.11). Requiring 3:1 *between* the bars as well is this project's own rule, so they stay apart in grayscale. It forces one bar to be dark, which a common chart-palette check (a lightness band for all series) would reject.
+
+### How it works
+- `src/styles.css` holds layout and parts, and reads variables that each file in `src/themes/` sets. The menu sets `data-theme` on the page. The choice isn't saved, so a reload brings back the default.
+- **The policy is unchanged.** The slider's filled part needs a value from code. Preact sets it as a custom property through the style object, which the policy allows in all three engines. A `style` attribute in the HTML would be blocked.
+- The slider's track is painted on the input itself, so only the handle needs a rule per browser engine. In Firefox the handle needs its own `box-sizing`, or its border makes it bigger.
+- A browser downloads only the fonts of the theme in use.
+
+### What is tested, for every theme
+- The accessibility engine at 1280 and 375 pixels wide.
+- `e2e/themes.spec.ts`, for what the engine can't see: contrast of the bars, the squares on striped rows, the slider and the focus outline; that all chart text is the page's own text color; and that nothing runs off the side at 360 pixels.
+- One printed page, Letter and A4, in Chromium, Edge and Firefox, with the longest figures.
+- The slider timing test. The middle value is 17 ms in Chromium, 4 to 7 ms in Firefox and 31 to 44 ms in WebKit, much as in P0-T4.
+- That each theme's font loads from the site itself.
+
+### When the user has picked
+1. If it isn't Form, change the winner's selector to `:root` and rewrite `DESIGN.md` from it.
+2. Delete the other files in `src/themes/` and their imports in `src/main.tsx`, their font packages, `src/components/ThemeMenu.tsx` and `src/copy/theme.ts`.
+3. In `e2e/helpers.ts` delete `themes` and `chooseTheme`, and the loops that use them in five specs. In `requests.spec.ts` the expected number of fonts becomes 1.
+4. Update the font row in `docs/architecture.md`.
+
+**The menu is part of the page,** so a release before the pick would publish it.
+
+### Not checked
+- Windows high-contrast mode on a real PC. In Chromium's emulation, dark and light, the page uses the browser's own slider and draws one outlined and one filled bar in the mode's colors. No test covers it.
+- The look in real Safari and in the browsers' own print dialogs.

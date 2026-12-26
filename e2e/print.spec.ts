@@ -1,6 +1,7 @@
 import { once } from 'node:events'
 import { createServer } from 'node:net'
 import { expect, firefox, type Page, test } from '@playwright/test'
+import { chooseTheme, themes } from './helpers.ts'
 
 // Paper sizes in centimetres, and in the points a PDF uses.
 const PAPERS = [
@@ -8,15 +9,17 @@ const PAPERS = [
   { format: 'A4', width: 21, height: 29.7, points: [595, 842] },
 ]
 
-for (const paper of PAPERS) {
-  test(`prints on one ${paper.format} page`, async ({ page, baseURL, browserName }) => {
+for (const [paper, theme] of PAPERS.flatMap((paper) =>
+  themes.map((theme) => [paper, theme] as const),
+)) {
+  test(`${theme}: prints on one ${paper.format} page`, async ({ page, baseURL, browserName }) => {
     test.skip(browserName === 'webkit', 'WebKit has no automated way to print')
     let pdf: Buffer
     if (browserName === 'firefox') {
-      pdf = await firefoxPdf(baseURL as string, paper)
+      pdf = await firefoxPdf(baseURL as string, theme, paper)
     } else {
       await page.goto('/')
-      await longestFigures(page)
+      await longestFigures(page, theme)
       pdf = await page.pdf({ format: paper.format })
     }
     const text = pdf.toString('latin1')
@@ -30,13 +33,20 @@ for (const paper of PAPERS) {
 }
 
 /** Weights that give most totals four decimals, so the printed table is at its widest. */
-const longestFigures = (page: Page) => page.getByRole('slider').first().fill('517')
+async function longestFigures(page: Page, theme: string) {
+  await chooseTheme(page, theme)
+  await page.getByRole('slider').first().fill('517')
+}
 
 /**
  * Playwright makes PDFs only in Chromium, but Firefox prints to PDF over WebDriver BiDi, and one
  * Firefox can take both. Playwright still starts and stops it, so none is left running.
  */
-async function firefoxPdf(url: string, paper: { width: number; height: number }): Promise<Buffer> {
+async function firefoxPdf(
+  url: string,
+  theme: string,
+  paper: { width: number; height: number },
+): Promise<Buffer> {
   const probe = createServer().listen(0, '127.0.0.1')
   await once(probe, 'listening')
   const { port } = probe.address() as { port: number }
@@ -47,7 +57,7 @@ async function firefoxPdf(url: string, paper: { width: number; height: number })
     // In Playwright's Firefox, BiDi hangs until a page is open, and when asked to open one itself.
     const page = await browser.newPage()
     await page.goto(url)
-    await longestFigures(page)
+    await longestFigures(page, theme)
     const socket = new WebSocket(`ws://127.0.0.1:${port}/session`)
     await once(socket, 'open')
     let id = 0
