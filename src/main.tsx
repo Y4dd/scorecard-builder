@@ -83,7 +83,8 @@ function App({ saved }: { saved: Saved }) {
   }, [])
 
   const unsaved = isUnsaved(saved)
-  useEffect(() => {
+  // With the change itself. An effect waits for the next frame, and leaving before that didn't ask.
+  useLayoutEffect(() => {
     if (!unsaved) return
     addEventListener('beforeunload', warnBeforeLeaving)
     return () => removeEventListener('beforeunload', warnBeforeLeaving)

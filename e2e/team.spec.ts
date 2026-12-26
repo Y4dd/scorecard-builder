@@ -165,6 +165,20 @@ test('a team with a problem isn’t saved, says why, and asks before the page is
   expect(asked).toBe(false)
 })
 
+test('leaving asks from the moment of the change, not a frame later', async ({ page, baseURL }) => {
+  await open(page, baseURL)
+  const asks = (text: string) =>
+    name(page).evaluate((field, text) => {
+      ;(field as HTMLInputElement).value = text
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+      const leaving = new Event('beforeunload', { cancelable: true })
+      dispatchEvent(leaving)
+      return leaving.defaultPrevented
+    }, text)
+  expect(await asks('')).toBe(true)
+  expect(await asks('South desk')).toBe(false)
+})
+
 test('a full storage says so until a save works, and loses nothing on the page', async ({
   page,
   baseURL,
