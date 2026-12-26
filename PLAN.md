@@ -29,7 +29,7 @@ Someone who runs a team, knows spreadsheets and is new to scorecards. HR leads a
 
 | Phase | Goal | Status |
 |---|---|---|
-| 0 | De-risk: exact numbers, the Compare page in print, the data rule and real Safari, the evidence; then the stack, checks, gated release, simulated input and theme | not started |
+| 0 | De-risk: exact numbers, the Compare page in print, the data rule and real Safari, the evidence; then the stack, checks, gated release, simulated input and theme | in progress |
 | 1 | The sample comparison: who gains, who loses, why, and live sliders. First release and the managers' test (priorities 1 to 3) | not started |
 | 2 | Your own team: measures, people, CSV import, plans, saving and files (priority 4) | not started |
 | 3 | The Scores screen, the one-page printout and the full release (priority 5) | not started |
