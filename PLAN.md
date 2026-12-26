@@ -18,7 +18,7 @@ Someone who runs a team, knows spreadsheets and is new to scorecards. HR leads a
 
 ### Environment
 - One Windows 11 PC for development and hand checks (verified). No Mac, iPhone or Android device.
-- Current Chrome, Edge, Firefox and Safari. Real Safari on a macOS CI runner: to verify in P0-T3.
+- Current Chrome, Edge, Firefox and Safari. Real Safari runs in every release on GitHub's `macos-15` machines (P0-T3).
 - Desktop first; the comparison and sliders also work on a phone, tested by emulation.
 - Prints on one page, US Letter and A4: to verify in P0-T4.
 - GitHub Pages under a sub-path: to verify in P0-T5.
@@ -51,6 +51,9 @@ Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3
 - 2026-12-26: **Evidence wording limits** (P0-T8). The app may say results tend to bunch at a line, not that thresholds are bad or cause cheating. The checklist now asks "Could this measure get feedback instead of pay?" There is still no claim on feedback frequency: no checked study supports one. This replaces the reason in `docs/decisions/kickoff.md`, "the studies disagree".
 - 2026-12-26: **Number model** (P0-T1): weights are whole tenths of a percent, scores and totals whole ten-thousandths of a point, money whole cents; halves round up. In the draft types, `weight` becomes `weightTenths`.
 - 2026-12-26: **No total rounded to one decimal beside a payout** (P0-T1). Show up to 4 decimals there, because one decimal gives a different payout about half the time after a slider move. This replaces the specification's one-decimal totals wherever a payout is next to them.
+- 2026-12-26: **Releases take a full commit SHA from `main`** and refuse it unless CI passed on it. Only the last commit of each push gets a CI run, so only those can be released (P0-T3).
+- 2026-12-26: **Every release opens its build in real Safari** on GitHub's `macos-15` machines; `macos-26` doesn't draw pages. If Safari starts too slowly, nothing is published: re-run the failed job (P0-T3).
+- 2026-12-26: **Real Safari can't be automated for** the printout, reading an imported file, the seven-day deletion or iPhone. Phases 2 and 3 need another way to check those (P0-T3).
 
 ---
 
