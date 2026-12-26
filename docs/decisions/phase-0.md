@@ -16,3 +16,39 @@
 - Vite's `base` is still `/`. P0-T5 sets the Pages sub-path.
 - npm 11.19.0 warns that esbuild's install script isn't approved. It was left unapproved; install and build work.
 - A checkout made before this needs `npm ci`, or the pre-push hook's `check` fails.
+
+## P0-T8: Check the evidence (2026-12-26)
+The result is [`../evidence.md`](../evidence.md): 29 sources checked, 10 of them as a free paper or article and 19 as an abstract, and 7 dropped. No course readings were shared, so none were used.
+
+### What happened to each rule
+No rule lost its support. Two got narrower wording and one checklist question changed.
+
+| Rule | Result | What it means for the design |
+|---|---|---|
+| R1. Explain losses | Stronger: two field studies of pay cuts and pay freezes were added (Greenberg 1990, Schaubroeck 1994) | The studies tested people explaining a decision and how it was made. The app's reason helps a manager explain a loss; it isn't the explanation, and the copy must not promise calmer reactions |
+| R2. Warn when only volume is paid | Still mixed. Freeman 2021 adds direct support; three reviews show no average harm to quality | Keep the warning, worded as "can", never "will" |
+| R3. A replay, not a forecast | Stronger: in Freeman 2021 results rose sharply after the plan changed | Compare can give two reasons a replay isn't a forecast: one period is noisy, and people may work differently |
+| R4. Show the working | Two more surveys, still only correlations | No change |
+| R5. No hidden cliffs | Contested. The best field study of a threshold bonus found it paid off | Keep the optional minimum and the near-miss marks as disclosure. The copy must not call thresholds bad, and "off for new plans" is now listed as this tool's convention |
+
+### Corrections that matter most
+- **The scoring model isn't "a long-standing OBM method".** It is adapted from the objectives matrix, which came from productivity measurement and was taken into OBM later. The matrix gives current performance 3 out of 10; this app gives the baseline 0. So the words that explain "baseline" (P1-T6) and the Measures screen (P2-T3) should say that a result at the baseline earns nothing on that measure, and that the baseline is where earning starts, not necessarily the team's usual result.
+- **"Would feedback alone do the job, without pay?"** went further than its source, which tested feedback on one part of a task beside pay on another. The checklist now asks "Could this measure get feedback instead of pay?"
+- **The two feedback-frequency studies didn't disagree.** By OpenAlex's copy of its abstract, Johnson 2008 compared feedback with none, not how often it is given. The app still makes no claim about frequency.
+- **Larkin 2014** is about an accelerating commission, not a bonus.
+- **The scorecard-pay limit** now rests on Griffith & Neely 2009 and Ittner 2003, which studied scorecards tied to pay. By OpenAlex's copy of its abstract, Griffin 2019 studied scorecard feedback and a lottery.
+- **The item listed as unverified**, Abernathy's twelve-organization study, stays unusable: it is a book chapter with no readable copy found, so it is dropped.
+- **"Bigger bonuses work better"** stays off limits. Its old source, Bucklin & Dickinson 2001, is dropped; Kim 2022 now carries the point.
+
+### What the OBM literature adds
+Searched on 2026-12-26: titles in the *Journal of Organizational Behavior Management* through Crossref and OpenAlex, and the web. OpenAlex limited some searches, so a relevant paper may have been missed.
+- **R1, R3, R4:** no OBM study found for or against.
+- **R2:** practitioner advice agrees (Abernathy 2002 and 2012). One field study, Bateman & Ludwig 2004, cut errors by giving them their own goal and money.
+- **R5:** in Bateman & Ludwig 2004, people near a goal improved most and some far from it never reached it. Bucklin & Dickinson 2001 may bear on this rule but was dropped.
+- **Lead:** Bucklin et al. 2022, "Pay-for-performance: Behavior-based recommendations from research and practice", [10.1080/01608061.2022.2047868](https://doi.org/10.1080/01608061.2022.2047868), looks like the most relevant recent OBM review. OpenAlex's copy of its abstract gives no findings, and no free full text was found.
+
+### Why seven were dropped
+Taylor & Francis and Wiley refuse automated readers. For five of the seven only OpenAlex's copy of the abstract could be read, which isn't the source. The other two, Felix & Riggs 1983 and Abernathy's twelve-organization study, had no readable text at all. To bring one back, a person opens its page in a browser and compares the abstract with its row in `evidence.md`. Griffin 2019 is the one most worth it.
+
+### Checking the sources again
+These open from the command line: PubMed (Shaw, Kim, Sturman, Barnett), `api.crossref.org/works/<doi>` (Sandvik, Hong, Garbers, Dulebohn, Sweins, Day, Lee, Kuhn, Ittner) and the free papers linked in `evidence.md`. APA PsycNet (Greenberg, Schaubroeck, Jenkins, Abernathy 2002), EconPapers (Larkin) and Brigham Young University's library (Christ) were read in a browser.

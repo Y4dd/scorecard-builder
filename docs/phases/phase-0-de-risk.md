@@ -68,12 +68,14 @@ With the `impeccable` skill, build 3 or 4 theme candidates on the P0-T4 page, se
 
 **Acceptance.** Automated: every candidate passes the accessibility engine, including contrast, at desktop and phone width. Manual (the user): taste, pick one theme in one sitting, 15 minutes.
 
-### P0-T8: Check the evidence
+### P0-T8: Check the evidence [done 2026-12-26]
 **Depends on:** none. **Model:** Opus.
 
 For every entry in `docs/evidence.md`, read the abstract at the source, and the full paper where it is free. Correct the wording, dates and strength, then mark it "checked" or "dropped". Look for a stronger or newer source where an entry is weak, and settle the scoring model's origins and the item listed as unverified. The five design rules rest on wider psychology, management and economics studies, so search the OBM literature for support or disagreement on each, and use the user's course readings if they have shared any. Quote nothing at length. If a rule loses its support, say what that changes in the design.
 
 **Acceptance.** Automated: none. The reviewer opens at least five of the sources and compares them with the entries. Manual (the user): none.
+
+**Built:** `docs/evidence.md` now has one row per source with its own status, so P1-T6 can test against it: 29 checked (19 of them by abstract only) and 7 dropped. "Checked" means read at the publisher, a library, PubMed or the publisher's own Crossref record; a copy in a search index doesn't count. No rule lost its support; R5 is contested and its wording is limited to match. The scoring model is described as adapted from the objectives matrix, because the matrix scores current performance 3 out of 10 and this app scores the baseline 0. The checklist's feedback question changed to fit its source. Details are in `docs/decisions/phase-0.md`.
 
 ---
 
