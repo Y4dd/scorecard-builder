@@ -1,65 +1,120 @@
 import { useState } from 'preact/hooks'
 import { PayoutChart } from '../components/PayoutChart.tsx'
+import { PersonRows } from '../components/PersonRows.tsx'
 import { Swatch } from '../components/Swatch.tsx'
-import { change, compareCopy, money, score, weight } from '../copy/compare.ts'
+import { Term } from '../components/Term.tsx'
+import { Weights } from '../components/Weights.tsx'
+import { change, compareCopy, money, volumeWarning } from '../copy/compare.ts'
 import { compare } from '../logic/compare.ts'
-import { FULL_WEIGHT, moveWeight, type Weighting } from '../logic/weights.ts'
+import type { Weighting } from '../logic/weights.ts'
 import type { Scenario } from '../types.ts'
-
-/** By the sign of a person's difference: the row's class, and the plan that pays them more. */
-const groups = [
-  { name: 'loss', plan: 0 },
-  { name: 'same', plan: undefined },
-  { name: 'gain', plan: 1 },
-] as const
-const group = (difference: number) => groups[Math.sign(difference) + 1]
 
 export function Compare({ scenario }: { scenario: Scenario }) {
   const [weighting, setWeighting] = useState<Weighting>({
     weights: scenario.measures.map((measure) => measure.weightTenths),
   })
-  const comparison = compare(scenario, weighting.weights)
-  const { plans, people, costs } = comparison
+  // The weights the list is sorted by. They can lag behind while a slider moves, so that people keep
+  // their places until it is let go (P1-T5).
+  const [sortedBy, setSortedBy] = useState(weighting)
+  const [namesHidden, setNamesHidden] = useState(false)
+
+  // Replaced before anything is worked out, so nothing below can show a hidden name.
+  const performers = scenario.performers.map((performer, i) => ({
+    ...performer,
+    name: namesHidden ? compareCopy.numbered(i + 1) : performer.name,
+  }))
+  const shown = { ...scenario, performers }
+  const comparison = compare(shown, weighting.weights)
+  const { plans, costs, atGoalCosts, maxCosts, counts, largestGain, largestLoss } = comparison
+  const order = compare(shown, sortedBy.weights).people.map(({ performer }) => performer.id)
+  const place = (id: string) => order.indexOf(id)
+  const people = comparison.people.toSorted((a, b) => place(a.performer.id) - place(b.performer.id))
+  const volumePlans = plans.filter((_, i) => comparison.volumeOnly[i]).map((plan) => plan.name)
 
   // shortcut: always says the figures are invented, show that only for the sample once a team can be
   // entered (P2)
+  // shortcut: doesn't list the people left out, since the sample has none, say who and why in P2
   return (
     <>
-      <h2>{scenario.name}</h2>
-      <p class="hint">{compareCopy.invented}</p>
+      <section class="result">
+        <h2>{scenario.name}</h2>
+        <p class="hint">{compareCopy.invented}</p>
+        <p class="lead">{compareCopy.lead(plans[0].name, plans[1].name)}</p>
+        <ul>
+          <li>
+            <strong>{compareCopy.gain(counts.gain)}</strong>
+            {largestGain && compareCopy.largestGain(largestGain)}
+          </li>
+          <li>
+            <strong>{compareCopy.lose(counts.lose)}</strong>
+            {largestLoss && compareCopy.largestLoss(largestLoss)}
+          </li>
+          <li>{compareCopy.same(counts.same)}</li>
+        </ul>
+      </section>
+
+      <table class="costs" aria-label={compareCopy.cost}>
+        <thead>
+          <tr>
+            <th scope="col">{compareCopy.cost}</th>
+            <th scope="col">{compareCopy.replay}</th>
+            <th scope="col">
+              <Term id="goal">{compareCopy.atGoal}</Term>
+            </th>
+            <th scope="col">{compareCopy.atMost}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {plans.map((plan, i) => (
+            <tr key={plan.id}>
+              <th scope="row">
+                <Swatch plan={i as 0 | 1} />
+                {plan.name}
+              </th>
+              {[costs[i], atGoalCosts[i], maxCosts[i]].map((cents, column) => (
+                <td key={column}>{cents === null ? compareCopy.noRule : money(cents)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
       <p class="notice" role="note">
         {compareCopy.notice}
       </p>
 
-      <PayoutChart scenario={scenario} {...comparison} />
+      <label class="hide-names screen-only">
+        <input
+          type="checkbox"
+          // Firefox would otherwise bring the last choice back on a reload, without its effect.
+          autocomplete="off"
+          checked={namesHidden}
+          onChange={(event) => setNamesHidden(event.currentTarget.checked)}
+        />
+        {compareCopy.hideNames}
+      </label>
 
-      <section class="weights">
-        <h3>{compareCopy.weights}</h3>
-        <p class="hint screen-only">{compareCopy.weightsHint}</p>
-        {scenario.measures.map(({ id, name }, i) => (
-          <div class="weight" key={id}>
-            <label for={`weight-${id}`}>{name}</label>
-            <input
-              id={`weight-${id}`}
-              class="screen-only"
-              type="range"
-              min={0}
-              max={FULL_WEIGHT}
-              step={1}
-              value={weighting.weights[i]}
-              style={{ '--share': weighting.weights[i] / FULL_WEIGHT }}
-              aria-valuetext={weight(weighting.weights[i])}
-              onInput={(event) => {
-                const units = event.currentTarget.valueAsNumber
-                setWeighting((current) => moveWeight(current, i, units))
-              }}
-            />
-            <span>{weight(weighting.weights[i])}</span>
-          </div>
-        ))}
-      </section>
+      <PayoutChart scenario={shown} {...comparison} people={people} />
 
-      <table>
+      <Weights
+        measures={scenario.measures}
+        weighting={weighting}
+        comparison={comparison}
+        onMove={(next, letGo) => {
+          setWeighting(next)
+          if (letGo) setSortedBy(next)
+        }}
+      />
+
+      {/* Below the sliders, because it can come and go as they move, and would push them around. */}
+      {volumePlans.length > 0 && (
+        <p class="volume">
+          {volumeWarning(volumePlans)}{' '}
+          <a href={compareCopy.volumeSource}>{compareCopy.volumeStudy}</a>
+        </p>
+      )}
+
+      <table class="payouts">
         <caption>
           {compareCopy.table}
           <span class="hint" aria-hidden="true">
@@ -69,32 +124,26 @@ export function Compare({ scenario }: { scenario: Scenario }) {
         <thead>
           <tr>
             <th scope="col">{compareCopy.person}</th>
-            <th scope="col">{compareCopy.total}</th>
             <th scope="col">
-              <Swatch plan={0} />
-              {plans[0].name}
+              <Term id="totalScore">{compareCopy.total}</Term>
             </th>
-            <th scope="col">
-              <Swatch plan={1} />
-              {plans[1].name}
-            </th>
+            {plans.map((plan, i) => (
+              <th scope="col" key={plan.id}>
+                <Swatch plan={i as 0 | 1} />
+                {plan.name}
+              </th>
+            ))}
             <th scope="col">{compareCopy.difference}</th>
           </tr>
         </thead>
-        <tbody>
-          {people.map(({ performer, total, payouts, difference }) => (
-            <tr key={performer.id} class={group(difference).name}>
-              <th scope="row">{performer.name}</th>
-              <td>{score(total)}</td>
-              <td>{money(payouts[0])}</td>
-              <td>{money(payouts[1])}</td>
-              <td>
-                {change(difference)}
-                <Swatch plan={group(difference).plan} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
+        {people.map((person) => (
+          <PersonRows
+            key={person.performer.id}
+            person={person}
+            plans={plans}
+            weights={weighting.weights}
+          />
+        ))}
         <tfoot>
           <tr>
             <th scope="row">{compareCopy.cost}</th>
@@ -108,6 +157,7 @@ export function Compare({ scenario }: { scenario: Scenario }) {
           </tr>
         </tfoot>
       </table>
+      <p class="hint marks">{compareCopy.marks}</p>
     </>
   )
 }

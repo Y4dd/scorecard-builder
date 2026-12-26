@@ -82,7 +82,7 @@ test('without the policy they all get out, so the test above can fail', async ({
   })
   try {
     await page.goto(new URL(new URL(baseURL as string).pathname, await address(open)).href)
-    await expect(page.getByRole('table')).toBeVisible()
+    await expect(page.getByRole('table').first()).toBeVisible()
     await plant(page, QUIET)
     await expect.poll(() => [...got].sort()).toEqual([...QUIET].sort())
     // Last, because it leaves the page.

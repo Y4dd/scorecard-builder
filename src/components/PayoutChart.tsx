@@ -1,5 +1,5 @@
 import { change, compareCopy, planRule, shortMoney } from '../copy/compare.ts'
-import type { compare } from '../logic/compare.ts'
+import type { Comparison } from '../logic/compare.ts'
 import type { Scenario } from '../types.ts'
 import { Swatch } from './Swatch.tsx'
 
@@ -27,16 +27,14 @@ export function PayoutChart({
   plans,
   people,
   mostCents,
-}: ReturnType<typeof compare> & { scenario: Scenario }) {
+}: Comparison & { scenario: Scenario }) {
   const bottom = TOP + people.length * ROW
   // shortcut: the scale is cut in thirds, which is round for the sample's $600; pick round steps in P2
   const ticks = [0, 1 / 3, 2 / 3, 1]
-  const title = compareCopy.chart(plans[0].name, plans[1].name)
   return (
     <figure>
       <figcaption>
-        <h3>{title}</h3>
-        <p class="hint">{compareCopy.chartOrder}</p>
+        <h3>{compareCopy.chart}</h3>
         {plans.map((plan, i) => (
           <p key={plan.id} class="rule">
             <Swatch plan={i as 0 | 1} />
@@ -44,7 +42,13 @@ export function PayoutChart({
           </p>
         ))}
       </figcaption>
-      <svg class="chart" width="100%" height={bottom + 20} role="img" aria-label={title}>
+      <svg
+        class="chart"
+        width="100%"
+        height={bottom + 20}
+        role="img"
+        aria-label={compareCopy.chart}
+      >
         <text class="difference" x="100%" y={11}>
           {compareCopy.difference}
         </text>

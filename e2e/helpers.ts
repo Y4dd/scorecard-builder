@@ -53,12 +53,31 @@ export async function pickFile(control: Locator, name: string, text: string) {
   await (await chooser).setFiles({ name, mimeType: type, buffer: Buffer.from(text) })
 }
 
+const cells = (rows: Element[]) =>
+  rows.map((row) => [...row.children].map((cell) => cell.textContent))
+
 /** The payout table as shown, a list of cells per row: each person, then the total cost. */
 export const readPayouts = (page: Page) =>
   page
     .getByRole('table', { name: compareCopy.table })
-    .locator('tbody tr, tfoot tr')
-    .evaluateAll((rows) => rows.map((row) => [...row.children].map((cell) => cell.textContent)))
+    // A person's other rows, such as their marks, come after the first.
+    .locator('tbody tr:first-child, tfoot tr')
+    .evaluateAll(cells)
+
+/** What each plan costs, a list of cells per plan: its name, last quarter repeated, at goal, at most. */
+export const readCosts = (page: Page) =>
+  page
+    .getByRole('table', { name: compareCopy.cost, exact: true })
+    .locator('tbody tr')
+    .evaluateAll(cells)
+
+/** The near-misses and high scorers marked in the payout table: whose row it is under, and the words. */
+export const readMarks = (page: Page) =>
+  page
+    .locator('.mark')
+    .evaluateAll((rows) =>
+      rows.map((row) => [row.parentElement?.querySelector('th')?.textContent, row.textContent]),
+    )
 
 interface Finding {
   ruleId: string

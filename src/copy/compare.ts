@@ -1,4 +1,6 @@
+import { type Comparison, NEAR, type NearMiss, type PersonComparison } from '../logic/compare.ts'
 import { SCORE_UNITS } from '../logic/rounding.ts'
+import { higherIsBetter } from '../logic/score.ts'
 import { WEIGHT_UNITS } from '../logic/weights.ts'
 import type { Plan, Scenario } from '../types.ts'
 
@@ -33,17 +35,63 @@ export function planRule(plan: Plan, { measures, performers }: Scenario) {
   }
 }
 
+// The marks state results and rules, never anything about the person.
+
+/** What was missed, and what the plan pays there. It may be $0.00, so it is never called a loss. */
+export function nearMissMark(
+  { plan: i, points, wouldPayCents }: NearMiss,
+  { total, rules }: PersonComparison,
+  plans: Comparison['plans'],
+) {
+  const plan = plans[i]
+  const rule = rules[i]
+  if (plan.type === 'threshold' && rule.type === 'threshold') {
+    const { measure, value } = rule.result
+    const side = higherIsBetter(measure) ? 'below' : 'above'
+    return `Near-miss under ${plan.name}: ${measure.name} at ${value} is ${rule.shortBy} ${side} the ${plan.threshold} that pays ${money(wouldPayCents)}.`
+  }
+  if (plan.type === 'scorecard') {
+    return `Near-miss under ${plan.name}: a total score of ${score(total)} is ${score(points)} below the minimum of ${plan.minScore}. Without the minimum, it would pay ${money(wouldPayCents)}.`
+  }
+  throw new Error('A plan of actual payouts has no line to miss')
+}
+
+export const highScoreMark = (
+  { total, difference }: PersonComparison,
+  plans: Comparison['plans'],
+) =>
+  `High total score, lower pay: ${score(total)} is in the top quarter of the team, and ${plans[1].name} pays ${money(-difference)} less.`
+
+/** For plans that pay on nothing but measures of "how much". Its study is Hong 2018 in docs/evidence.md. */
+export const volumeWarning = (plans: readonly string[]) =>
+  `${plans.join(' and ')} ${plans.length === 1 ? 'pays' : 'pay'} only for how much gets done, not how well. That can pull effort away from quality, though not always:`
+
+const largest = ({ performer, difference }: PersonComparison) =>
+  `${performer.name}, ${change(difference)}`
+
 export const compareCopy = {
   invented: 'Every name and figure here is invented.',
   notice:
     'This tool models pay plans. It doesn’t decide them: the decision, and any legal review, belongs to your organization. For hourly staff, a formula bonus can change overtime pay, so the total cost may be understated.',
-  weights: 'Weights',
-  weightsHint: 'Move one and the others adjust, so they always total 100%.',
-  chart: (first: string, second: string) =>
-    `Payout per person under ${first} and ${second}, if last quarter repeated`,
-  chartOrder: 'Largest gain first. The table below has the same figures.',
+  lead: (first: string, second: string) =>
+    `If last quarter repeated, with ${second} in place of ${first}:`,
+  gain: (count: number) => (count === 1 ? '1 person gains' : `${count} people gain`),
+  lose: (count: number) => (count === 1 ? '1 person loses' : `${count} people lose`),
+  same: (count: number) => (count === 1 ? '1 stays the same' : `${count} stay the same`),
+  largestGain: (person: PersonComparison) => `Largest gain: ${largest(person)}`,
+  largestLoss: (person: PersonComparison) => `Largest loss: ${largest(person)}`,
+  hideNames: 'Hide names',
+  numbered: (place: number) => `Person ${place}`,
+  replay: 'If last quarter repeated',
+  atGoal: 'If everyone is at goal',
+  atMost: 'At most',
+  noRule: 'No rule to apply',
+  chart: 'Payout per person, if last quarter repeated',
   table: 'Payouts if last quarter repeated',
   nothing: '$0 under both plans',
+  volumeStudy: 'Hong et al., 2018',
+  volumeSource: 'https://doi.org/10.1111/iere.12278',
+  marks: `A near-miss is ${score(NEAR)} score points or less below a plan’s threshold or minimum. A high total score is one in the top quarter of the team. Both limits are this tool’s own choices.`,
   swatches: 'The square beside a difference shows which plan pays that person more.',
   person: 'Person',
   total: 'Total score',

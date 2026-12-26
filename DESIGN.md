@@ -113,8 +113,8 @@ It is for a laptop in an office by day, so it is light only.
 **One family:** Public Sans (SIL Open Font License), self-hosted, falling back to the system's own.
 
 ### Hierarchy
-- **Title** (700, 1.75rem): the scenario's name, once per screen.
-- **Heading** (700, 1.125rem): each section, the table's caption and the app's name.
+- **Title** (700, 1.75rem): the screen's answer. On Compare that is how many people gain and how many lose, both at the same size.
+- **Heading** (700, 1.125rem): the scenario's name, each section, the table's caption and the app's name.
 - **Body** (400, 1rem): labels and running text, at most 75 characters a line.
 - **Small** (400, 0.875rem): tables, hints and the notice. Chart text is 13px, so it keeps its size at any width.
 - **Figure**: any column of money, scores or weights has digits of equal width (`tabular-nums`), set slightly closer because this font spaces them widely.
@@ -124,11 +124,12 @@ It is for a laptop in an office by day, so it is light only.
 
 ## Layout
 
-- **Laptop (900px and wider):** at most 1040px of content. A 280px left column holds the controls and stays in view while the right column (chart, then table) scrolls, so a change and its result are seen together.
-- **Narrower:** one column, in the order of the page's code: chart, controls, table. Results come first, and the sliders sit right below the bars they change.
+- **Laptop (900px and wider):** at most 1040px of content. A 280px left column holds the result, then the sliders, which start level with the bars and stay in view while the right column scrolls. On the right are the costs, the notice, the chart and the payout table. All ten people of the sample fit in the chart in a 1366 by 650 window.
+- **Narrower:** one column, in the order of the page's code: result, costs, notice, chart, sliders, table. The sliders sit right below the bars they change.
+- **Nothing above a slider changes height while it moves.** Text that can come and go with the weights, such as the volume warning, goes below the sliders.
 - **Phone:** tables drop to 13px, and to 12px under 375px. Nothing scrolls sideways at 360px.
 - **Spacing:** 28px above a section, 4px between a heading and its hint, 5px above and below a table row.
-- **Paper:** sheet color, header band and panels disappear, because browsers leave backgrounds out. Nothing may depend on one. Bars and squares are SVG, so they print. Controls are left out (`.screen-only`), and their values print as text.
+- **Paper:** sheet color, header band and panels disappear, because browsers leave backgrounds out. Nothing may depend on one. Bars and squares are SVG, so they print. Controls are left out (`.screen-only`), and their values print as text. The result prints beside the costs and the notice, and the chart is drawn at 88%. The page is nearly full with ten people and five marks, so a new part must earn its space.
 
 ## Elevation & Depth
 
@@ -139,6 +140,9 @@ Flat. No shadows and no layers: a panel is separated by its white fill and 1.5px
 Square corners everywhere. Borders are ink, 1.5px or 2px. Lines inside data are 1px.
 
 ## Components
+
+### Result
+On the sheet, first on the page: one line saying what is compared, then the count who gain and the count who lose as titles, each with its largest change under it at the small size. Those who stay the same are one small line.
 
 ### Header
 Ink band across the page, the app's name on the left. Focus outlines inside it are white.
@@ -152,16 +156,25 @@ A box that fills with ink, like Plan B's bar: 14px track with a 1.5px border, an
 ### Select
 White, square, 36px high (44px on a touch screen), text at the small size.
 
+### Checkbox
+A white 18px square with a 1.5px ink border and an ink tick, its label on the right at the small size. The whole label is the target: 24px high, 44px on a touch screen. High-contrast mode uses the browser's own.
+
+### Link
+The color of the text around it, always underlined.
+
 ### Table
 - Names left, figures right. A 2px rule under the headings and above the totals, 1px between rows.
 - An ink line separates the people who gain, those who stay the same and those who lose.
 - The square after a difference is the bar of the plan that pays that person more (`src/components/Swatch.tsx`). The plus or minus sign always stays, so the square is hidden from screen readers.
+- Each person is a `tbody` of their own, so what belongs to them stays with their row.
+- **Mark:** a sentence under a person's figures, indented 16px, in the table's own size and color. It has no icon, color or bold, and says what was measured and what the rule is, never what the person is. What counts as a mark is explained once, in a hint below the table.
+- **Cost table:** the same table with equal columns, and no caption, because its first heading names it.
 
 ### Chart
 Two 10px bars per person, 2px apart, on thin grid lines. Its key is a sentence per plan that says what the plan pays, with that plan's square hanging to the left. A payout of nothing has no bar, so the chart writes "$0" in its place. All text uses `currentColor`, because the accessibility engine doesn't check text inside an SVG.
 
 ### Not designed yet
-Buttons, links, text fields, editable cells, errors, and the marks for near-misses and flagged high scorers. The first task that needs one designs it by the rules above and adds it here.
+Buttons, text fields, editable cells and errors. The first task that needs one designs it by the rules above and adds it here.
 
 ## Do's and Don'ts
 

@@ -19,7 +19,7 @@ for (const [paper, theme] of PAPERS.flatMap((paper) =>
       pdf = await firefoxPdf(baseURL as string, theme, paper)
     } else {
       await page.goto('/')
-      await longestFigures(page, theme)
+      await fullestPage(page, theme)
       pdf = await page.pdf({ format: paper.format })
     }
     const text = pdf.toString('latin1')
@@ -32,10 +32,12 @@ for (const [paper, theme] of PAPERS.flatMap((paper) =>
   })
 }
 
-/** Weights that give most totals four decimals, so the printed table is at its widest. */
-async function longestFigures(page: Page, theme: string) {
+/** Weights that put the most marks on the sample, five, and give most totals four decimals. */
+async function fullestPage(page: Page, theme: string) {
   await chooseTheme(page, theme)
-  await page.getByRole('slider').first().fill('517')
+  await page.getByRole('slider').nth(0).fill('485')
+  await page.getByRole('slider').nth(1).fill('0')
+  await expect(page.locator('.mark')).toHaveCount(5)
 }
 
 /**
@@ -57,7 +59,7 @@ async function firefoxPdf(
     // In Playwright's Firefox, BiDi hangs until a page is open, and when asked to open one itself.
     const page = await browser.newPage()
     await page.goto(url)
-    await longestFigures(page, theme)
+    await fullestPage(page, theme)
     const socket = new WebSocket(`ws://127.0.0.1:${port}/session`)
     await once(socket, 'open')
     let id = 0

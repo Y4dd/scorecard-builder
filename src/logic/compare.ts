@@ -4,7 +4,7 @@ import { distance, payoutCents, rawScore, toScoreUnits, totalScore } from './rou
 import { type ScoredResult, scorePerson } from './score.ts'
 
 /** Under a threshold or a minimum by this much or less is a near-miss: 5 score points. */
-const NEAR = toScoreUnits(5)
+export const NEAR = toScoreUnits(5)
 
 /** How a plan came to what it pays someone: the facts a reason is worded from. */
 export type PayRule =
@@ -154,6 +154,8 @@ export function compare(scenario: Scenario, weights: readonly number[]) {
     mostCents: Math.max(0, ...most),
   }
 }
+
+export type Comparison = ReturnType<typeof compare>
 
 /** How one plan treats someone: its rule's outcome, and what a near-miss cost. */
 function applyRule(

@@ -101,14 +101,89 @@ main {
 
 .notice {
   max-width: 75ch;
+  margin-top: 16px;
+  font-size: var(--small);
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
+/* How many gain and lose is the largest text on the page: it is what the page is for. */
+.result h2 {
+  font-size: var(--h3);
+}
+
+.lead {
   margin-top: 12px;
   font-size: var(--small);
 }
 
+.result ul {
+  padding: 0;
+  margin: 0;
+  font-size: var(--small);
+  list-style: none;
+}
+
+.result li {
+  margin-top: 4px;
+}
+
+.result strong {
+  display: block;
+  font-size: var(--h2);
+  font-weight: var(--strong);
+  line-height: 1.2;
+}
+
+.hide-names {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: fit-content;
+  min-height: 24px;
+  margin-top: 16px;
+  font-size: var(--small);
+}
+
+/* A field like the others, so its edge stands out in every browser. */
+input[type="checkbox"] {
+  display: grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  background: var(--field);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--radius);
+}
+
+input[type="checkbox"]:checked::before {
+  width: 11px;
+  height: 11px;
+  clip-path: polygon(14% 44%, 0 60%, 42% 100%, 100% 18%, 84% 4%, 40% 68%);
+  content: "";
+  background: var(--ink);
+}
+
 .weights,
 figure,
-table {
+table,
+.volume {
   margin-top: var(--gap);
+}
+
+.volume {
+  max-width: 75ch;
+  font-size: var(--small);
+}
+
+.marks {
+  max-width: 75ch;
+  margin-top: 8px;
 }
 
 .weights {
@@ -143,7 +218,7 @@ td {
 
 /* The track is painted on the input itself, so only the thumb needs a rule per browser engine. */
 .weight input {
-  /* --share is the weight, 0 to 1, set in Compare.tsx. */
+  /* --share is the weight, 0 to 1, set in Weights.tsx. */
   --stop: calc(var(--thumb-width) / 2 + var(--share) * (100% - var(--thumb-width)));
   width: 100%;
   height: 34px;
@@ -194,6 +269,10 @@ td {
   select {
     height: 44px;
   }
+
+  .hide-names {
+    min-height: 44px;
+  }
 }
 
 .chart {
@@ -232,7 +311,8 @@ td {
 /* High-contrast mode drops the painted track and may turn the page black, but leaves the bars as they
    are. So use the browser's own slider, and draw the bars in the mode's own two colors. */
 @media (forced-colors: active) {
-  .weight input {
+  .weight input,
+  input[type="checkbox"] {
     appearance: auto;
   }
 
@@ -271,6 +351,12 @@ table {
   width: 100%;
   font-size: var(--small);
   border-collapse: collapse;
+}
+
+/* Equal columns, so the headings don't wrap differently as the figures change above the sliders. */
+.costs {
+  margin-top: 20px;
+  table-layout: fixed;
 }
 
 caption {
@@ -318,19 +404,35 @@ th:first-child {
   text-align: left;
 }
 
-tbody tr + tr > * {
+.costs tr + tr > *,
+.payouts tbody + tbody > tr:first-child > * {
   border-top: var(--row-rule);
 }
 
-tbody tr:nth-child(even) {
+/* A person has a tbody of their own: the caption and the head come first, so theirs start odd. */
+.costs tr:nth-child(even),
+.payouts tbody:nth-child(even) {
   background: var(--band);
 }
 
 /* Where the people who gain end, and where the people who lose begin. */
-.gain + .same > *,
-.gain + .loss > *,
-.same + .loss > * {
+.payouts .gain + .same > tr:first-child > *,
+.payouts .gain + .loss > tr:first-child > *,
+.payouts .same + .loss > tr:first-child > * {
   border-top: var(--group-rule);
+}
+
+.mark td {
+  padding: 0 4px var(--row) 16px;
+  text-align: left;
+  letter-spacing: normal;
+  white-space: normal;
+}
+
+/* A sentence across the whole table must not decide how wide its columns are. */
+.mark p {
+  contain: inline-size;
+  text-wrap: pretty;
 }
 
 @media (max-width: 480px) {
@@ -360,29 +462,57 @@ tbody tr:nth-child(even) {
 }
 
 /* The sliders stay in view beside the chart and the table they change. */
-/* shortcut: row 4 is the chart's, after the three full-width parts, name the areas when P1-T3 adds one */
+/* Rows on the right: costs, notice, the chart's heading, the chart, then what follows it. The result is
+   beside the first three, and the sliders start level with the bars. */
 @media screen and (min-width: 900px) {
   main {
     display: grid;
     grid-template-columns: 280px minmax(0, 1fr);
     column-gap: 40px;
+    padding-top: 16px;
   }
 
   main > * {
-    grid-column: 1 / -1;
+    grid-column: 2;
+  }
+
+  .result {
+    grid-row: 1 / span 3;
+    grid-column: 1;
+    margin-bottom: 16px;
+  }
+
+  .costs {
+    margin-top: 0;
+  }
+
+  .costs :is(th, td) {
+    padding-block: 3px;
+  }
+
+  figure {
+    display: grid;
+    grid-row: 3 / span 2;
+    grid-template-rows: subgrid;
+    margin-top: 20px;
+  }
+
+  /* On the same line as the chart's heading, and over it, or the heading would take its clicks. */
+  .hide-names {
+    z-index: 1;
+    grid-row: 3;
+    align-self: start;
+    justify-self: end;
+    margin-top: 19px;
   }
 
   .weights {
     position: sticky;
     top: 16px;
-    grid-row: 4 / span 2;
+    grid-row: 4 / span 4;
     grid-column: 1;
     align-self: start;
-  }
-
-  figure,
-  table {
-    grid-column: 2;
+    margin-top: 0;
   }
 }
 
@@ -400,7 +530,8 @@ tbody tr:nth-child(even) {
   body,
   header,
   .weights,
-  tbody tr:nth-child(even) {
+  tr,
+  tbody {
     color: var(--ink);
     background: none;
   }
@@ -413,45 +544,103 @@ tbody tr:nth-child(even) {
     border: 0;
   }
 
+  /* The result beside the costs and the notice, then everything else across the page. */
   main {
     --grid: #ccc;
     --row-rule: 1px solid #ccc;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    column-gap: 24px;
   }
 
-  h2 {
-    font-size: 20px;
+  main > * {
+    grid-column: 1 / -1;
   }
 
+  .result {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+
+  .costs,
+  .notice {
+    grid-column: 2;
+  }
+
+  h1,
+  .result h2,
   h3,
   caption {
     font-size: 15px;
   }
 
+  .result strong {
+    display: inline;
+    margin-right: 8px;
+    font-size: 18px;
+  }
+
   .hint,
+  .lead,
+  .result ul,
   .notice,
   .rule,
+  .volume,
   table {
     font-size: 12px;
+  }
+
+  .lead,
+  .result li,
+  .rule,
+  .chart,
+  .marks {
+    margin-top: 2px;
+  }
+
+  .costs {
+    margin-top: 0;
   }
 
   .screen-only {
     display: none;
   }
 
-  .notice {
+  .notice,
+  .volume,
+  .marks {
     max-width: none;
-    margin-top: 4px;
+  }
+
+  .notice {
+    margin-top: 6px;
   }
 
   .weights,
   figure,
-  table {
-    margin-top: 10px;
+  .volume,
+  .payouts {
+    margin-top: 8px;
   }
 
+  .weights h3,
   .weight {
     display: inline-block;
     margin: 0 24px 0 0;
+  }
+
+  /* Its sizes are set in the drawing, so the whole of it is made smaller. */
+  .chart {
+    zoom: 0.88;
+  }
+
+  /* The signs already say it, and the page is full. */
+  .payouts caption .hint {
+    display: none;
+  }
+
+  caption {
+    margin-bottom: 2px;
   }
 
   .weight span {
@@ -460,6 +649,10 @@ tbody tr:nth-child(even) {
 
   th,
   td {
-    padding-block: 2px;
+    padding-block: 1px;
+  }
+
+  .mark td {
+    padding-block: 0 1px;
   }
 }

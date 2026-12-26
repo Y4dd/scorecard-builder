@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs'
 import { expect, type Page, test } from '@playwright/test'
 import { compareCopy } from '../src/copy/compare.ts'
-import { chooseTheme, moveSlider, readPayouts, themes } from './helpers.ts'
+import { themeCopy } from '../src/copy/theme.ts'
+import { sampleScenario } from '../src/data/sampleScenario.ts'
+import { chooseTheme, moveSlider, readCosts, readMarks, readPayouts, themes } from './helpers.ts'
 
 // Worked out outside the app: the table in docs/decisions/kickoff.md, then the same sums at 50/25/25.
 const AT_START = [
@@ -16,6 +19,31 @@ const AT_START = [
   ['Jordan Blake', '42', '$500.00', '$0.00', '−$500.00'],
   ['Total cost', '', '$2,500.00', '$2,652.50', '+$152.50'],
 ]
+const AROUND_AT_START = {
+  result: [
+    '3 people gainLargest gain: Priya Nair, +$440.00',
+    '5 people loseLargest loss: Jordan Blake, −$500.00',
+    '2 stay the same',
+  ],
+  costs: [
+    ['Plan A', '$2,500.00', '$5,000.00', '$5,000.00'],
+    ['Plan B', '$2,652.50', '$5,000.00', '$6,000.00'],
+  ],
+  marks: [
+    [
+      'Luis Ortega',
+      'Near-miss under Plan A: Tickets closed at 108 is 2 below the 110 that pays $500.00.',
+    ],
+    [
+      'Sam Okafor',
+      'Near-miss under Plan B: a total score of 45 is 5 below the minimum of 50. Without the minimum, it would pay $225.00.',
+    ],
+    [
+      'Noor Hassan',
+      'High total score, lower pay: 93.5 is in the top quarter of the team, and Plan B pays $32.50 less.',
+    ],
+  ],
+}
 const TICKETS_AT_50 = [
   ['Priya Nair', '81.6667', '$0.00', '$408.33', '+$408.33'],
   ['Luis Ortega', '79.5833', '$0.00', '$397.92', '+$397.92'],
@@ -29,6 +57,25 @@ const TICKETS_AT_50 = [
   ['Jordan Blake', '52.5', '$500.00', '$262.50', '−$237.50'],
   ['Total cost', '', '$2,500.00', '$2,902.08', '+$402.08'],
 ]
+const AROUND_AT_50 = {
+  result: [
+    '3 people gainLargest gain: Priya Nair, +$408.33',
+    '5 people loseLargest loss: Jordan Blake, −$237.50',
+    '2 stay the same',
+  ],
+  costs: [
+    ['Plan A', '$2,500.00', '$5,000.00', '$5,000.00'],
+    ['Plan B', '$2,902.08', '$5,000.00', '$6,000.00'],
+  ],
+  // Sam's total is now 43.75, more than 5 points under the minimum.
+  marks: [
+    AROUND_AT_START.marks[0],
+    [
+      'Noor Hassan',
+      'High total score, lower pay: 91.25 is in the top quarter of the team, and Plan B pays $43.75 less.',
+    ],
+  ],
+}
 
 /** Each person's name, bar lengths turned back into dollars, zeros and difference, as the chart draws them. */
 const chartRows = (page: Page) =>
@@ -49,11 +96,14 @@ const chartRows = (page: Page) =>
     })
   })
 
-async function expectFigures(page: Page, expected: string[][]) {
+async function expectFigures(page: Page, expected: string[][], around: typeof AROUND_AT_START) {
   await expect.poll(() => readPayouts(page)).toEqual(expected)
+  await expect(page.locator('.result li')).toHaveText(around.result)
+  expect(await readCosts(page)).toEqual(around.costs)
+  expect(await readMarks(page)).toEqual(around.marks)
   // The square says which plan pays more: Plan B's for a gain, Plan A's for a loss.
   const squares = await page
-    .locator('tbody td:last-child')
+    .locator('.payouts tbody tr:first-child td:last-child')
     .evaluateAll((cells) => cells.map((cell) => cell.querySelector('rect')?.getAttribute('class')))
   const plans = new Map([
     ['+', 'bar-1'],
@@ -87,7 +137,7 @@ for (const [device, width, height] of [
 
     test('the sample shows every payout, both totals and the notice', async ({ page }) => {
       await page.goto('/')
-      await expectFigures(page, AT_START)
+      await expectFigures(page, AT_START, AROUND_AT_START)
       await expect(page.getByRole('note')).toHaveText(compareCopy.notice)
       await expect(page.getByRole('note')).toBeVisible()
       await expect(page.locator('.rule')).toHaveText([
@@ -105,7 +155,7 @@ for (const [device, width, height] of [
       await page.goto('/')
       const slider = page.getByRole('slider', { name: 'Tickets closed' })
       await moveSlider(page, 'Tickets closed', 50)
-      await expectFigures(page, TICKETS_AT_50)
+      await expectFigures(page, TICKETS_AT_50, AROUND_AT_50)
       await expect(page.locator('.weight span')).toHaveText(['50%', '25%', '25%'])
       await expect(slider).toHaveAttribute('aria-valuetext', '50%')
       const overflow = await page.evaluate(
@@ -116,7 +166,60 @@ for (const [device, width, height] of [
       await slider.press('ArrowRight')
       await expect(page.locator('.weight span')).toHaveText(['50.1%', '25%', '24.9%'])
       await moveSlider(page, 'Tickets closed', 40)
-      await expectFigures(page, AT_START)
+      await expectFigures(page, AT_START, AROUND_AT_START)
+    })
+
+    test('hiding names leaves none on the page, on screen or on paper', async ({ page }) => {
+      const names = sampleScenario.performers.map(({ name }) => name)
+      // Entry order, so the largest gain is Person 2's, not Person 1's.
+      const numbered = (row: string[]) => `Person ${names.indexOf(row[0]) + 1}`
+      const anyName = new RegExp(`\\b(${names.join(' ').split(' ').join('|')})\\b`)
+      const shown = async () => [
+        await page.content(),
+        await page.locator('body').ariaSnapshot(),
+        await page.title(),
+      ]
+
+      await page.goto('/')
+      // Proof that the search would find one.
+      for (const text of (await shown()).slice(0, 2)) expect(text).toMatch(anyName)
+      await page.getByLabel(compareCopy.hideNames).press('Space')
+      await expect
+        .poll(async () => (await readPayouts(page)).map((row) => row[0]))
+        .toEqual([...AT_START.slice(0, -1).map(numbered), 'Total cost'])
+      expect((await chartRows(page)).map((row) => row.name)).toEqual(
+        AT_START.slice(0, -1).map(numbered),
+      )
+      for (const text of await shown()) expect(text).not.toMatch(anyName)
+      await moveSlider(page, 'Tickets closed', 50)
+      await expect(page.locator('.result')).toContainText('Largest gain: Person 2, +$408.33')
+      for (const text of await shown()) expect(text).not.toMatch(anyName)
+      await page.emulateMedia({ media: 'print' })
+      for (const text of await shown()) expect(text).not.toMatch(anyName)
+
+      await page.emulateMedia({ media: 'screen' })
+      await page.getByLabel(compareCopy.hideNames).click()
+      await expectFigures(page, TICKETS_AT_50, AROUND_AT_50)
+    })
+
+    test('the keyboard reaches every control, in the order they are read', async ({
+      page,
+      browserName,
+    }) => {
+      await page.goto('/')
+      const inOrder = [
+        page.getByLabel(themeCopy.label),
+        page.getByLabel(compareCopy.hideNames),
+        ...(await page.getByRole('slider').all()),
+        // Playwright's WebKit passes over links, with Tab and with Alt+Tab.
+        ...(browserName === 'webkit' ? [] : [page.getByRole('link')]),
+      ]
+      for (const control of inOrder) {
+        await page.keyboard.press('Tab')
+        await expect(control).toBeFocused()
+        const outline = await control.evaluate((el) => getComputedStyle(el).outlineStyle)
+        expect(outline).toBe('solid')
+      }
     })
   })
 }
@@ -129,14 +232,34 @@ test('a small laptop window opens on all ten people', async ({ page }) => {
   await expect(page.locator('.person').last()).toBeInViewport({ ratio: 0.9 })
 })
 
+test('a plan that pays only for volume says so, with its study', async ({ page }) => {
+  await page.goto('/')
+  const warning = page.locator('.volume')
+  await expect(warning).toHaveText(
+    'Plan A pays only for how much gets done, not how well. That can pull effort away from quality, though not always: Hong et al., 2018',
+  )
+  // The address must be one that docs/evidence.md marks as checked, and carry nothing else.
+  const address = await warning.getByRole('link').getAttribute('href')
+  const evidence = readFileSync('docs/evidence.md', 'utf8').split('\n')
+  expect(evidence.find((line) => line.includes(`(${address})`))).toContain('| checked')
+
+  const sliders = page.getByRole('slider')
+  const before = await sliders.first().boundingBox()
+  await moveSlider(page, 'Tickets closed', 100)
+  await expect(warning).toContainText('Plan A and Plan B pay only for how much gets done')
+  expect(await sliders.first().boundingBox(), 'the sliders stay where they are').toEqual(before)
+})
+
 for (const theme of themes) {
-  test(`${theme}: a phone shows results before the sliders`, async ({ page }) => {
+  test(`${theme}: a phone shows the result first, and the chart before the sliders`, async ({
+    page,
+  }) => {
     // Assumed: what a phone's browser leaves of a screen 844 pixels high.
     await page.setViewportSize({ width: 390, height: 664 })
     await page.goto('/')
     await chooseTheme(page, theme)
-    // Not 1: letters overhang the chart's edge by a fraction of a pixel.
-    await expect(page.locator('.person').first()).toBeInViewport({ ratio: 0.9 })
+    await expect(page.locator('.result')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.costs')).toBeInViewport({ ratio: 1 })
     const chart = await page.locator('.chart').boundingBox()
     const sliders = await page.locator('.weights').boundingBox()
     if (!chart || !sliders) throw new Error('The page has no chart or no sliders')

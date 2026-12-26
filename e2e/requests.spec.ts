@@ -18,7 +18,7 @@ test('every file loads, and nothing is asked of another address', async ({ page,
   })
 
   await page.goto('./')
-  await expect(page.getByRole('table')).toBeVisible()
+  await expect(page.getByRole('table').first()).toBeVisible()
   for (const slider of await page.getByRole('slider').all()) await slider.press('ArrowRight')
   for (const theme of themes) await chooseTheme(page, theme)
   await page.emulateMedia({ media: 'print' })
