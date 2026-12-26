@@ -333,6 +333,25 @@ The minimum is 3:1 for each (WCAG 1.4.11). Requiring 3:1 *between* the bars as w
 - Windows high-contrast mode on a real PC. In Chromium's emulation, dark and light, the page uses the browser's own slider and draws one outlined and one filled bar in the mode's colors. No test covers it.
 - The look in real Safari and in the browsers' own print dialogs.
 
+## Design audit (2026-12-26)
+
+One Impeccable audit of the Compare page in the Form theme closed the phase. It scored 17 of 20: accessibility 3, performance 4, theming 4, small screens 3, consistency with `DESIGN.md` 3 (each out of 4).
+
+**Checked,** in Playwright's Chromium: eight window sizes from 320 to 1440 pixels wide, text at 200%, wide text spacing, sliders by keyboard and mouse, a weight at 100%, the page without JavaScript, and a Letter printout. The skill's detector ran on the source. It reported only font sizes missing from `DESIGN.md`'s list (13px and 12px, which its text explains, and the print sizes).
+
+**Three fixes,** chosen for someone opening the page for the first time:
+1. **The page now says what each plan pays.** It compared "Plan A" with "Plan B" and described neither. The chart's key is now a sentence per plan, written from the scenario, and it prints too. The Weights hint says what a weight does.
+2. **On a phone, results come before the sliders.** The chart used to start near the bottom edge of the screen. The order in the code changed, so on paper the weights now sit between the chart and the table. The laptop layout is the same.
+3. **The chart labels what it left blank.** Two people with $0 under both plans had an empty row, which looked like missing data. A payout of nothing now reads "$0", and the figures on the right have the heading "Difference".
+
+The key pushes the chart down, so its rows went from 30 to 28 pixels to make room. It now ends 24 pixels lower on a laptop (at 665). All ten people still fit in a window of 1366 by 650, about what Chrome leaves on a small laptop, and a test holds that. The dollar scale below them needs 15 pixels more.
+
+**Eleven findings went to [`../backlog.md`](../backlog.md).** Six belong to tasks in Phases 1 and 3, one must be done before the first release, and two hold a question for the user.
+
+**For later tasks:** `planRule` in `src/copy/compare.ts` words only the sample's two plans. It needs words for a measure where lower is better, bonuses that differ between people, a scorecard without a minimum, and actual payouts. Until then it would describe the first three wrongly and say nothing for the last.
+
+**Not checked:** a real phone, real Safari, a screen reader, or Windows high-contrast mode on a real PC.
+
 ## Decisions log (moved from `PLAN.md` when the phase closed)
 - 2026-12-25: **Kickoff.** The changes to the specification, the reassigned sample, the research and the license exceptions are in [`docs/decisions/kickoff.md`](kickoff.md), which overrides the specification.
 - 2026-12-25: **Behavior science is a requirement.** The app follows [`docs/evidence.md`](../evidence.md) and states only findings marked "checked" there.

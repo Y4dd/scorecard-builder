@@ -256,6 +256,17 @@ td .swatch {
   margin: 0 0 0 4px;
 }
 
+/* The plans' key. The square hangs, so the words line up. */
+.rule {
+  padding-left: 18px;
+  margin-top: 6px;
+  font-size: var(--small);
+}
+
+.rule .swatch {
+  margin: 0 6px 0 -18px;
+}
+
 table {
   width: 100%;
   font-size: var(--small);
@@ -349,7 +360,7 @@ tbody tr:nth-child(even) {
 }
 
 /* The sliders stay in view beside the chart and the table they change. */
-/* shortcut: row 4 counts the three parts above the sliders, name the areas when P1-T3 adds a part */
+/* shortcut: row 4 is the chart's, after the three full-width parts, name the areas when P1-T3 adds one */
 @media screen and (min-width: 900px) {
   main {
     display: grid;
@@ -418,6 +429,7 @@ tbody tr:nth-child(even) {
 
   .hint,
   .notice,
+  .rule,
   table {
     font-size: 12px;
   }

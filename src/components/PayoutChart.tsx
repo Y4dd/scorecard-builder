@@ -1,18 +1,33 @@
-import { change, compareCopy, money } from '../copy/compare.ts'
+import { change, compareCopy, planRule, shortMoney } from '../copy/compare.ts'
 import type { compare } from '../logic/compare.ts'
+import type { Scenario } from '../types.ts'
+import { Swatch } from './Swatch.tsx'
 
-const ROW = 30
+const ROW = 28
 const BAR = 10
-const TOP = 28
+const TOP = 20
 // Positions across are percentages, so the chart fits any width while its text keeps its size.
 const LEFT = 30
 const WIDTH = 46
 const across = (share: number) => `${LEFT + WIDTH * share}%`
 
+/** A payout of nothing has no bar, so it is written instead: the words, and how far down the row. */
+function zeros(payouts: readonly number[]): [label: string, y: number][] {
+  if (payouts.every((cents) => cents === 0)) return [[compareCopy.nothing, 19]]
+  return payouts.flatMap((cents, i) =>
+    cents === 0 ? [[shortMoney(cents), i === 0 ? 12 : 27]] : [],
+  )
+}
+
 /** Two bars per person, in the order given. The table holds the same figures for screen readers. */
 // shortcut: a name longer than about 14 letters runs into the bars on a phone, wrap or shorten it once
 // people can be entered (P2)
-export function PayoutChart({ plans, people, mostCents }: ReturnType<typeof compare>) {
+export function PayoutChart({
+  scenario,
+  plans,
+  people,
+  mostCents,
+}: ReturnType<typeof compare> & { scenario: Scenario }) {
   const bottom = TOP + people.length * ROW
   // shortcut: the scale is cut in thirds, which is round for the sample's $600; pick round steps in P2
   const ticks = [0, 1 / 3, 2 / 3, 1]
@@ -22,21 +37,22 @@ export function PayoutChart({ plans, people, mostCents }: ReturnType<typeof comp
       <figcaption>
         <h3>{title}</h3>
         <p class="hint">{compareCopy.chartOrder}</p>
+        {plans.map((plan, i) => (
+          <p key={plan.id} class="rule">
+            <Swatch plan={i as 0 | 1} />
+            {planRule(plan, scenario)}
+          </p>
+        ))}
       </figcaption>
       <svg class="chart" width="100%" height={bottom + 20} role="img" aria-label={title}>
-        {plans.map((plan, i) => (
-          <g key={plan.id}>
-            <rect class={`bar-${i}`} x={across(i / 2)} y={4} width={12} height={BAR} />
-            <text x={across(i / 2)} dx={18} y={13}>
-              {plan.name}
-            </text>
-          </g>
-        ))}
+        <text class="difference" x="100%" y={11}>
+          {compareCopy.difference}
+        </text>
         {ticks.map((share) => (
           <g key={share}>
             <line class="grid" x1={across(share)} x2={across(share)} y1={TOP} y2={bottom} />
             <text class="tick" x={across(share)} y={bottom + 15}>
-              {money(share * mostCents).replace('.00', '')}
+              {shortMoney(share * mostCents)}
             </text>
           </g>
         ))}
@@ -54,6 +70,11 @@ export function PayoutChart({ plans, people, mostCents }: ReturnType<typeof comp
                 width={`${(WIDTH * cents) / (mostCents || 1)}%`}
                 height={BAR}
               />
+            ))}
+            {zeros(payouts).map(([label, y]) => (
+              <text key={y} class="zero" x={across(0)} dx={4} y={TOP + row * ROW + y}>
+                {label}
+              </text>
             ))}
             <text class="difference" x="100%" y={TOP + row * ROW + 19}>
               {change(difference)}

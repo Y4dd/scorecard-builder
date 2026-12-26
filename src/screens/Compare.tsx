@@ -31,6 +31,8 @@ export function Compare({ scenario }: { scenario: Scenario }) {
         {compareCopy.notice}
       </p>
 
+      <PayoutChart scenario={scenario} {...comparison} />
+
       <section class="weights">
         <h3>{compareCopy.weights}</h3>
         <p class="hint screen-only">{compareCopy.weightsHint}</p>
@@ -56,8 +58,6 @@ export function Compare({ scenario }: { scenario: Scenario }) {
           </div>
         ))}
       </section>
-
-      <PayoutChart {...comparison} />
 
       <table>
         <caption>

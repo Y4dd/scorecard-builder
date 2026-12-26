@@ -30,18 +30,18 @@ const TICKETS_AT_50 = [
   ['Total cost', '', '$2,500.00', '$2,902.08', '+$402.08'],
 ]
 
-/** Each person's name, bar lengths turned back into dollars, and difference, as the chart draws them. */
+/** Each person's name, bar lengths turned back into dollars, zeros and difference, as the chart draws them. */
 const chartRows = (page: Page) =>
   page.locator('.chart').evaluate((chart) => {
     const width = (el: Element) => el.getBoundingClientRect().width
     const grid = [...chart.querySelectorAll('.grid')].map((line) => line.getBoundingClientRect().x)
     const dollar = (grid[grid.length - 1] - grid[0]) / 600
     return [...chart.querySelectorAll('.person')].map((person) => {
-      const [name, difference] = [...person.querySelectorAll('text')].map(
-        (text) => text.textContent,
-      )
+      const name = person.querySelector('text')?.textContent
+      const difference = person.querySelector('.difference')?.textContent
+      const zeros = [...person.querySelectorAll('.zero')].map((text) => text.textContent)
       const bars = [...person.querySelectorAll('rect')].map((bar) => width(bar) / dollar)
-      return { name, bars, difference }
+      return { name, bars, zeros, difference }
     })
   })
 
@@ -60,7 +60,11 @@ async function expectFigures(page: Page, expected: string[][]) {
   expect(chart.map((row) => [row.name, row.difference])).toEqual(
     expected.slice(0, -1).map((row) => [row[0], row[4]]),
   )
-  for (const [i, { name, bars }] of chart.entries()) {
+  for (const [i, { name, bars, zeros }] of chart.entries()) {
+    // A payout of nothing has no bar, so the chart says so.
+    const unpaid = expected[i].slice(2, 4).filter((paid) => paid === '$0.00')
+    const words = [[], ['$0'], ['$0 under both plans']]
+    expect(zeros, name).toEqual(words[unpaid.length])
     for (const plan of [0, 1]) {
       const paid = Number(expected[i][2 + plan].replace('$', ''))
       expect(Math.abs(bars[plan] - paid), `${name}, bar ${plan}`).toBeLessThan(5)
@@ -80,8 +84,13 @@ for (const [device, width, height] of [
       await expectFigures(page, AT_START)
       await expect(page.getByRole('note')).toHaveText(compareCopy.notice)
       await expect(page.getByRole('note')).toBeVisible()
+      await expect(page.locator('.rule')).toHaveText([
+        'Plan A pays $500 when Tickets closed is 110 or more, and nothing below that.',
+        'Plan B pays the total score as a percentage of $500, up to 120%, and nothing below a score of 50.',
+      ])
       await page.emulateMedia({ media: 'print' })
       await expect(page.getByRole('note')).toBeVisible()
+      await expect(page.locator('.rule')).toHaveCount(2)
     })
 
     test('moving a slider updates every figure, and nothing runs off the side', async ({
@@ -106,7 +115,28 @@ for (const [device, width, height] of [
   })
 }
 
+test('a small laptop window opens on all ten people', async ({ page }) => {
+  // About what Chrome leaves of a 1366 by 768 screen.
+  await page.setViewportSize({ width: 1366, height: 650 })
+  await page.goto('/')
+  await expect(page.locator('.person')).toHaveCount(10)
+  await expect(page.locator('.person').last()).toBeInViewport({ ratio: 0.9 })
+})
+
 for (const theme of themes) {
+  test(`${theme}: a phone shows results before the sliders`, async ({ page }) => {
+    // About what an iPhone's browser leaves of its 844 pixels.
+    await page.setViewportSize({ width: 390, height: 664 })
+    await page.goto('/')
+    await chooseTheme(page, theme)
+    // Not 1: letters overhang the chart's edge by a fraction of a pixel.
+    await expect(page.locator('.person').first()).toBeInViewport({ ratio: 0.9 })
+    const chart = await page.locator('.chart').boundingBox()
+    const sliders = await page.locator('.weights').boundingBox()
+    if (!chart || !sliders) throw new Error('The page has no chart or no sliders')
+    expect(sliders.y).toBeGreaterThan(chart.y + chart.height)
+  })
+
   test(`${theme}: a slider move redraws every payout quickly`, async ({ page, browserName }) => {
     await page.goto('/')
     await chooseTheme(page, theme)

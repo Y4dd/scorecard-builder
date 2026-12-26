@@ -125,7 +125,7 @@ It is for a laptop in an office by day, so it is light only.
 ## Layout
 
 - **Laptop (900px and wider):** at most 1040px of content. A 280px left column holds the controls and stays in view while the right column (chart, then table) scrolls, so a change and its result are seen together.
-- **Narrower:** one column, in the order of the page's code: controls, chart, table.
+- **Narrower:** one column, in the order of the page's code: chart, controls, table. Results come first, and the sliders sit right below the bars they change.
 - **Phone:** tables drop to 13px, and to 12px under 375px. Nothing scrolls sideways at 360px.
 - **Spacing:** 28px above a section, 4px between a heading and its hint, 5px above and below a table row.
 - **Paper:** sheet color, header band and panels disappear, because browsers leave backgrounds out. Nothing may depend on one. Bars and squares are SVG, so they print. Controls are left out (`.screen-only`), and their values print as text.
@@ -158,7 +158,7 @@ White, square, 36px high (44px on a touch screen), text at the small size.
 - The square after a difference is the bar of the plan that pays that person more (`src/components/Swatch.tsx`). The plus or minus sign always stays, so the square is hidden from screen readers.
 
 ### Chart
-Two 10px bars per person, 2px apart, on thin grid lines. All text uses `currentColor`, because the accessibility engine doesn't check text inside an SVG.
+Two 10px bars per person, 2px apart, on thin grid lines. Its key is a sentence per plan that says what the plan pays, with that plan's square hanging to the left. A payout of nothing has no bar, so the chart writes "$0" in its place. All text uses `currentColor`, because the accessibility engine doesn't check text inside an SVG.
 
 ### Not designed yet
 Buttons, links, text fields, editable cells, errors, and the marks for near-misses and flagged high scorers. The first task that needs one designs it by the rules above and adds it here.
