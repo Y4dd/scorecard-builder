@@ -1,5 +1,6 @@
+import type { biggestChange } from '../logic/compare.ts'
 import type { Measure } from '../types.ts'
-import { weight } from './compare.ts'
+import { change, weight } from './compare.ts'
 
 const listed = (measures: readonly Measure[], weights: readonly number[], except?: number) =>
   measures
@@ -10,7 +11,12 @@ const listed = (measures: readonly Measure[], weights: readonly number[], except
 /** The weight sliders. */
 export const weightsCopy = {
   heading: 'Weights',
-  hint: 'Move one and the others adjust.',
+  // Two lines each, before a move and after one, so the sliders under them stay where they are.
+  hint: 'Move a weight and the others adjust.',
+  place: 'The biggest change shows here.',
+  biggest: 'Biggest change from the start:',
+  changed: ({ performer, from, to }: NonNullable<ReturnType<typeof biggestChange>>) =>
+    `${performer.name}: ${change(from)} to ${change(to)}`,
   reset: 'Reset',
   // Only read out by a screen reader, once per move.
   moved: (measures: readonly Measure[], weights: readonly number[], index: number) =>

@@ -4,6 +4,7 @@ import { sampleScenario } from '../data/sampleScenario.ts'
 import { compare } from '../logic/compare.ts'
 import { moveWeight } from '../logic/weights.ts'
 import type { Plan, Scenario } from '../types.ts'
+import { largestLossReason } from './compare.ts'
 import { lossReason, paySum, scoreSum } from './working.ts'
 
 // That the sums on the page can be redone by hand is checked in e2e/working.spec.ts. This checks the
@@ -111,7 +112,8 @@ test('no reason judges anyone, or names them', () => {
     for (let measure = 0; measure < 3; measure++) {
       for (let units = 0; units <= 1000; units += 10) {
         const { weights } = moveWeight({ weights: START }, measure, units)
-        const { people, plans } = compare({ ...sampleScenario, ...change }, weights)
+        const { people, plans, largestLosses } = compare({ ...sampleScenario, ...change }, weights)
+        assert.doesNotMatch(String(largestLossReason(largestLosses, plans)), JUDGING)
         for (const person of people) {
           const reason = lossReason(person, plans, weights)
           assert.equal(reason !== null, person.difference < 0)

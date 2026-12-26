@@ -29,12 +29,12 @@ test('a built team gets the comparison’s figures and marks', () => {
     ['Ada Moss', 108, 79, 4.5],
     ['Ben Hale', 95, 70, 4.3],
   ])
-  const { people, counts, atGoalCosts, maxCosts, largestLoss } = compare(team, weights)
+  const { people, counts, atGoalCosts, maxCosts, largestLosses } = compare(team, weights)
   expect(counts).toEqual({ gain: 1, lose: 0, same: 1 })
-  expect([atGoalCosts, maxCosts, largestLoss]).toEqual([
+  expect([atGoalCosts, maxCosts, largestLosses]).toEqual([
     [100_000, 100_000],
     [100_000, 120_000],
-    null,
+    [],
   ])
   expect(people.flatMap((p) => p.nearMisses.map((near) => [p.performer.name, near.plan]))).toEqual([
     ['Ada Moss', 0],

@@ -4,16 +4,15 @@ import { PersonRows } from '../components/PersonRows.tsx'
 import { Swatch } from '../components/Swatch.tsx'
 import { Explained, Explanations, Term } from '../components/Term.tsx'
 import { Weights } from '../components/Weights.tsx'
-import { change, compareCopy, money, volumeWarning } from '../copy/compare.ts'
+import { change, compareCopy, largestLossReason, money, volumeWarning } from '../copy/compare.ts'
 import { workingCopy } from '../copy/working.ts'
-import { compare } from '../logic/compare.ts'
+import { biggestChange, compare } from '../logic/compare.ts'
 import type { Weighting } from '../logic/weights.ts'
 import type { Scenario } from '../types.ts'
 
 export function Compare({ scenario }: { scenario: Scenario }) {
-  const [weighting, setWeighting] = useState<Weighting>({
-    weights: scenario.measures.map((measure) => measure.weightTenths),
-  })
+  const start = scenario.measures.map((measure) => measure.weightTenths)
+  const [weighting, setWeighting] = useState<Weighting>({ weights: start })
   // The weights the list is sorted by. They lag behind while a slider moves, so that people keep their
   // places until it is let go.
   const [sortedBy, setSortedBy] = useState(weighting)
@@ -26,7 +25,8 @@ export function Compare({ scenario }: { scenario: Scenario }) {
   }))
   const shown = { ...scenario, performers }
   const comparison = compare(shown, weighting.weights)
-  const { plans, costs, atGoalCosts, maxCosts, counts, largestGain, largestLoss } = comparison
+  const { plans, costs, atGoalCosts, maxCosts, counts, largestGains, largestLosses } = comparison
+  const reason = largestLossReason(largestLosses, plans)
   const order = compare(shown, sortedBy.weights).people.map(({ performer }) => performer.id)
   const place = (id: string) => order.indexOf(id)
   const people = comparison.people.toSorted((a, b) => place(a.performer.id) - place(b.performer.id))
@@ -38,19 +38,26 @@ export function Compare({ scenario }: { scenario: Scenario }) {
   return (
     <>
       <section class="result">
-        <h2>{scenario.name}</h2>
-        <p class="hint">{compareCopy.invented}</p>
-        <p class="lead">{compareCopy.lead(plans[0].name, plans[1].name)}</p>
+        <h2>
+          {scenario.name}
+          <span class="hint">{compareCopy.invented}</span>
+        </h2>
+        <p class="lead">{compareCopy.lead(plans, scenario)}</p>
         <ul>
           <li>
             <strong>{compareCopy.gain(counts.gain)}</strong>
-            {largestGain && compareCopy.largestGain(largestGain)}
+            {largestGains.length > 0 && compareCopy.largestGain(largestGains)}
           </li>
+          <li class="same">{compareCopy.same(counts.same)}</li>
           <li>
             <strong>{compareCopy.lose(counts.lose)}</strong>
-            {largestLoss && compareCopy.largestLoss(largestLoss)}
+            {largestLosses.length > 0 && compareCopy.largestLoss(largestLosses)}
+            {reason && (
+              <p>
+                <Explained words={reason} />
+              </p>
+            )}
           </li>
-          <li>{compareCopy.same(counts.same)}</li>
         </ul>
       </section>
 
@@ -101,6 +108,7 @@ export function Compare({ scenario }: { scenario: Scenario }) {
         measures={scenario.measures}
         weighting={weighting}
         comparison={comparison}
+        biggest={biggestChange(compare(shown, start), comparison)}
         onMove={(next, letGo) => {
           setWeighting(next)
           if (letGo) setSortedBy(next)

@@ -78,20 +78,59 @@ export const highScoreMark = (
 export const volumeWarning = (plans: readonly string[]) =>
   `${plans.join(' and ')} ${plans.length === 1 ? 'pays' : 'pay'} only for how much gets done, not how well. That can pull effort away from quality, though not always:`
 
-const largest = ({ performer, difference }: PersonComparison) =>
-  `${performer.name}, ${change(difference)}`
+const largest = ([first, ...level]: readonly PersonComparison[]) => {
+  const amount = change(first.difference)
+  return level.length > 0
+    ? `${level.length + 1} people, ${amount} each`
+    : `${first.performer.name}, ${amount}`
+}
+
+/** What kind of plan it is, for someone who has never seen it. planRule says what it pays. */
+// shortcut: fits the sample, as planRule does
+const kind = (plan: Plan, { measures }: Scenario) => {
+  if (plan.type === 'threshold') {
+    return `a bonus on ${measures.find(({ id }) => id === plan.measureId)?.name} alone`
+  }
+  return plan.type === 'scorecard' ? `a scorecard of ${measures.length} measures` : 'what was paid'
+}
+
+/** Why the second plan pays the largest losers what it does. Their working has the whole reason. It
+ * must stay on one line, or it would push the sliders under it around. */
+// shortcut: only for a scorecard, and only when those level are all under the minimum or have the same
+// total, which is always so in the sample. Word the rest once a team can be entered (P2)
+export function largestLossReason(
+  people: readonly PersonComparison[],
+  plans: Comparison['plans'],
+): Words | null {
+  const plan = plans[1]
+  if (people.length === 0 || plan.type !== 'scorecard') return null
+  const [{ performer, total, rules }] = people
+  const under = people.every(
+    ({ rules: [, rule] }) => rule.type === 'scorecard' && rule.belowMinimum,
+  )
+  if (under && people.length > 1) {
+    return [['totalScore', 'Total scores'], ` under ${plan.minScore} pay $0`]
+  }
+  if (under)
+    return [['totalScore', 'Total score'], ` ${score(total)}: under ${plan.minScore} pays $0`]
+  if (people.some((person) => person.total !== total)) return null
+  const capped = rules[1].type === 'scorecard' && rules[1].atPlanCap
+  const percent = capped ? plan.capPercent : score(total)
+  const bonus = shortMoney(performer.bonusOpportunityCents)
+  return [['totalScore', 'Total score'], ` ${score(total)}: ${percent}% of ${bonus}`]
+}
 
 export const compareCopy = {
-  invented: 'Every name and figure here is invented.',
+  invented: ', all invented',
   notice:
     'This tool models pay plans. It doesn’t decide them: the decision, and any legal review, belongs to your organization. For hourly staff, a formula bonus can change overtime pay, so the total cost may be understated.',
-  lead: (first: string, second: string) =>
-    `If last quarter repeated, with ${second} in place of ${first}:`,
+  lead: ([first, second]: Comparison['plans'], scenario: Scenario) =>
+    `If last quarter repeated, with ${kind(second, scenario)} (${second.name}) in place of ${kind(first, scenario)} (${first.name}):`,
   gain: (count: number) => (count === 1 ? '1 person gains' : `${count} people gain`),
   lose: (count: number) => (count === 1 ? '1 person loses' : `${count} people lose`),
-  same: (count: number) => (count === 1 ? '1 stays the same' : `${count} stay the same`),
-  largestGain: (person: PersonComparison) => `Largest gain: ${largest(person)}`,
-  largestLoss: (person: PersonComparison) => `Largest loss: ${largest(person)}`,
+  same: (count: number) => `${count} the same`,
+  largestGain: (people: readonly PersonComparison[]) => `Largest gain: ${largest(people)}`,
+  largestLoss: (people: readonly PersonComparison[]) => `Largest loss: ${largest(people)}`,
   hideNames: 'Hide names',
   numbered: (place: number) => `Person ${place}`,
   replay: 'If last quarter repeated',

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sampleScenario } from '../data/sampleScenario.ts'
 import type { Plan, Scenario, ScorecardPlan, ThresholdPlan } from '../types.ts'
-import { compare } from './compare.ts'
+import { biggestChange, compare, type PersonComparison } from './compare.ts'
 
 const start = sampleScenario.measures.map((measure) => measure.weightTenths)
 
@@ -130,14 +130,14 @@ const flagged = (scenario: Scenario) =>
     .people.filter((p) => p.highScorerWhoLoses)
     .map((p) => p.performer.name)
 
+const differences = (people: PersonComparison[]) =>
+  people.map(({ performer, difference }) => [performer.name, difference])
+
 test('the figures under the kickoff sample table', () => {
-  const { counts, largestGain, largestLoss, costs, atGoalCosts, maxCosts } = sample()
+  const { counts, largestGains, largestLosses, costs, atGoalCosts, maxCosts } = sample()
   assert.deepEqual(counts, { gain: 3, lose: 5, same: 2 })
-  assert.deepEqual([largestGain?.performer.name, largestGain?.difference], ['Priya Nair', 44_000])
-  assert.deepEqual(
-    [largestLoss?.performer.name, largestLoss?.difference],
-    ['Jordan Blake', -50_000],
-  )
+  assert.deepEqual(differences(largestGains), [['Priya Nair', 44_000]])
+  assert.deepEqual(differences(largestLosses), [['Jordan Blake', -50_000]])
   assert.deepEqual(costs, [250_000, 265_250])
   assert.deepEqual(atGoalCosts, [500_000, 500_000])
   assert.deepEqual(maxCosts, [500_000, 600_000])
@@ -288,9 +288,38 @@ test('someone Incomplete is in none of the three costs', () => {
   assert.deepEqual(maxCosts, [450_000, 540_000])
 })
 
+test('everyone level with the largest gain or loss is in it', () => {
+  // Tom's total is 45.3333 and Jordan's 31.5, both under the minimum of 50.
+  const low = compare(sampleScenario, [300, 350, 350])
+  assert.deepEqual(differences(low.largestLosses), [
+    ['Tom Walsh', -50_000],
+    ['Jordan Blake', -50_000],
+  ])
+  const swapped = compare(
+    { ...sampleScenario, comparePlanIds: ['plan-b', 'plan-a'] },
+    [300, 350, 350],
+  )
+  assert.deepEqual(differences(swapped.largestGains), [
+    ['Tom Walsh', 50_000],
+    ['Jordan Blake', 50_000],
+  ])
+})
+
+test('the biggest change between two sets of weights, up or down', () => {
+  const change = (weights: number[]) => {
+    const biggest = biggestChange(sample(), compare(sampleScenario, weights))
+    return biggest && [biggest.performer.name, biggest.from, biggest.to]
+  }
+  // By hand, at 50/25/25: Jordan's total goes from 42, which pays nothing, to 52.5.
+  assert.deepEqual(change([500, 250, 250]), ['Jordan Blake', -50_000, -23_750])
+  // At 30/35/35 Tom's goes from 56 to under the minimum.
+  assert.deepEqual(change([300, 350, 350]), ['Tom Walsh', -22_000, -50_000])
+  assert.equal(change([...start]), null)
+})
+
 test('nobody gaining or losing leaves no largest gain or loss', () => {
   const same = compare({ ...sampleScenario, comparePlanIds: ['plan-a', 'plan-a'] }, start)
   assert.deepEqual(same.counts, { gain: 0, lose: 0, same: 10 })
-  assert.deepEqual([same.largestGain, same.largestLoss], [null, null])
+  assert.deepEqual([same.largestGains, same.largestLosses], [[], []])
   assert.deepEqual(flagged({ ...sampleScenario, comparePlanIds: ['plan-a', 'plan-a'] }), [])
 })

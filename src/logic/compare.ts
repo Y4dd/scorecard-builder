@@ -133,7 +133,8 @@ export function compare(scenario: Scenario, weights: readonly number[]) {
 
   const gain = people.filter((person) => person.difference > 0).length
   const lose = people.filter((person) => person.difference < 0).length
-  const least = people.at(-1)?.difference
+  const level = (last: 0 | -1) =>
+    people.filter(({ difference }) => difference === people.at(last)?.difference)
   return {
     plans: [first, second] as const,
     people,
@@ -145,10 +146,10 @@ export function compare(scenario: Scenario, weights: readonly number[]) {
     /** If everyone compared earned the most each plan can pay. */
     maxCosts: [atMost(first), atMost(second)] as const,
     counts: { gain, lose, same: people.length - gain - lose },
-    /** Null when nobody gains. Of several level, the first entered. */
-    largestGain: gain > 0 ? people[0] : null,
-    /** Null when nobody loses. Of several level, the first entered. */
-    largestLoss: lose > 0 ? found(people.find((person) => person.difference === least)) : null,
+    /** Everyone level with the largest gain. Empty when nobody gains. */
+    largestGains: gain > 0 ? level(0) : [],
+    /** Everyone level with the largest loss. Empty when nobody loses. */
+    largestLosses: lose > 0 ? level(-1) : [],
     volumeOnly: [volumeOnly(first), volumeOnly(second)] as const,
     /** The most either plan pays or paid one person: a chart scale that stays put as weights move. */
     mostCents: Math.max(0, ...most),
@@ -156,6 +157,19 @@ export function compare(scenario: Scenario, weights: readonly number[]) {
 }
 
 export type Comparison = ReturnType<typeof compare>
+
+/** Whose difference is furthest from what it was, in cents. Null when nobody's changed. */
+// shortcut: of several level, only the first. No single slider brings that about in the sample, and two
+// rarely do. Count them, as for the largest loss, once a team can be entered (P2)
+export function biggestChange(before: Comparison, after: Comparison) {
+  const changes = after.people.map(({ performer, difference: to }) => {
+    const was = before.people.find((person) => person.performer.id === performer.id)
+    return { performer, from: found(was).difference, to }
+  })
+  const size = ({ from, to }: { from: number; to: number }) => Math.abs(to - from)
+  const [biggest] = changes.sort((a, b) => size(b) - size(a))
+  return biggest && size(biggest) > 0 ? biggest : null
+}
 
 /** How one plan treats someone: its rule's outcome, and what a near-miss cost. */
 function applyRule(

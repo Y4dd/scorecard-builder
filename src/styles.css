@@ -115,6 +115,10 @@ footer {
   color: var(--quiet);
 }
 
+h2 .hint {
+  font-weight: normal;
+}
+
 .notice {
   max-width: 75ch;
   margin-top: 16px;
@@ -171,7 +175,7 @@ a {
 }
 
 .lead {
-  margin-top: 12px;
+  margin-top: 8px;
   font-size: var(--small);
 }
 
@@ -186,8 +190,17 @@ a {
   margin-top: 4px;
 }
 
+/* Beside the count who lose, or above it in a theme whose numbers leave no room. */
+.result .same {
+  float: right;
+  margin: 14px 0 0 8px;
+}
+
+/* As wide as its words, so it goes under what floats beside it when both don't fit. */
 .result strong {
-  display: block;
+  display: flow-root;
+  width: max-content;
+  max-width: 100%;
   font-size: var(--h2);
   font-weight: var(--strong);
   line-height: 1.2;
@@ -278,6 +291,17 @@ fieldset {
   justify-content: space-between;
   margin-top: 6px;
   font-size: var(--small);
+}
+
+/* What a move led to is on the page, not in the panel, like the total cost. */
+.biggest {
+  margin-bottom: 6px;
+  font-size: var(--small);
+}
+
+/* Always on a line of its own, so the sliders under it never move in the middle of a drag. */
+.line {
+  display: block;
 }
 
 .weight {
@@ -733,7 +757,8 @@ th:first-child {
 
 /* The sliders stay in view beside the chart and the table they change. */
 /* Rows on the right: costs, notice, the chart's heading, the chart, then what follows it. The result is
-   beside the first three, and the sliders start level with the bars. */
+   beside the first three, and the sliders start just above the bars, so they and the total cost fit in a
+   small laptop's window. */
 @media screen and (min-width: 900px) {
   main {
     display: grid;
@@ -759,7 +784,7 @@ th:first-child {
   .result {
     grid-row: 1 / span 3;
     grid-column: 1;
-    margin-bottom: 16px;
+    margin-bottom: 26px;
   }
 
   .costs {
@@ -792,7 +817,7 @@ th:first-child {
     grid-row: 4 / span 4;
     grid-column: 1;
     align-self: start;
-    margin-top: 0;
+    margin-top: -16px;
   }
 }
 
@@ -852,6 +877,11 @@ th:first-child {
   h3,
   caption {
     font-size: 15px;
+  }
+
+  .result .same {
+    float: none;
+    margin: 4px 0 0;
   }
 
   .result strong {

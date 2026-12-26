@@ -2,12 +2,12 @@
 // figures against sums worked out by hand. Here they are checked against the app's own logic, so that
 // many more moves can be.
 import { expect, type Page, test } from '@playwright/test'
-import { change, money, score, weight } from '../src/copy/compare.ts'
+import { change, compareCopy, money, score, weight } from '../src/copy/compare.ts'
 import { weightsCopy } from '../src/copy/weights.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
 import { compare } from '../src/logic/compare.ts'
 import { moveWeight, WEIGHT_UNITS } from '../src/logic/weights.ts'
-import { readPayouts } from './helpers.ts'
+import { chooseTheme, moveSlider, readPayouts, themes } from './helpers.ts'
 
 const { measures } = sampleScenario
 const START = measures.map((measure) => measure.weightTenths)
@@ -208,6 +208,72 @@ test('a drag too short to change the weight leaves the handle on it', async ({ p
   await slider(page, 0).press('ArrowLeft')
   await expect(page.locator('.weight span').first()).toHaveText('39%')
 })
+
+test('the panel says what the weights changed the most, against the start', async ({ page }) => {
+  await page.goto('/')
+  const hint = page.locator('.biggest')
+  await expect(hint).toHaveText(
+    'Move a weight and the others adjust. The biggest change shows here.',
+  )
+  // Figures from the hand-worked tables in compare.spec.ts.
+  await moveSlider(page, 'Tickets closed', 50)
+  const jordan = 'Biggest change from the start: Jordan Blake: −$500.00 to −$237.50'
+  await expect(hint).toHaveText(jordan)
+  const place = sampleScenario.performers.findIndex(({ id }) => id === 'jordan')
+  await page.getByLabel(compareCopy.hideNames).check()
+  await expect(hint).toHaveText(jordan.replace('Jordan Blake', `Person ${place + 1}`))
+  // Another move is still set against the start, not against the last one.
+  await moveSlider(page, 'Tickets closed', 41)
+  await moveSlider(page, 'Tickets closed', 50)
+  await expect(hint).toContainText('−$500.00 to −$237.50')
+  await page.getByRole('button', { name: weightsCopy.reset }).click()
+  await expect(hint).toHaveText(
+    'Move a weight and the others adjust. The biggest change shows here.',
+  )
+
+  // It follows a held slider, where the eye is.
+  const { x, y } = await handle(page, 0)
+  await page.mouse.move(x(40), y)
+  await page.mouse.down()
+  await page.mouse.move(x(50), y, { steps: 4 })
+  await expect(page.locator('.payouts')).toHaveClass(/held/)
+  await expect(hint).toContainText('−$500.00 to −$237.50')
+  await page.mouse.up()
+})
+
+for (const theme of themes) {
+  test(`${theme}: whatever the weights, the texts above the sliders never move them`, async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await chooseTheme(page, theme)
+    for (const width of [1366, 700, 390, 340]) {
+      await page.setViewportSize({ width, height: 700 })
+      const places = await page.evaluate(async () => {
+        const sliders = [...document.querySelectorAll<HTMLInputElement>('input[type=range]')]
+        const reset = document.querySelector<HTMLButtonElement>('.top > button')
+        const seen = new Set<string>()
+        const look = async () => {
+          await new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
+          const tops = sliders.map((el) => Math.round(el.getBoundingClientRect().top + scrollY))
+          seen.add(tops.join())
+        }
+        await look()
+        for (const slider of sliders) {
+          for (let units = 0; units <= 1000; units += 70) {
+            slider.value = String(units)
+            slider.dispatchEvent(new Event('input', { bubbles: true }))
+            await look()
+          }
+          reset?.click()
+          await look()
+        }
+        return [...seen]
+      })
+      expect(places, `where the sliders were at ${width}`).toHaveLength(1)
+    }
+  })
+}
 
 test('a screen reader hears that the sliders are weights', async ({ page }) => {
   await page.goto('/')

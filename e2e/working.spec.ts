@@ -141,6 +141,57 @@ for (const moves of MOVES) {
   })
 }
 
+test('while a slider is held, and once it is let go, all ten still follow by hand', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await openEveryone(page)
+  const slider = page.getByRole('slider', { name: 'Tickets closed', exact: true })
+  await slider.scrollIntoViewIfNeeded()
+  const box = await slider.boundingBox()
+  if (!box) throw new Error('The slider is not on the page')
+  const { x, y, width, height } = box
+  const shown = page.locator('.weight span').first()
+  await page.mouse.move(x + width / 2, y + height / 2)
+  await page.mouse.down()
+  let last = await shown.textContent()
+  for (const share of [0.63, 0.98, 0.29]) {
+    await page.mouse.move(x + width * share, y + height / 2, { steps: 4 })
+    await expect(shown).not.toHaveText(last ?? '')
+    last = await shown.textContent()
+    await expect(page.locator('.held')).toHaveCount(1)
+    await redoByHand(page)
+  }
+  await page.mouse.up()
+  await expect(page.locator('.held')).toHaveCount(0)
+  await expect(shown).toHaveText(last ?? '')
+  await redoByHand(page)
+})
+
+test('after moves by keyboard, before and after the keys rest, all ten follow by hand', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await page.goto('./')
+  await openEveryone(page)
+  // From here on, time passes only when told to, so the list stays held while it is read.
+  await page.clock.pauseAt(Date.now() + 60_000)
+  const weights = page.locator('.weight span')
+  for (const [measure, key, times, after] of [
+    ['Tickets closed', 'ArrowRight', 7, ['47%', '26.5%', '26.5%']],
+    ['Customer rating', 'ArrowLeft', 3, ['48.6%', '27.4%', '24%']],
+  ] as const) {
+    const slider = page.getByRole('slider', { name: measure, exact: true })
+    for (let i = 0; i < times; i++) await slider.press(key)
+    await expect(weights).toHaveText([...after])
+    await expect(page.locator('.held')).toHaveCount(1)
+    await redoByHand(page)
+    await page.clock.runFor(1000)
+    await expect(page.locator('.held')).toHaveCount(0)
+    await redoByHand(page)
+  }
+})
+
 test('everyone who loses has a reason, and nobody else', async ({ page }) => {
   await page.goto('./')
   await openEveryone(page)
@@ -242,6 +293,8 @@ for (const theme of themes) {
       expect(wide, `wider than its place at ${width}`).toEqual([])
       if (width !== 900) expect(await accessibilityProblems(page)).toEqual([])
     }
+    await page.getByLabel(compareCopy.hideNames).check()
+    expect(await accessibilityProblems(page), 'with names hidden').toEqual([])
   })
 }
 

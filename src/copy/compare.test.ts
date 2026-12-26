@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sampleScenario } from '../data/sampleScenario.ts'
 import { compare } from '../logic/compare.ts'
-import type { Scenario } from '../types.ts'
-import { compareCopy, nearMissMark } from './compare.ts'
+import type { Plan, Scenario } from '../types.ts'
+import { compareCopy, largestLossReason, nearMissMark } from './compare.ts'
 
 // The sample's own marks are checked on the page (e2e/compare.spec.ts). These are cases it lacks.
 const weights = [400, 300, 300]
@@ -38,13 +38,33 @@ test('when lower is better, a near-miss is above the threshold', () => {
 })
 
 test('one person is counted in the singular', () => {
-  const { gain, lose, same } = compareCopy
-  assert.deepEqual(
-    [gain(1), lose(1), same(1)],
-    ['1 person gains', '1 person loses', '1 stays the same'],
+  const { gain, lose } = compareCopy
+  assert.deepEqual([gain(1), lose(1)], ['1 person gains', '1 person loses'])
+  assert.deepEqual([gain(0), lose(0)], ['0 people gain', '0 people lose'])
+})
+
+test('why the largest loss is what it is, on one line', () => {
+  const reason = (changes: Partial<Scenario> = {}, at = weights) => {
+    const { largestLosses, plans } = compare({ ...sampleScenario, ...changes }, at)
+    const words = largestLossReason(largestLosses, plans)
+    return words?.map((part) => (typeof part === 'string' ? part : part[1])).join('')
+  }
+  const planB = (change: object) => ({
+    plans: sampleScenario.plans.map((plan) =>
+      plan.type === 'scorecard' ? ({ ...plan, ...change } as Plan) : plan,
+    ),
+  })
+  // Totals at 40/30/30 are in docs/decisions/kickoff.md: Jordan has 42 and Tom 56.
+  assert.equal(reason(), 'Total score 42: under 50 pays $0')
+  assert.equal(reason(planB({ minScore: 40 })), 'Total score 42: 42% of $500')
+  assert.equal(reason(planB({ minScore: 57 })), 'Total scores under 57 pay $0')
+  // Paid at the cap, all five level: their totals differ, so there is no one figure to give.
+  assert.equal(reason(planB({ minScore: null, capPercent: 40 })), undefined)
+  const jordan = sampleScenario.performers.filter(({ id }) => id === 'jordan')
+  assert.equal(
+    reason({ ...planB({ minScore: null, capPercent: 40 }), performers: jordan }),
+    'Total score 42: 40% of $500',
   )
-  assert.deepEqual(
-    [gain(0), lose(0), same(0)],
-    ['0 people gain', '0 people lose', '0 stay the same'],
-  )
+  assert.equal(reason({ comparePlanIds: ['plan-a', 'plan-a'] }), undefined)
+  assert.equal(reason({ comparePlanIds: ['plan-b', 'plan-a'] }), undefined)
 })

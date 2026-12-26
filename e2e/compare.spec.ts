@@ -23,8 +23,8 @@ const AT_START = [
 const AROUND_AT_START = {
   result: [
     '3 people gainLargest gain: Priya Nair, +$440.00',
-    '5 people loseLargest loss: Jordan Blake, −$500.00',
-    '2 stay the same',
+    '2 the same',
+    '5 people loseLargest loss: Jordan Blake, −$500.00Total score 42: under 50 pays $0',
   ],
   costs: [
     ['Plan A', '$2,500.00', '$5,000.00', '$5,000.00'],
@@ -61,8 +61,8 @@ const TICKETS_AT_50 = [
 const AROUND_AT_50 = {
   result: [
     '3 people gainLargest gain: Priya Nair, +$408.33',
-    '5 people loseLargest loss: Jordan Blake, −$237.50',
-    '2 stay the same',
+    '2 the same',
+    '5 people loseLargest loss: Jordan Blake, −$237.50Total score 52.5: 52.5% of $500',
   ],
   costs: [
     ['Plan A', '$2,500.00', '$5,000.00', '$5,000.00'],
@@ -211,6 +211,7 @@ for (const [device, width, height] of [
       const term = (name: string) => page.locator('main').getByRole('button', { name, exact: true })
       const inOrder = [
         page.getByLabel(themeCopy.label),
+        page.locator('.result .term'),
         term('goal'),
         page.getByLabel(compareCopy.hideNames),
         term('total score'),
@@ -231,6 +232,25 @@ for (const [device, width, height] of [
     })
   })
 }
+
+test('the first lines say what the two plans are, and that the team is invented', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('.result h2')).toHaveText('Sample support team, all invented')
+  await expect(page.locator('.lead')).toHaveText(
+    'If last quarter repeated, with a scorecard of 3 measures (Plan B) in place of a bonus on Tickets closed alone (Plan A):',
+  )
+})
+
+test('when several lose the most, none of them is named as if alone', async ({ page }) => {
+  await page.goto('/')
+  await moveSlider(page, 'Tickets closed', 30)
+  const loss = page.locator('.result li').last()
+  await expect(loss).toHaveText(
+    '5 people loseLargest loss: 2 people, −$500.00 eachTotal scores under 50 pay $0',
+  )
+})
 
 test('a small laptop window opens on all ten people', async ({ page }) => {
   // Assumed: what a browser leaves of a 1366 by 768 screen.

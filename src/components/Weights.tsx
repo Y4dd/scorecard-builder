@@ -1,7 +1,7 @@
 import { useRef, useState } from 'preact/hooks'
 import { compareCopy, money, weight } from '../copy/compare.ts'
 import { weightsCopy } from '../copy/weights.ts'
-import type { Comparison } from '../logic/compare.ts'
+import type { biggestChange, Comparison } from '../logic/compare.ts'
 import { FULL_WEIGHT, moveWeight, type Weighting, wholePercent } from '../logic/weights.ts'
 import type { Measure } from '../types.ts'
 import { Swatch } from './Swatch.tsx'
@@ -15,12 +15,15 @@ export function Weights({
   measures,
   weighting,
   comparison: { plans, costs },
+  biggest,
   onMove,
 }: {
   measures: readonly Measure[]
   weighting: Weighting
   /** What the weights in use lead to. */
   comparison: Comparison
+  /** What they changed the most, against the weights the scenario came with. */
+  biggest: ReturnType<typeof biggestChange>
   /** Until `letGo` is true, every figure follows the weights but people keep their places. */
   onMove: (next: Weighting, letGo: boolean) => void
 }) {
@@ -76,6 +79,10 @@ export function Weights({
 
   return (
     <section class="weights">
+      <p class="biggest screen-only">
+        {biggest ? weightsCopy.biggest : weightsCopy.hint}{' '}
+        <span class="line">{biggest ? weightsCopy.changed(biggest) : weightsCopy.place}</span>
+      </p>
       <fieldset aria-labelledby="weights">
         <div class="top">
           <h3 id="weights">
@@ -85,7 +92,6 @@ export function Weights({
             {weightsCopy.reset}
           </button>
         </div>
-        <p class="hint screen-only">{weightsCopy.hint}</p>
         {measures.map(({ id, name }, i) => (
           <div class="weight" key={id}>
             <label for={`weight-${id}`}>{name}</label>

@@ -130,7 +130,7 @@ It is for a laptop in an office by day, so it is light only.
 
 ## Layout
 
-- **Laptop (900px and wider):** at most 1040px of content. A 280px left column holds the result, then the sliders, which start level with the bars and stay in view while the right column scrolls. On the right are the costs, the notice, the chart and the payout table. All ten people of the sample fit in the chart in a 1366 by 650 window.
+- **Laptop (900px and wider):** at most 1040px of content. A 280px left column holds the result, then the sliders, which start just above the bars and stay in view while the right column scrolls. On the right are the costs, the notice, the chart and the payout table. In Form, all ten people of the sample, the sliders and the total cost fit in a 1366 by 650 window, with 2px to spare: a new line in the left column has to replace another.
 - **Narrower:** one column, in the order of the page's code: result, costs, notice, chart, sliders, table. The sliders sit right below the bars they change.
 - **Nothing above a slider changes height while it moves.** Text that can come and go with the weights, such as the volume warning, goes below the sliders.
 - **Phone:** tables drop to 13px, and to 12px under 375px. Nothing scrolls sideways at 360px.
@@ -148,13 +148,13 @@ Square corners everywhere. Borders are ink, 1.5px or 2px. Lines inside data are 
 ## Components
 
 ### Result
-On the sheet, first on the page: one line saying what is compared, then the count who gain and the count who lose as titles, each with its largest change under it at the small size. Those who stay the same are one small line.
+On the sheet, first on the page: the team, a sentence saying what kind of plan replaces which, then the count who gain and the count who lose as titles, each with its largest change under it at the small size. Several who are level are counted, never one of them named. Under the largest loss, one line says why. How many get the same stands small beside the count who lose, or above it where there is no room.
 
 ### Header
 Ink band across the page, the app's name on the left. Focus outlines inside it are white.
 
 ### Panel
-White, 1.5px ink border, 16px padding. Only for groups of controls. What the controls lead to sits on the sheet: the total cost is one small line right under the sliders' panel, each amount behind its plan's square, and it stays in view with them.
+White, 1.5px ink border, 16px padding. Only for groups of controls. What the controls lead to sits on the sheet: the total cost is one small line right under the sliders' panel, each amount behind its plan's square, and it stays in view with them. Above the panel are two small lines: before a move, what to do; after one, whose pay it changed the most, from what to what, against the starting weights. They are always two lines, so the sliders never move.
 
 ### Slider
 A box that fills with ink, like Plan B's bar: 14px track with a 1.5px border, and a white 14 by 28px handle with a 2px border. The handle turns pale blue under the pointer. The measure's name is above it on the left, its weight in bold on the right. It is 30px high, 44px on a touch screen, and moves by whole percents. High-contrast mode uses the browser's own slider, and draws the bars outlined and filled in its own two colors.
