@@ -77,3 +77,11 @@ export const sampleScenario: Scenario = {
   comparePlanIds: ['plan-a', 'plan-b'],
   updatedAt: '2026-12-26T00:00:00.000Z',
 }
+
+/** The sample as somebody's own team: an example to fill in, which nobody calls invented any more. */
+export const copyOfSample = (name: string): Scenario => ({
+  ...sampleScenario,
+  name,
+  measures: sampleScenario.measures.map((measure) => ({ ...measure, baselineSource: '' })),
+  updatedAt: new Date().toISOString(),
+})

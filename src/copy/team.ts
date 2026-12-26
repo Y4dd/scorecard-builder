@@ -1,0 +1,59 @@
+import type { Problem } from '../logic/validate.ts'
+import type { Unreadable } from '../store/saved.ts'
+import { TEAM_KEY, UNREADABLE_KEY } from '../store/saved.ts'
+import { problemText } from './validate.ts'
+
+const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
+
+/** "Make this mine", the line under the header, and what is said about saved data. */
+export const teamCopy = {
+  label: 'Your team',
+  name: 'Team name',
+  makeMine: 'Make this mine',
+  /** What a copy of the sample is called. */
+  newName: 'My team',
+  lookAtSample: 'Look at the sample',
+  back: 'Back to your team',
+
+  saved: 'Saved in this browser.',
+  notYet: 'Not saved yet.',
+  notSaved: 'Not saved.',
+  /** Only the first problem, because there can be one per person. */
+  toFix: (problems: readonly Problem[]) => {
+    const [first, ...more] = new Set(problems.map(problemText))
+    return more.length > 0 ? `${first} Then ${more.length} more.` : first
+  },
+  failed:
+    'This browser didn’t keep it: its storage may be full or turned off. Your changes are on this page until you close it.',
+  retry: 'Try again',
+  conflict:
+    'This team was also changed in another tab. Which version do you want? The other is lost.',
+  keepThis: 'This tab’s',
+  takeOther: 'The other tab’s',
+
+  unreadable: ({ key, newer }: Unreadable) => {
+    if (key !== TEAM_KEY) {
+      const when = day.format(new Date(key.slice(UNREADABLE_KEY.length)))
+      return `A saved team that this page couldn’t read was set aside on ${when}. It is unchanged.`
+    }
+    return newer
+      ? 'The team saved in this browser comes from a newer version of this page. Reload the page to get that version. The team is unchanged.'
+      : 'The team saved in this browser can’t be read. It is unchanged, and stays in this browser if you start a new one.'
+  },
+  download: 'Download it',
+  downloadName: 'scorecard-builder-unreadable-team.json',
+  delete: 'Delete it',
+
+  askReplace: (name: string) => ({
+    title: `Replace ${name}?`,
+    text: `A copy of the sample takes its place. ${name} can’t be brought back.`,
+    yes: 'Replace it',
+    no: 'Keep my team',
+  }),
+  askDelete: {
+    title: 'Delete the team that was set aside?',
+    text: 'It can’t be brought back, unless you downloaded it.',
+    yes: 'Delete it',
+    no: 'Keep it',
+  },
+}

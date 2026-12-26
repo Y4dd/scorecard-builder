@@ -26,7 +26,7 @@ The Scores screen, printing beyond keeping Compare's page working, several saved
 
 **Order:** T1 first. Then T2, T3 and T7 at once. Then T4 and T6 at once. T5 starts with its parser at any time, and its screen follows T4. T8 last. Check budget: 25 of 45 minutes.
 
-### P2-T1: Saving one scenario safely
+### P2-T1: Saving one scenario safely [built 2026-12-26, manual check pending]
 **Depends on:** P1-T1. **Model:** Opus.
 
 Land it in two pushes, the store first.
@@ -43,6 +43,17 @@ Land it in two pushes, the store first.
 **The shell:** the header band holds the app's name and the links between screens, by hash as today, with the current one marked for everyone. "Make this mine" asks before it replaces a saved team. With an own team, one line under the header gives the team's name (editable), whether it is saved, "Look at the sample", and an empty place for T2's file buttons. The sample's first screen keeps its height: the header band doesn't grow. Leaving the page with something unsaved asks first. Mount an empty screen, copy file and CSS file for Measures, People and Plans, and empty components for T2's file buttons and T5's import, so nobody else edits `src/main.tsx`. Each screen gets the scenario and one function that takes the changed scenario. Compare stays mounted behind the others.
 
 **Acceptance.** Automated: every refusal above has a unit test; through the simulated input, a saved team survives a reload; full and blocked storage each show the error and lose nothing on screen; unreadable data and a newer version are kept byte for byte; two tabs never lose a save silently; viewing the sample leaves the stored text unchanged; "Make this mine" asks when a team is saved. Manual (the user): taste, are "Make this mine" and the saved line clear, 3 minutes.
+
+**Built, how a screen uses it:** `src/screens/props.ts` is the contract. A screen gets `scenario`, `problems`, `onChange(next)` and the ref for its heading.
+- **To change the team,** pass `onChange` the whole scenario with the change in it. It saves itself as soon as it is valid. For text that isn't a number yet, put `NaN` in the scenario and keep the text in the field: then nothing is saved and the line under the header says why.
+- **To show an error in place,** find it in `problems`: each names its `field` and the `measure`, `performer` or `plan` it belongs to (compare ids), and `problemText` words it. Everyone who shares a name has a problem, because any of them can be the one just typed.
+- **To remove something,** take what refers to it out in the same change. A result left behind for a removed person or measure is a problem.
+- **T2:** `FileButtons` gets the team's last valid version, whether the sample shows, and `onOpen`. `readScenario(text)` gives a scenario or the reason it can't be used, `download(name, text)` hands out a file, `PREFIX` starts every storage key, and `Question` asks before a replacement.
+- **T3:** the fields are yours to restyle. The team's name uses `input[type="text"]` in `src/styles.css`, and `Question` is in `src/components/`.
+- **T5:** `ImportCsv` gets what a screen gets. `csvColumns` and `nameKey` in `src/logic/validate.ts` are the fixed columns and what makes two names the same.
+- **T7:** `Compare` gets the last valid version, and `own` with `problems` and `onChange`. `own` is missing on the sample. While `problems` isn't empty, the other screens hold changes that Compare's version lacks, so Apply has to wait. When the team's own weights change, only `Weights` starts again (its `key`), so an Apply button outside it keeps the focus, and opened people stay open.
+
+**Built, decisions:** opening the page writes nothing: data that can't be read stays where it is until the first valid save, and is copied aside right before that. The copy is offered on every visit until it is deleted, which asks first, because a copy that nobody can reach is as good as lost. An empty team name is refused too, because it is a heading and T2 names files after it. A blank period isn't, because Compare says "this period" then. Spaces that don't show don't make two names different, as in the CSV reader. A figure for the number of periods must be a whole number of 1 or more, or blank. When something else empties the storage, the team stays on the page as not saved. The sample has an address of its own, `#sample`, so Back and a reload keep to it, and the screens' addresses show the sample while there is no team. The copy of the sample is called "My team" and forgets where its baselines came from, and its name gets the focus as the first thing to change. While another tab's version waits for an answer, the two buttons are in the line, not in a window, so nothing typed is interrupted. Known limits: two tabs saving at the very same moment could still overwrite each other, and Compare's words still fit only teams like the sample (T7).
 
 ### P2-T2: Export, import and the backup prompt
 **Depends on:** P2-T1. **Model:** Opus.

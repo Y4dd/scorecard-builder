@@ -1,0 +1,33 @@
+.question {
+  width: min(44ch, calc(100vw - 32px));
+  padding: 20px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: var(--ground);
+  border: 1.5px solid var(--edge);
+  border-radius: var(--radius);
+}
+
+.question::backdrop {
+  background: #10243f80;
+}
+
+.question h2 {
+  font-size: var(--h3);
+}
+
+.question p {
+  margin-top: 8px;
+}
+
+.question div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* Also in the header, where the outline is white for the dark band. */
+.question :focus-visible {
+  outline-color: var(--focus);
+}

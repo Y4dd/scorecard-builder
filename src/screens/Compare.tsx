@@ -9,14 +9,50 @@ import { workingCopy } from '../copy/working.ts'
 import { biggestChange, compare } from '../logic/compare.ts'
 import type { Weighting } from '../logic/weights.ts'
 import type { Scenario } from '../types.ts'
+import type { TeamProps } from './props.ts'
 
-export function Compare({ scenario }: { scenario: Scenario }) {
+interface Moves {
+  /** The scenario's own measures and weights, as text. */
+  from: string
+  weighting: Weighting
+  /**
+   * The weights the list is sorted by. They lag behind while a slider moves, so that people keep their
+   * places until it is let go.
+   */
+  sortedBy: Weighting
+}
+
+function startAt(from: string, weights: number[]): Moves {
+  const weighting = { weights }
+  return { from, weighting, sortedBy: weighting }
+}
+
+export function Compare({
+  scenario,
+  own,
+  namesHidden,
+  onHideNames,
+}: {
+  /** The sample, or an own team's last version without problems. */
+  scenario: Scenario
+  /**
+   * Only with an own team. While `problems` isn't empty, the team on the other screens has changes that
+   * `scenario` doesn't, and a change to `scenario` would drop them.
+   */
+  own?: Pick<TeamProps, 'problems' | 'onChange'>
+  /** Kept outside, so names stay hidden on the way between the sample and an own team. */
+  namesHidden: boolean
+  onHideNames: (hidden: boolean) => void
+}) {
   const start = scenario.measures.map((measure) => measure.weightTenths)
-  const [weighting, setWeighting] = useState<Weighting>({ weights: start })
-  // The weights the list is sorted by. They lag behind while a slider moves, so that people keep their
-  // places until it is let go.
-  const [sortedBy, setSortedBy] = useState(weighting)
-  const [namesHidden, setNamesHidden] = useState(false)
+  // The sliders' moves belong to the weights they started from. When those change, on another screen or
+  // in another tab, the sliders start again, and the rest of the screen stays as it is.
+  const from = JSON.stringify(scenario.measures.map(({ id, weightTenths }) => [id, weightTenths]))
+  const [kept, setMoves] = useState<Moves>(() => startAt(from, start))
+  const moves = kept.from === from ? kept : startAt(from, start)
+  // Forgets the old moves, or they would come back with the old weights.
+  if (moves !== kept) setMoves(moves)
+  const { weighting, sortedBy } = moves
 
   // Replaced before anything is worked out, so nothing below can show a hidden name.
   const performers = scenario.performers.map((performer, i) => ({
@@ -32,15 +68,14 @@ export function Compare({ scenario }: { scenario: Scenario }) {
   const people = comparison.people.toSorted((a, b) => place(a.performer.id) - place(b.performer.id))
   const volumePlans = plans.filter((_, i) => comparison.volumeOnly[i]).map((plan) => plan.name)
 
-  // shortcut: always speaks of the sample, tell it from a team's own once one can be entered (P2)
-  const period = compareCopy.period(scenario, true)
+  const period = compareCopy.period(scenario, !own)
   // shortcut: doesn't list the people left out, since the sample has none, say who and why in P2
   return (
     <>
       <section class="result">
         <h2>
           {scenario.name}
-          <span class="hint">{compareCopy.invented}</span>
+          {!own && <span class="hint">{compareCopy.invented}</span>}
         </h2>
         <p class="lead">{compareCopy.lead(plans, scenario, period)}</p>
         <ul>
@@ -97,7 +132,7 @@ export function Compare({ scenario }: { scenario: Scenario }) {
           // Firefox would otherwise bring the last choice back on a reload, without its effect.
           autocomplete="off"
           checked={namesHidden}
-          onChange={(event) => setNamesHidden(event.currentTarget.checked)}
+          onChange={(event) => onHideNames(event.currentTarget.checked)}
         />
         {compareCopy.hideNames}
       </label>
@@ -106,16 +141,20 @@ export function Compare({ scenario }: { scenario: Scenario }) {
 
       <Weights
         // Started again when names are hidden or shown, so its last message doesn't keep one, and isn't
-        // read out again with the other.
-        key={String(namesHidden)}
+        // read out again with the other. And with new weights to start from, so no move under way goes on.
+        key={`${namesHidden} ${from}`}
         measures={scenario.measures}
         weighting={weighting}
         comparison={comparison}
         biggest={biggestChange(compare(shown, start), comparison)}
-        onMove={(next, letGo) => {
-          setWeighting(next)
-          if (letGo) setSortedBy(next)
-        }}
+        onMove={(next, letGo) =>
+          // A move can end after the weights it started from are gone, and then it no longer counts.
+          setMoves((now) =>
+            now.from === from
+              ? { from, weighting: next, sortedBy: letGo ? next : now.sortedBy }
+              : now,
+          )
+        }
       />
 
       {/* Below the sliders, because it can come and go as they move, and would push them around. */}

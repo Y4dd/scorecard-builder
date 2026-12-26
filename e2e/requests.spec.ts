@@ -1,6 +1,7 @@
 // Also the check of the live address after a release (PowerShell):
 // $env:LIVE_URL='https://y4dd.github.io/scorecard-builder/'; npx playwright test e2e/requests.spec.ts
 import { expect, test } from '@playwright/test'
+import { teamCopy } from '../src/copy/team.ts'
 import { fontsReady } from './helpers.ts'
 
 test('every file loads, and nothing is asked of another address', async ({ page, baseURL }) => {
@@ -35,6 +36,13 @@ test('every file loads, and nothing is asked of another address', async ({ page,
   await page.emulateMedia({ media: 'screen' })
   await page.goto('./#sources')
   await expect(page.locator('main.sources')).toBeVisible()
+  // An own team: made, renamed and saved, on every screen.
+  await page.goto('./#sample')
+  await page.getByRole('button', { name: teamCopy.makeMine }).click()
+  await page.getByLabel(teamCopy.name).fill('North desk')
+  for (const screen of await page.getByRole('navigation').getByRole('link').all()) {
+    await screen.click()
+  }
   await page.waitForLoadState('networkidle')
 
   // The whole sub-path, not only the origin: the account's other Pages sites share the origin.

@@ -5,11 +5,18 @@ import { freeCopies, type Point, type Source, sources, sourcesCopy } from '../co
 const { points, matrix } = sourcesCopy
 
 /** The research behind the tool, what it can't tell, and which limits are the tool's own. */
-export function Sources({ heading }: { heading: Ref<HTMLHeadingElement> }) {
+export function Sources({
+  heading,
+  back,
+}: {
+  heading: Ref<HTMLHeadingElement>
+  /** The address of the comparison it was opened from. */
+  back: string
+}) {
   return (
     <>
       <p class="screen-only">
-        <a href="#compare">{sourcesCopy.back}</a>
+        <a href={back}>{sourcesCopy.back}</a>
       </p>
       <h2 ref={heading} tabIndex={-1}>
         {sourcesCopy.title}

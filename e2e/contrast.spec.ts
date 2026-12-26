@@ -1,7 +1,10 @@
 // What the accessibility engine can't see (docs/decisions/phase-0.md, P0-T6 and P0-T7): contrast in
 // the chart, the slider and the focus outline. Also that a narrow phone doesn't scroll sideways.
 import { expect, test } from '@playwright/test'
-import { fontsReady, moveSlider } from './helpers.ts'
+import { teamCopy } from '../src/copy/team.ts'
+import { sampleScenario } from '../src/data/sampleScenario.ts'
+import { TEAM_KEY } from '../src/store/saved.ts'
+import { fontsReady, moveSlider, placeScenario } from './helpers.ts'
 
 /** Contrast by WCAG's formula, from colors written as #rgb, #rrggbb or rgb(). */
 function contrast(...colors: [string, string]) {
@@ -79,6 +82,21 @@ test('bars, chart text, sliders and focus stand out', async ({ page }) => {
     'a field’s border on the page': contrast(token.edge, token.ground),
   }
   expect(Object.entries(pairs).filter(([, ratio]) => ratio < 3)).toEqual([])
+})
+
+test('focus stands out in a question asked from the header', async ({ page, baseURL }) => {
+  await placeScenario(page, baseURL as string, TEAM_KEY, sampleScenario)
+  await page.goto('./#sample')
+  await page.getByRole('button', { name: teamCopy.makeMine }).press('Enter')
+  const { outline, style, behind } = await page.evaluate(() => {
+    const focused = document.querySelector('dialog :focus-visible')
+    if (!focused) throw new Error('Nothing in the question shows the focus')
+    const { outlineColor, outlineStyle } = getComputedStyle(focused)
+    const dialog = getComputedStyle(focused.closest('dialog') as HTMLElement)
+    return { outline: outlineColor, style: outlineStyle, behind: dialog.backgroundColor }
+  })
+  expect(style).toBe('solid')
+  expect(contrast(outline, behind)).toBeGreaterThanOrEqual(3)
 })
 
 test('nothing runs off the side of a narrow phone', async ({ page }) => {

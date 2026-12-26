@@ -33,7 +33,9 @@ src/
   copy/        all user-facing text, one file per screen or panel
   screens/     Compare (opens first), Measures, People and data, Plans, Scores, Summary, Sources
   components/  editable table, weight slider, payout chart, payout working
-  styles.css   layout and parts, using the variables a theme sets
+  styles.css   layout and parts, using the variables a theme sets. A newer screen or component has its own
+               CSS file beside it
+  shell.css    the header's links, and the lines under the header
   themes/      form.css: every color, font and size
 e2e/           Playwright specs, helpers and fixtures
 ```

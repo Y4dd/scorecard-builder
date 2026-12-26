@@ -151,7 +151,21 @@ Square corners everywhere. Borders are ink, 1.5px or 2px. Lines inside data are 
 On the sheet, first on the page: the team, a sentence saying what kind of plan replaces which, then the count who gain and the count who lose as titles, each with its largest change under it at the small size. Several who are level are counted, never one of them named. Under the largest loss, one line says why. How many get the same stands small beside the count who lose, or above it where there is no room.
 
 ### Header
-Ink band across the page, the app's name on the left, 56px high (64px on a touch screen). Focus outlines inside it are white.
+Ink band across the page, the app's name on the left, 56px high (64px on a touch screen). It takes two lines only on a narrow phone. Focus outlines inside it are white. On the right:
+- **With an own team,** the links between its screens at the small size, white and underlined. The open screen's link is a piece of the sheet: ink on pale blue, down to the band's lower edge, and the only one without an underline, so it shows without color too.
+- **On the sample,** the button "Make this mine", and a link back when there is a team.
+
+### Line under the header
+Only with an own team, on every screen, not printed. On the sheet at the small size: the team's name in a field, whether it is saved, and "Look at the sample". When it isn't saved, the line starts with "Not saved" in bold and says why, and a button that helps stands right after it. Two lines of it are no higher than the field, so on a laptop a message that comes and goes moves nothing below. There is no color, icon or pop-up.
+
+### Notice
+Under the header, on the sheet at the small size: a sentence, then its buttons. Only for something the person must know before going on, such as saved data that can't be read.
+
+### Question
+Asks before something is replaced or deleted (`src/components/Question.tsx`). A window in the sheet's color with a 1.5px ink edge over the dimmed page: a heading that names what goes, a sentence with the consequence, then two buttons that say what they do. The one that leaves everything as it is comes first and has the focus, and Escape does the same. Never "Yes", "No" or "OK".
+
+### Text field
+White, square, a 1px ink edge, 36px high (44px on a touch screen), text at the small size, its label before it. Designed for the team's name only: P2-T3 designs the rest.
 
 ### Panel
 White, 1.5px ink border, 16px padding. Only for groups of controls. What the controls lead to sits on the sheet: the total cost is one small line right under the sliders' panel, each amount behind its plan's square, and it stays in view with them. Above the panel are two small lines: before a move, what to do; after one, whose pay it changed the most, from what to what, against the starting weights. They are always two lines, so the sliders never move.
@@ -199,7 +213,7 @@ The last section, Licenses, links the notices file that the build writes.
 Two 10px bars per person, 2px apart, on thin grid lines. Its key is a sentence per plan that says what the plan pays, with that plan's square hanging to the left. A payout of nothing has no bar, so the chart writes "$0" in its place. All text uses `currentColor`, because the accessibility engine doesn't check text inside an SVG.
 
 ### Not designed yet
-Text fields, editable cells and errors. The first task that needs one designs it by the rules above and adds it here.
+Number fields, editable cells and errors beside a field. The first task that needs one designs it by the rules above and adds it here.
 
 ## Do's and Don'ts
 

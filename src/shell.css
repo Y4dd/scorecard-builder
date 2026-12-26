@@ -1,0 +1,99 @@
+/* What is around every screen: the header's links and buttons, and the lines under it. None of it prints. */
+@media screen {
+  header {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  header h1 {
+    margin-right: auto;
+  }
+
+  header > div,
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: center;
+    font-size: var(--small);
+  }
+
+  /* Down to the band's lower edge, so the open screen's link meets the sheet. */
+  nav {
+    gap: 0;
+    align-self: flex-end;
+    margin: 0 -12px -10px 0;
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 12px 10px;
+  }
+
+  nav a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* The open screen's link is a piece of the sheet, and the only one without a line under it. */
+  nav a[aria-current] {
+    color: var(--ink);
+    text-decoration: none;
+    background: var(--ground);
+  }
+
+  .team,
+  .unreadable {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: center;
+    padding: 12px max(16px, calc((100% - 1040px) / 2)) 0;
+    font-size: var(--small);
+  }
+
+  .team label {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .team input {
+    width: 24ch;
+  }
+
+  /* Two lines are no higher than the field, so a message that comes and goes moves nothing below it. */
+  .team > p {
+    flex: 1 1 30ch;
+    line-height: 1.25;
+  }
+
+  .unreadable > p {
+    max-width: 75ch;
+  }
+
+  .team button,
+  .unreadable button {
+    flex: none;
+  }
+}
+
+@media screen and (pointer: coarse) {
+  nav a {
+    min-height: 54px;
+  }
+
+  header > div > :is(a, button),
+  .team :is(input, button, a),
+  .unreadable button,
+  .question button {
+    min-height: 44px;
+  }
+
+  header > div > a,
+  .team a {
+    display: flex;
+    align-items: center;
+  }
+}

@@ -70,7 +70,8 @@ header :focus-visible {
 }
 
 select,
-button {
+button,
+input[type="text"] {
   min-height: 36px;
   padding: 0 8px;
   font: inherit;
@@ -87,7 +88,7 @@ main {
   margin: 0 auto;
 }
 
-/* Compare, while the sources are open. */
+/* Compare, while another screen is open. */
 main[hidden] {
   display: none;
 }
@@ -788,18 +789,18 @@ th:first-child {
    small laptop's window. */
 @media screen and (min-width: 900px) {
   main {
-    display: grid;
-    grid-template-columns: 280px minmax(0, 1fr);
-    column-gap: 40px;
     padding-top: 16px;
   }
 
-  main > * {
-    grid-column: 2;
+  /* :where, so the rules for its parts below still win. */
+  main:where(.compare) {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    column-gap: 40px;
   }
 
-  main.sources {
-    display: block;
+  main:where(.compare) > * {
+    grid-column: 2;
   }
 
   .sources section {
