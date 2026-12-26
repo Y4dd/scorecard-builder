@@ -47,6 +47,8 @@ Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3
 - 2026-12-26: **The public name is Y4dd,** in the MIT license and everywhere else in the repository.
 - 2026-12-26: **P0-T5 may publish one test page** to GitHub Pages, with invented people only. Every later release still needs its own yes.
 - 2026-12-26: **`check` is real** (P0-T2): type check, Biome (warnings fail), unit and script tests. Run `npm ci` after picking it up.
+- 2026-12-26: **The scoring model is "adapted from the objective matrix", not "the standard OBM method"** (P0-T8). By the one source that gives its scale, the matrix scores current performance 3 out of 10; this app scores the baseline 0. P1-T6 and P2-T3 must say that a result at the baseline earns nothing on that measure.
+- 2026-12-26: **Evidence wording limits** (P0-T8). The app may say results tend to bunch at a line, not that thresholds are bad or cause cheating. The checklist now asks "Could this measure get feedback instead of pay?" There is still no claim on feedback frequency: no checked study supports one. This replaces the reason in `docs/decisions/kickoff.md`, "the studies disagree".
 
 ---
 
