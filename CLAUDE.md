@@ -45,10 +45,10 @@ test_safety: never leave a browser or dev server running; write downloads and pr
 
 ### Environment
 - **Development and hand checks:** one Windows 11 PC with Node 26.8.1 and npm 11.19.0 (verified). There is no Mac, iPhone or Android device.
-- **Browsers:** current Chrome, Edge, Firefox and Safari. Playwright's WebKit stands in for Safari but isn't Safari; whether real Safari can be tested on a macOS CI runner is to verify in P0-T3.
+- **Browsers:** current Chrome, Edge, Firefox and Safari. Playwright's WebKit stands in for Safari but isn't Safari; every release also opens its build in real Safari on GitHub's `macos-15` machines (P0-T3).
 - **Screens:** desktop first. On a phone the sample comparison and the sliders must work; editing is designed for a laptop. Phones are tested by emulation only.
-- **Print:** one page on US Letter and on A4 for ten people. To verify in P0-T4.
-- **Hosting:** GitHub Pages under a repository sub-path, with no control over response headers. To verify in P0-T5.
+- **Print:** one page on US Letter and on A4 for ten people, tested in Chromium, Edge and Firefox (P0-T4). Printing from Safari is unchecked.
+- **Hosting:** GitHub Pages under `/scorecard-builder/` (checked in P0-T5). No way to set response headers on Pages was found, so the data policy is a meta tag.
 - **Storage:** Safari deletes a site's saved data after seven days of browser use without a visit, and all of an account's Pages projects share one origin's storage (both from vendor docs, see `docs/decisions/kickoff.md`).
 
 ## Before any work

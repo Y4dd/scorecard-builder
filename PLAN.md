@@ -21,7 +21,7 @@ Someone who runs a team, knows spreadsheets and is new to scorecards. HR leads a
 - Current Chrome, Edge, Firefox and Safari. Real Safari runs in every release on GitHub's `macos-15` machines (P0-T3).
 - Desktop first; the comparison and sliders also work on a phone, tested by emulation.
 - Prints on one page, US Letter and A4, in Chromium, Edge and Firefox (P0-T4). Safari is unchecked.
-- GitHub Pages under `/scorecard-builder/`, with no control over response headers (checked in P0-T5).
+- GitHub Pages under `/scorecard-builder/` (checked in P0-T5). No way to set response headers on it was found.
 
 ---
 
