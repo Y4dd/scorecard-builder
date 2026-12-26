@@ -30,7 +30,7 @@ Someone who runs a team, knows spreadsheets and is new to scorecards. HR leads a
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | De-risk: exact numbers, the Compare page in print, the data rule and real Safari, the evidence; then the stack, checks, gated release, simulated input and theme | closed 2026-12-26; the theme pick (P0-T7) is still open |
-| 1 | The sample comparison: who gains, who loses, why, and live sliders. First release and the managers' test (priorities 1 to 3) | in progress |
+| 1 | The sample comparison: who gains, who loses, why, and live sliders. First release and the managers' test (priorities 1 to 3) | 7 of 8 built; the first release (P1-T8) waits for the theme pick |
 | 2 | Your own team: measures, people, CSV import, plans, saving and files (priority 4) | not started |
 | 3 | The Scores screen, the one-page printout and the full release (priority 5) | not started |
 
@@ -55,4 +55,5 @@ Decisions up to the end of Phase 0 are in [`docs/decisions/kickoff.md`](docs/dec
 ## Open questions
 Every decision waiting on the user, one line each, deleted once answered: the question, the answer you recommend, and the tasks it blocks.
 
+- **Which theme should the app use?** *Form, with darker lines behind the bars, because its two plans differ by shape and not only by color.* To compare all four: `docs/manual-tests/P0-T7.md`. Blocks: P1-T8, because the other themes and the menu come out before the first release.
 - **Where should the feedback link go?** *A short form you own, such as Google Forms, because most managers have no GitHub account. Until then, GitHub issues.* Blocks: P1-T8.
