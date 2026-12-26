@@ -10,6 +10,9 @@ import { Term } from './Term.tsx'
 /** How long the keys must rest before a move by keyboard counts as let go. This tool's own choice. */
 const KEYS_REST_MS = 1000
 
+/** How far a finger must go, in pixels, before its direction counts. This tool's own choice. */
+const SWIPE_PX = 10
+
 /** A slider per measure, a way back to the start, and what the weights in use cost. */
 export function Weights({
   measures,
@@ -30,7 +33,10 @@ export function Weights({
   // The move under way. A slider can report its last move and its end before the screen is redrawn, so
   // the end can't rely on `weighting`.
   const move = useRef<{ index: number; next: Weighting; rest?: number } | null>(null)
-  const by = useRef<'keys' | 'pointer' | undefined>(undefined)
+  // The pointer that came down on a slider. Firefox can report a last move right after it came up.
+  const pointer = useRef<'down' | 'up' | null>(null)
+  // A key was pressed since the last move ended or a pointer came down.
+  const keyed = useRef(false)
   const [spoken, setSpoken] = useState('')
 
   // shortcut: a slider that starts on a tenth can't be put back there by hand, only by Reset, let it
@@ -38,7 +44,7 @@ export function Weights({
   function slide(index: number, to: number) {
     clearTimeout(move.current?.rest)
     const from = move.current?.next ?? weighting
-    const dragged = by.current === 'pointer'
+    const dragged = pointer.current !== null
     const units = wholePercent(from.weights[index], to, dragged)
     const next = moveWeight(from, index, units)
     const rest = dragged ? undefined : window.setTimeout(letGo, KEYS_REST_MS)
@@ -48,7 +54,7 @@ export function Weights({
   }
 
   function letGo() {
-    by.current = undefined
+    keyed.current = false
     if (!move.current) return
     const { index, next, rest } = move.current
     clearTimeout(rest)
@@ -58,16 +64,52 @@ export function Weights({
   }
 
   /** A browser reports no end when the slider is back where the press began, so this watches for it. */
-  function press() {
-    by.current = 'pointer'
+  function press({ clientX, clientY, pointerType }: PointerEvent) {
+    // A move by keyboard may still be under way. From here on, the pointer ends it.
+    const before = move.current?.next ?? weighting
+    clearTimeout(move.current?.rest)
+    pointer.current = 'down'
+    keyed.current = false
     const over = new AbortController()
-    const end = () => {
-      over.abort()
-      // Not at once: Firefox can report a last move right after this event.
-      setTimeout(letGo)
+
+    // A finger that lands on a slider may only be there to scroll the page. The browser then takes the
+    // touch over and cancels it, but Chromium doesn't say so when the page was too busy to answer. So a
+    // touch that goes up or down, and never mostly sideways, is a scroll too.
+    // shortcut: the weights do change until then, wait for the direction first if people notice
+    // shortcut: a small sideways move that drifts down snaps back, compare with the page's own scroll if
+    // people meet it
+    let way: 'across' | 'along' | undefined
+    const follow = (event: PointerEvent) => {
+      const across = Math.abs(event.clientX - clientX)
+      const along = Math.abs(event.clientY - clientY)
+      if (way === 'across' || Math.max(across, along) < SWIPE_PX) return
+      way = across >= along ? 'across' : 'along'
     }
-    window.addEventListener('pointerup', end, { signal: over.signal })
-    window.addEventListener('pointercancel', end, { signal: over.signal })
+    if (pointerType === 'touch') {
+      window.addEventListener('pointermove', follow, { signal: over.signal })
+    }
+
+    const end = ({ type }: Event) => {
+      if (type === 'change' && keyed.current) return // see onChange below
+      over.abort()
+      pointer.current = 'up'
+      const undo = type === 'pointercancel' || way === 'along'
+      // At once, because the next touch can land before the rest is done, and starts from this.
+      if (undo && move.current) move.current.next = before
+      setTimeout(() => {
+        pointer.current = null
+        if (undo && move.current) {
+          move.current = null
+          // A copy, so the slider is drawn again even if its weight never changed.
+          onMove({ ...before }, true)
+        }
+        letGo()
+      })
+    }
+    // The last two in case a browser doesn't report the pointer's end, as when the window loses focus.
+    for (const type of ['pointerup', 'pointercancel', 'change', 'blur']) {
+      window.addEventListener(type, end, { signal: over.signal })
+    }
   }
 
   function reset() {
@@ -108,15 +150,25 @@ export function Weights({
               // Firefox could otherwise bring the last position back on a reload, without its weight.
               autocomplete="off"
               onKeyDown={() => {
-                by.current = 'keys'
+                keyed.current = true
+                if (pointer.current === 'up') pointer.current = null
               }}
-              onPointerDown={press}
+              // Another button opens a menu, and its end may not be reported.
+              // shortcut: a Ctrl+click on a Mac may do the same, and arrow keys then wait for the next
+              // click, leave it out too if anyone meets that
+              onPointerDown={(event) => {
+                if (event.button === 0) press(event)
+              }}
               onInput={(event) => slide(i, event.currentTarget.valueAsNumber)}
-              // A browser ends a move at every key press. Re-sorting at each would shuffle the list.
+              // A browser ends a move at every key press, even during a drag. Re-sorting at each would
+              // shuffle the list. A pointer ends its own move.
               onChange={() => {
-                if (by.current !== 'keys') letGo()
+                if (!keyed.current && !pointer.current) letGo()
               }}
-              onBlur={letGo}
+              // Pressing a slider takes the focus from the last one, and that is not the end of the press.
+              onBlur={() => {
+                if (!pointer.current) letGo()
+              }}
             />
             <span>{weight(weighting.weights[i])}</span>
           </div>

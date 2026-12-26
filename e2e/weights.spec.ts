@@ -58,6 +58,16 @@ async function handle(page: Page, index: number) {
   }
 }
 
+/** A finger that can move, in Chromium only. */
+async function finger(page: Page) {
+  const devtools = await page.context().newCDPSession(page)
+  return (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number, y?: number) =>
+    devtools.send('Input.dispatchTouchEvent', {
+      type,
+      touchPoints: x === undefined || y === undefined ? [] : [{ x, y }],
+    })
+}
+
 /** Keeps everything a screen reader is told from now on, apart from the slider's own value. */
 const listen = (page: Page) =>
   page.getByRole('status').evaluate((status) => {
@@ -140,6 +150,179 @@ for (const [index, { name }] of measures.entries()) {
     await expectMoved(page, index, start, 'sorted')
   })
 }
+
+test('a key pressed before or during a drag neither ends it nor moves the slider', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await page.goto('/')
+  await page.clock.pauseAt(Date.now() + 60_000)
+  const { x, y } = await handle(page, 0)
+  await slider(page, 0).press('ArrowRight')
+  await page.mouse.move(x(41), y)
+  await page.mouse.down()
+  await listen(page)
+  // Longer than keys must rest to count as let go.
+  await page.clock.runFor(2000)
+  await page.mouse.move(x(62), y, { steps: 4 })
+  for (const key of ['Shift', 'ArrowRight']) {
+    await page.keyboard.press(key)
+    await page.clock.runFor(2000)
+    await expectMoved(page, 0, 62, 'held')
+  }
+  await page.mouse.move(x(75), y, { steps: 4 })
+  await page.clock.runFor(2000)
+  await expectMoved(page, 0, 75, 'held')
+  expect(await told(page)).toEqual([])
+  await page.mouse.up()
+  await page.clock.runFor(100)
+  await expectMoved(page, 0, 75, 'sorted')
+  expect(await told(page)).toHaveLength(1)
+})
+
+test('a pause during a drag does not end it when another slider was used before', async ({
+  page,
+}) => {
+  await page.clock.install()
+  await page.goto('/')
+  await listen(page)
+  await page.clock.pauseAt(Date.now() + 60_000)
+  await slider(page, 1).focus()
+  const { x, y } = await handle(page, 0)
+  await page.mouse.move(x(40), y)
+  await page.mouse.down()
+  await page.mouse.move(x(62), y, { steps: 4 })
+  await page.clock.runFor(2000)
+  await expectMoved(page, 0, 62, 'held')
+  expect(await told(page)).toEqual([])
+  await page.mouse.up()
+  await page.clock.runFor(100)
+  await expectMoved(page, 0, 62, 'sorted')
+  expect(await told(page)).toHaveLength(1)
+})
+
+test('the arrow keys still work after a press whose end was never reported', async ({ page }) => {
+  await page.goto('/')
+  // The right button's menu can hide it.
+  await slider(page, 0).dispatchEvent('pointerdown', { button: 2 })
+  await slider(page, 0).press('ArrowRight')
+  await expectMoved(page, 0, 41, 'sorted')
+  // So can another window.
+  await slider(page, 0).dispatchEvent('pointerdown')
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await slider(page, 0).press('ArrowRight')
+  await expectMoved(page, 0, 42, 'sorted')
+  // Right after the end, with no time in between.
+  await slider(page, 0).evaluate((input: HTMLInputElement) => {
+    input.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    input.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+    input.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowRight' }))
+    input.value = '421'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await expectMoved(page, 0, 43, 'sorted')
+})
+
+test('a drag whose end is only reported as a change is let go', async ({ page }) => {
+  await page.goto('/')
+  await slider(page, 0).dispatchEvent('pointerdown')
+  await slider(page, 0).evaluate((input: HTMLInputElement) => {
+    input.value = '620'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await expectMoved(page, 0, 62, 'held')
+  await slider(page, 0).dispatchEvent('change')
+  await expectMoved(page, 0, 62, 'sorted')
+})
+
+// Playwright can't swipe in every engine, so these send the events that Chromium reports for each
+// touch: a slider's new value, or how far the finger is from where it landed. A `change` follows each.
+// Nothing else on the page runs in between, except at 'pause'.
+type Reported = number | 'pause' | [type: string, x: number, y: number]
+const touches: { what: string; events: Reported[]; keeps?: number }[] = [
+  // Firefox can report a last move after the end.
+  { what: 'a scroll that is canceled', events: [800, ['pointercancel', 0, 0], 810] },
+  {
+    what: 'a scroll that is not, because the page was busy',
+    events: [800, ['pointermove', 3, -40], ['pointermove', 20, -90], ['pointerup', 20, -90]],
+  },
+  {
+    what: 'a scroll that lands before the last one is dealt with',
+    events: [
+      800,
+      ['pointermove', 0, -40],
+      ['pointerup', 0, -40],
+      ['pointerdown', 0, 0],
+      'pause',
+      700,
+      ['pointermove', 0, -40],
+      ['pointerup', 0, -40],
+    ],
+  },
+  {
+    what: 'a drag that first goes down a little',
+    events: [600, ['pointermove', 8, 12], ['pointermove', 40, 14], 620, ['pointerup', 40, 14]],
+    keeps: 62,
+  },
+  {
+    what: 'a drag that ends lower than it is wide',
+    events: [700, ['pointermove', 40, 5], 620, ['pointermove', 4, 60], ['pointerup', 4, 60]],
+    keeps: 62,
+  },
+  { what: 'a tap', events: [620, ['pointermove', 1, 6], ['pointerup', 1, 6]], keeps: 62 },
+]
+for (const { what, events, keeps } of touches) {
+  test(`by touch, ${what} ${keeps ? 'moves the slider' : 'changes no weight'}`, async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await listen(page)
+    // The key has not rested when the finger lands.
+    if (!keeps) await slider(page, 0).press('ArrowRight')
+    await slider(page, 0).evaluate(async (input: HTMLInputElement, events) => {
+      const point = (type: string, x: number, y: number) =>
+        input.dispatchEvent(
+          new PointerEvent(type, { bubbles: true, pointerType: 'touch', clientX: x, clientY: y }),
+        )
+      point('pointerdown', 100, 100)
+      for (const event of events) {
+        if (event === 'pause') await new Promise((done) => setTimeout(done, 20))
+        else if (typeof event === 'number') {
+          input.value = String(event)
+          input.dispatchEvent(new Event('input', { bubbles: true }))
+        } else point(event[0], 100 + event[1], 100 + event[2])
+      }
+      input.dispatchEvent(new Event('change', { bubbles: true }))
+    }, events)
+    await expectMoved(page, 0, keeps ?? 41, 'sorted')
+    await expect(slider(page, 0)).toHaveValue(String((keeps ?? 41) * WEIGHT_UNITS))
+    // Longer than keys must rest.
+    await page.waitForTimeout(1200)
+    await expectMoved(page, 0, keeps ?? 41, 'sorted')
+    expect(await told(page)).toHaveLength(keeps ? 1 : 0)
+  })
+}
+
+test('a mouse can wander down after it presses a slider', async ({ page }) => {
+  await page.goto('/')
+  const { x, y } = await handle(page, 0)
+  await page.mouse.move(x(62), y)
+  await page.mouse.down()
+  await page.mouse.move(x(62), y + 80, { steps: 4 })
+  await page.mouse.up()
+  await expectMoved(page, 0, 62, 'sorted')
+})
+
+test('a scroll that starts on the handle leaves it on its weight', async ({ page }) => {
+  await page.goto('/')
+  await slider(page, 0).evaluate((input: HTMLInputElement) => {
+    input.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    input.value = '404'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }))
+  })
+  await expect(slider(page, 0)).toHaveValue('400')
+})
 
 test('Reset brings the start back, even right after a key press', async ({ page }) => {
   await page.clock.install()
@@ -316,12 +499,7 @@ test.describe('by touch', () => {
   }) => {
     test.skip(browserName !== 'chromium', 'Playwright can only tap in the other engines')
     await page.goto('/')
-    const devtools = await page.context().newCDPSession(page)
-    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number, y?: number) =>
-      devtools.send('Input.dispatchTouchEvent', {
-        type,
-        touchPoints: x === undefined || y === undefined ? [] : [{ x, y }],
-      })
+    const touch = await finger(page)
     for (const index of measures.keys()) {
       const { x, y } = await handle(page, index)
       await touch('touchStart', x(START[index] / WEIGHT_UNITS), y)
@@ -333,5 +511,58 @@ test.describe('by touch', () => {
       await expectMoved(page, index, 62, 'sorted')
       await page.getByRole('button', { name: weightsCopy.reset }).tap()
     }
+  })
+
+  test('a swipe that starts on a slider scrolls the page and changes no weight', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'Playwright can only tap in the other engines')
+    await page.goto('/')
+    // Not the start, which Reset would also bring back.
+    await moveSlider(page, 'Tickets closed', 62)
+    await expectMoved(page, 0, 62, 'sorted')
+    await listen(page)
+    const touch = await finger(page)
+    for (const index of measures.keys()) {
+      for (const by of [-200, 200]) {
+        const { x, y } = await handle(page, index)
+        const from = await page.evaluate(() => scrollY)
+        await touch('touchStart', x(90), y)
+        // The finger drifts sideways a little, as a hand does.
+        for (let step = 1; step <= 10; step++) {
+          await touch('touchMove', x(90) + step, y + (by * step) / 10)
+        }
+        await touch('touchEnd')
+        await expect.poll(() => page.evaluate(() => scrollY)).not.toBe(from)
+        await expectMoved(page, 0, 62, 'sorted')
+      }
+    }
+    // A flick while the page is busy, as on a slow phone. Chromium then reports no cancel.
+    const flicked = await handle(page, 1)
+    const from = await page.evaluate(() => {
+      const work = () => {
+        const until = performance.now() + 400
+        while (performance.now() < until);
+      }
+      window.addEventListener('pointerdown', work, { once: true, capture: true })
+      return scrollY
+    })
+    await Promise.all([
+      touch('touchStart', flicked.x(90), flicked.y),
+      ...[-40, -80, -120].map((by) => touch('touchMove', flicked.x(90) + 2, flicked.y + by)),
+      touch('touchEnd'),
+    ])
+    await expect.poll(() => page.evaluate(() => scrollY)).not.toBe(from)
+    await expectMoved(page, 0, 62, 'sorted')
+    expect(await told(page)).toEqual([])
+
+    // The next touch still moves a slider.
+    const { x, y } = await handle(page, 0)
+    await touch('touchStart', x(62), y)
+    await touch('touchMove', x(75), y)
+    await touch('touchEnd')
+    await expectMoved(page, 0, 75, 'sorted')
+    expect(await told(page)).toHaveLength(1)
   })
 })
