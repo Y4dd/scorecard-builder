@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import { compareCopy } from '../src/copy/compare.ts'
+import { moveSlider, readPayouts } from './helpers.ts'
 
 // Worked out outside the app: the table in docs/decisions/kickoff.md, then the same sums at 50/25/25.
 const AT_START = [
@@ -29,11 +30,6 @@ const TICKETS_AT_50 = [
   ['Total cost', '', '$2,500.00', '$2,902.08', '+$402.08'],
 ]
 
-const tableRows = (page: Page) =>
-  page
-    .locator('tbody tr, tfoot tr')
-    .evaluateAll((rows) => rows.map((row) => [...row.children].map((cell) => cell.textContent)))
-
 /** Each person's name, bar lengths turned back into dollars, and difference, as the chart draws them. */
 const chartRows = (page: Page) =>
   page.locator('.chart').evaluate((chart) => {
@@ -50,7 +46,7 @@ const chartRows = (page: Page) =>
   })
 
 async function expectFigures(page: Page, expected: string[][]) {
-  await expect.poll(() => tableRows(page)).toEqual(expected)
+  await expect.poll(() => readPayouts(page)).toEqual(expected)
   const chart = await chartRows(page)
   expect(chart.map((row) => [row.name, row.difference])).toEqual(
     expected.slice(0, -1).map((row) => [row[0], row[4]]),
@@ -84,7 +80,7 @@ for (const [device, width, height] of [
     }) => {
       await page.goto('/')
       const slider = page.getByRole('slider', { name: 'Tickets closed' })
-      await slider.fill('500')
+      await moveSlider(page, 'Tickets closed', 50)
       await expectFigures(page, TICKETS_AT_50)
       await expect(page.locator('.weight span')).toHaveText(['50%', '25%', '25%'])
       await expect(slider).toHaveAttribute('aria-valuetext', '50%')
@@ -95,7 +91,7 @@ for (const [device, width, height] of [
 
       await slider.press('ArrowRight')
       await expect(page.locator('.weight span')).toHaveText(['50.1%', '25%', '24.9%'])
-      await slider.fill('400')
+      await moveSlider(page, 'Tickets closed', 40)
       await expectFigures(page, AT_START)
     })
   })

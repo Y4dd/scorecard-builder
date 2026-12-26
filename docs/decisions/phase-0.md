@@ -227,3 +227,61 @@ Tried on three `macos-15` machines with Safari 27.2 ([run](https://github.com/Y4
 - **Checking the live address** after a release, in PowerShell: `$env:LIVE_URL='https://y4dd.github.io/scorecard-builder/'; npx playwright test e2e/requests.spec.ts`. Run only that file: the others are for the local build.
 - In a spec that must also run on the live address, open the page with `page.goto('./')`. `page.goto('/')` works only locally, where Vite redirects it.
 - Playwright's `bypassCSP` left a fetch and a beacon blocked in WebKit, and Chromium kept a page changed by `page.route` away from local servers. So the test serves the page without its policy itself.
+
+## P0-T6: The simulated input (2026-12-26)
+
+Helpers are in `e2e/helpers.ts`, fixtures in `e2e/fixtures.ts`.
+
+### What there is, and what it was tried on
+
+| Helper | What it does | Tested by | First used on a real feature |
+|---|---|---|---|
+| `readPayouts(page)` | The payout table as shown: a list of cells per person, then the total cost | `compare.spec.ts` | today |
+| `moveSlider(page, 'Tickets closed', 27.5)` | Sets a slider to a percentage | `compare.spec.ts` | today |
+| `accessibilityProblems(page)` | Runs the accessibility engine on the page as it is now | `accessibility.spec.ts` | today, then P0-T7 |
+| `buildScenario(people, changes)` | A scenario from short rows, `['Ada Moss', 100, null, 4.7]`; null leaves a result out | `fixtures.spec.ts`, through `compare()` | P2-T1 |
+| `goodCsv`, `badCsvs` | The sample team as a file with `actual_payout`, and one file per rejection rule with the row and column the message must name | `fixtures.spec.ts` | P2-T5 |
+| `placeScenario(page, baseURL, key, scenario)` | Puts a scenario in storage before the page opens | `fixtures.spec.ts`, on the browser's storage only: **the app doesn't read it yet** | P2-T1 |
+| `typeInCell(page, label, text)` | Types over a cell and leaves it with Tab | **no test**: the page has no cells | P2-T3 or P2-T4, whichever is built first |
+| `pickFile(control, name, text)` | Clicks a control and picks a file | **no test**: the page has no file control | P2-T2, then P2-T5 |
+
+The two without a test worked once in all three engines on controls planted by a throwaway script: a number box with a label, and a button that opens a hidden file input.
+
+**What they expect of later screens**
+- `typeInCell` finds a cell by the name a screen reader gives it, so each cell needs its own label, such as "Tom Walsh, Tickets closed".
+- `placeScenario` writes the scenario as plain JSON. P2-T1 chooses the key and the stored form, and should then change the helper to match.
+- `placeScenario` replaces everything stored, once. An init script would put the fixture back on every load, so a test that saves, reloads and looks again would pass or fail for the wrong reason.
+- Start every test with `page.goto('./')`, not `'/'`, because the site sits on a sub-path.
+- `moveSlider` sets the value in one step. Dragging, arrow keys and touch are P1-T5's to test.
+- `buildScenario` can't make an "actual payouts" plan until P1-T1 adds that type.
+- A scenario with a missing result can be built, but `compare()` still throws on it, also until P1-T1.
+
+### The accessibility helper
+**How to call it** (P0-T7: once per candidate and width):
+
+```ts
+await page.setViewportSize({ width: 375, height: 812 }) // and 1280 wide
+await page.goto('./')
+expect(await accessibilityProblems(page)).toEqual([])
+```
+
+It takes about 0.1 to 0.2 seconds, checks what is on the page at that moment (so open a panel first to check it) and sends no request. Today's page has no problems at either width.
+
+- **It works under the page's own policy.** A script tag is blocked in all three engines, so the engine goes in through Playwright's `evaluate`, which the policy doesn't stop. The policy is unchanged.
+- **Theme colors must be hex, `rgb()` or `hsl()`.** The engine can't read `oklch()` or `color-mix()`: it skips such text without a word, and takes such a background for white, so near-invisible text passes. The helper therefore reports each of those colors as "contrast not checked", except inside a gradient, where it still passes silently.
+- **What counts as a problem:** the engine's failures against WCAG 2.2 A and AA, plus contrast it only doubts, such as pale text on a gradient or text with a shadow. Its other "potential" and "manual" results are left out: they are reminders to look, and today's page always gets two. So are its recommendations, one of which calls the policy's own meta tag deprecated.
+
+**What it doesn't see,** from planted faults. The first three were tried in all three engines, the rest in Chromium:
+
+| Fault | Result |
+|---|---|
+| Pale text whose own element is `overflow: hidden`, `position: relative` or `fixed`, or `absolute` with its left or top at 0 | **not reported.** The same text in a child element is |
+| Dark text on a black image | passes: it ignores the image |
+| Pale text inside an SVG | **not reported, so the chart's names and amounts get no contrast check** |
+| Pale placeholder text, a pale border on a control | contrast not reported |
+| No focus outline | only "potential", so the helper leaves it out |
+| Heading levels skipped, a positive `tabindex` | not reported |
+
+It did report: missing labels on an input, slider, select, file input and button, pale and half-transparent text, missing image and chart names, invalid ARIA, a table without headers, and tiny targets.
+
+**For P0-T7:** its acceptance says the engine covers contrast, and for the chart it doesn't. The simplest cover is to give the chart's text `fill: currentColor`, so it is always the page's text color on the page's background, a pair the engine checks as long as both are colors it can read. Bars, slider and focus outline need their contrast worked out separately.

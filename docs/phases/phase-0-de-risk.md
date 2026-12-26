@@ -60,12 +60,14 @@ Publish the P0-T4 page to its Pages sub-path (the user approved this one page on
 
 **Acceptance.** Automated: an e2e test plants each kind of request and fails if one gets out; another fails on any request to a different origin; both run in three engines against the build. Manual (the user): none.
 
-### P0-T6: The simulated input
+### P0-T6: The simulated input [done 2026-12-26]
 **Depends on:** P0-T4. **Model:** Opus.
 
 What `docs/architecture.md` describes under "The simulated input": a fixture scenario builder, CSV fixtures (one good, one for each rejection rule in the specification), and Playwright helpers that place a scenario before the page opens, move a slider, type in a cell, pick a file and read every payout. Add one helper that runs the accessibility engine on the current page.
 
 **Acceptance.** Automated: a test uses each helper that the P0-T4 page can already support; the CSV fixtures match the specification's format plus the `actual_payout` column; the accessibility helper reports a planted unlabelled control. Manual (the user): none.
+
+**Built:** helpers in `e2e/helpers.ts` and fixtures in `e2e/fixtures.ts`. The CSV files are text in code, each bad one made from the good one by a single edit, so a test can check that it differs from the good one only there. A scenario is placed once rather than on every load, so a later save-and-reload test means something. The accessibility engine goes in through Playwright's `evaluate`, because the page's policy blocks a script tag. Typing in a cell and picking a file have no test yet, since the page has neither. The engine misses contrast in several places, the chart's text among them, which P0-T7 must cover another way; the helper reports any color the engine can't read. Details are in `docs/decisions/phase-0.md`.
 
 ### P0-T7: The theme round
 **Depends on:** P0-T4, P0-T5. **Model:** Opus.
