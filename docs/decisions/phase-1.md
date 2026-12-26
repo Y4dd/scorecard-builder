@@ -15,7 +15,7 @@ One Impeccable audit of the whole demo in the Form theme, by an agent that had n
 
 At all 303 positions, in all four themes, these lines keep their height, so the sliders stay where they are.
 
-**Twelve findings went to [`../backlog.md`](../backlog.md).** Two are marked for before the first release: scrolling a phone past the sliders changes the weights, and the Theme menu is the first thing on the page. No entry that was already there ranked among the first three.
+**Everything else went to [`../backlog.md`](../backlog.md), as fourteen entries.** Two are marked for before the first release: scrolling a phone past the sliders changes the weights, and the Theme menu is the first thing on the page. No entry that was already there ranked among the first three.
 
 **For Phase 2:** the new lines in `src/copy/compare.ts` and `src/logic/compare.ts` fit the sample's two plans, and `shortcut:` comments say what is missing. A long name would wrap above the sliders and move them.
 
