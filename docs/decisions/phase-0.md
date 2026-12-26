@@ -55,3 +55,59 @@ OpenAlex lists a free copy of Larkin 2014 at SSRN, of Christ 2016 at Brigham You
 
 ### Checking the sources again
 These open from the command line: PubMed (Shaw, Kim, Sturman, Barnett), `api.crossref.org/works/<doi>` (Sandvik, Garbers, Dulebohn, Sweins, Day, Lee, Kuhn, Ittner) and the free papers linked in `evidence.md`. APA PsycNet (Greenberg, Schaubroeck, Jenkins, Abernathy 2002), EconPapers (Larkin) and Brigham Young University's library (Christ) were read in a browser.
+
+## P0-T1: Numbers that match a hand calculation (2026-12-26)
+
+**Answer:** hold everything as whole numbers, round in exactly three places, and show those same figures. A million seeded random payouts then match both the exact one and the one worked out from the screen.
+
+**How each number is held** (`src/logic/weights.ts`, `src/logic/rounding.ts`)
+
+| Number | Held as | Example | Shown as |
+|---|---|---|---|
+| Weight | whole tenths of a percent; a set totals 1000 | 27.5% is `275` | `units / WEIGHT_UNITS`, up to 1 decimal |
+| Score, total | whole ten-thousandths of a point | 16.6667 is `166667` | `units / SCORE_UNITS`, up to 4 decimals |
+| Money | whole cents | $280.00 is `28000` | dollars and cents |
+| Result, baseline, goal, cap, minimum, plan cap | the plain number the person typed | `4.1` | as typed |
+
+Dividing by the unit and printing the result gives the exact figure, with no trailing zeros (120, 16.6667, 27.5).
+
+**The three rounding steps.** Halves round up, as on paper (away from zero for a raw score below baseline).
+1. `rawScore(result, baseline, goal)`: to 4 decimals, before the floor of 0 and the cap. One formula covers both directions. The caller applies the limits; `toScoreUnits(120)` turns a typed cap or minimum into units.
+2. `totalScore(scores, weights)`: to 4 decimals.
+3. `payoutCents(bonusOpportunityCents, score)`: to the cent. The caller applies the minimum and the plan cap first.
+
+"Exact" means these three steps in exact arithmetic, which is the kickoff rule. Never rounding the score or total would give another cent in 18% of cases. Rounding the scores but not the total would pay $0 instead of $250 for 120 tickets, 60%, 4.2.
+
+**The minimum is safe:** if a person's total is exactly the minimum before rounding, it is never below it after. Each score is off by less than 0.00005 downwards, so the weighted total is too, and it rounds back.
+
+**What was compared,** on 1,000,000 random payouts (2 to 5 measures, up to 2 decimals, bonuses up to $20,000):
+
+| Way of working | Wrong payouts |
+|---|---|
+| Whole units, exact scores (chosen) | 0 |
+| Whole units, but scores from floating point | 141 |
+| Floating point, rounded at each step | 887 |
+| Floating point, rounded only at the end | 176,401 |
+
+The errors that remain with whole units come from ties: 0.3 ÷ 12.8 is exactly 2.34375%, and floating point gives 2.3437. So `rounding.ts` reads each typed number as the decimal it prints as and uses BigInt inside. Callers only see ordinary numbers. A score takes about a microsecond, and a slider move under 10.
+
+**What the working shows** (for P0-T4 and P1-T4)
+- **Scores and totals to 4 decimals, weights to 1.** Fewer don't work: from scores shown to 2 decimals, 87% of random payouts come out different, and to 3 decimals 51%.
+- **It must say the total is rounded to 4 decimals.** Someone who skips that step gets another cent in 16% of cases.
+- **No rounded points per measure.** Rounding each to 4 decimals and adding them gives another payout in 15% of cases. Show `16.6667 × 30%`, or the points in full (up to 7 decimals).
+- **No total to one decimal beside a payout.** On the sample, after whole-point slider moves, it gives a different payout 51% of the time, or 81% without the minimum. The specification's one-decimal totals only suit a place with no payout next to them.
+
+**Moving a weight:** `moveWeight(current, index, units)` returns the new `Weighting`. Keep that whole object in the screen's state, not only its `weights`.
+- **Start and Reset:** `{ weights: [400, 300, 300] }`, in measure order and totalling 1000. Apply saves `weights`, then starts a new `{ weights }`.
+- **Away and back:** the object remembers the weights from before each slider was touched and works from those. So returning a slider to where it was restores the start exactly, through 100, by keyboard steps, or with another slider moved and put back in between. Working from the current weights instead failed in 48% of trials.
+- **Leftover tenths:** they are handed out one at a time, each to the weight furthest below its share, and a tie goes to the measure listed first. The more common method, sharing out only what is left after rounding down, made another weight rise while its share was falling in 179 of 300 random sets. This one never does. The cost is that a weight can be about 0.15 points off its exact share.
+- **Edge cases:** if all the others are 0, they share the rest equally. If only some are 0, those stay 0. A single measure stays at 100. A value that isn't a whole number from 0 to 1000 throws.
+
+**Why tenths:** whole percents can't split 59 between two equal measures, and rescaling moves a $500 payout by $0.60 on average (at most $4.91) from exact proportions. With tenths it is 5 cents (at most 44). Hundredths gain little and put figures like 19.67% on screen. This is not an error in the payout: the weight shown is the weight used.
+
+**For later tasks**
+- **Sliders:** `min=0 max=1000 step=1`, in weight units, with the percentage as the spoken value. [A range input must round a value that doesn't fit its step](https://html.spec.whatwg.org/multipage/input.html#range-state-(type=range)), so a step of a whole point would show 28 for a weight of 27.5. Larger keyboard steps need their own key handling.
+- **`src/types.ts` (P0-T4):** proposed change to the draft in `docs/architecture.md`: `weight` becomes `weightTenths: number`, whole tenths totalling 1000, named like `bonusOpportunityCents`.
+- **Validation (P1-T1, P2):** a typed weight has at most 1 decimal, and a cap or minimum at most 4. Three equal measures are 33.4, 33.3 and 33.3. A goal equal to its baseline throws here, so check it first.
+- **Large bonuses:** 4 decimals make a payout move in steps of a millionth of the bonus, so $100,000 moves in steps of 10 cents. It still matches the screen.
+- **Tests:** `check` runs 100,000 payouts in about a second. Run `PAYOUT_CASES=1000000` after changing the maths.

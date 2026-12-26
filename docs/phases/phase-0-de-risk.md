@@ -17,12 +17,14 @@ Features. The Compare page here is the thinnest slice that proves the stack: no 
 
 **Order:** T1, T2 and T8 build at once. Then T3 and T4. Then T5 and T6. Then T7, which shares `index.html` with T5. Check budget: 15 of 45 minutes (T7).
 
-### P0-T1: Spike: numbers that match a hand calculation
+### P0-T1: Spike: numbers that match a hand calculation [done 2026-12-26]
 **Depends on:** none. **Model:** Opus.
 
 The question: how must weights, scores and money be held so that every payout matches a hand calculation from the figures on screen, to the cent? Compare whole-number weight units with exact BigInt arithmetic over at least a million random cases. Decide the weight precision, how leftover units are shared after rescaling, how ties and half cents round, and what happens when one weight goes to 100 and back, or all the others are 0. Moving a slider away and back must return the starting weights. Decide too how many decimals the working shows for scores and totals: with 16.67 on screen, the first sample row works out by hand to $280.005, not $280.00. Keep what wins as `src/logic/weights.ts` and `src/logic/rounding.ts`.
 
 **Acceptance.** Automated: a seeded random test finds no payout that differs from the exact one, or from one recomputed from the figures as they will be shown; the 130 tickets, 62%, 4.1 row gives $280.00 both ways; the 120 tickets, 60%, 4.2 rating case totals exactly 50; rescaled weights always total 100 and are never negative or NaN. Manual (the user): none.
+
+**Built:** weights are whole tenths of a percent, scores and totals whole ten-thousandths of a point, money whole cents. Scores are worked out exactly from the typed decimals, because floating point misses some ties; halves round up. The working shows scores and totals to 4 decimals and weights to 1. A moved slider rescales from the weights before it was touched, so away and back restores them, and leftover tenths go one at a time to the weight furthest below its share, so no other weight rises while the rest fall. `check` runs 100,000 random payouts; the full million passed and is one setting away. Details are in `docs/decisions/phase-0.md`.
 
 ### P0-T2: Stack and the real check [done 2026-12-26]
 **Depends on:** none. **Model:** Sonnet.
