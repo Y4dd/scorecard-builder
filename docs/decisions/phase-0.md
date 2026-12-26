@@ -203,7 +203,16 @@ Most of the time is waiting for the next frame. `e2e/compare.spec.ts` prints the
 
 ## P0-T5: The live address and the data rule (2026-12-26)
 
+**The page is live at <https://y4dd.github.io/scorecard-builder/>,** released once from commit `651d4e6e3e0b6c9d8b43a1b0f10dccc4d9fff0a3`. It loads from the sub-path with no missing files.
+
 **The policy holds.** Against the built page, a planted fetch, beacon, image request and form post are all stopped in Chromium, Firefox, WebKit and real Safari, and a file export still works in all four.
+
+### The release
+- [The release run](https://github.com/Y4dd/scorecard-builder/actions/runs/51930954214) took about a minute: the gate, the build with its check in real Safari, and the deploy all passed the first time.
+- **Checked on the live address:** `e2e/requests.spec.ts` passed in three engines, and the three files served are byte for byte the build of that commit.
+- **Pages settings:** the source is GitHub Actions, HTTPS is enforced, and the `github-pages` environment allows deploys only from `main`. GitHub set the last two itself. Turning Pages on published nothing.
+- **No icon yet.** `index.html` names none, so a browser may ask for `https://y4dd.github.io/favicon.ico`, which is a 404. The request carries nothing from the scenario, and Playwright doesn't show icon requests to a test. An icon can come with the theme (P0-T7). It must be a file, because the policy blocks `data:` images.
+- GitHub lets browsers keep the page for 10 minutes, so a new release can take that long to show.
 
 ### The build
 - `vite.config.ts` sets the sub-path, `/scorecard-builder/`, and adds the policy to the built page only. Development, tests, the Safari check and the release all read it, so every browser test runs under the same path as the live page.

@@ -53,12 +53,14 @@ The thinnest real slice: `src/types.ts`, `src/data/sampleScenario.ts` with the t
 
 **Built:** our own SVG is enough, so no chart library: its positions are percentages, which keeps the text readable on a phone. A slider move redraws everything in 4 to 29 ms, mostly waiting for the next frame. The page prints on one sheet of Letter and A4 in Chromium, Edge and Firefox, and a test checks all three; Firefox prints over WebDriver BiDi, with no new package. WebKit can't be automated for printing, so Safari's is unchecked. Totals show up to 4 decimals, so the total shown is the total used. `src/types.ts` leaves out the "actual payouts" plan until P1-T1 writes its payout code. Reset, explanations and gain and loss counts are left to Phase 1. Details are in `docs/decisions/phase-0.md`.
 
-### P0-T5: Spike: the live address and the data rule
+### P0-T5: Spike: the live address and the data rule [done 2026-12-26]
 **Depends on:** P0-T3, P0-T4. **Model:** Opus.
 
 Publish the P0-T4 page to its Pages sub-path (the user approved this one page on 2026-12-26, see `PLAN.md`). Then settle two questions. Does it load from the sub-path with no missing files? Does the policy in `docs/architecture.md` block a planted fetch, beacon, image request and form post in all three engines, and in real Safari if P0-T3 showed that works, while file export still works?
 
 **Acceptance.** Automated: an e2e test plants each kind of request and fails if one gets out; another fails on any request to a different origin; both run in three engines against the build. Manual (the user): none.
+
+**Built:** the page is live at <https://y4dd.github.io/scorecard-builder/>, released once from commit `651d4e6`, and loads with no missing files. The policy stops all four planted requests in three engines and real Safari, and file export still works. The sub-path and the policy sit in one new `vite.config.ts`, so the tests, the Safari check and the release share them. The planted requests are also sent from the same page without its policy, which proves the test can fail. The live address is checked with `e2e/requests.spec.ts` and `LIVE_URL`. Details are in `docs/decisions/phase-0.md`.
 
 ### P0-T6: The simulated input [done 2026-12-26]
 **Depends on:** P0-T4. **Model:** Opus.

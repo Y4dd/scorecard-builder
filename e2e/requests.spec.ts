@@ -10,6 +10,7 @@ test('every file loads, and nothing is asked of another address', async ({ page,
   page.on('response', (response) => {
     if (!response.ok()) problems.push(`${response.status()}: ${response.url()}`)
   })
+  page.on('pageerror', (error) => problems.push(error.message))
   // Also catches anything the page's own policy blocks.
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text())
