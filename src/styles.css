@@ -763,8 +763,9 @@ th:first-child {
   /* The arrows hang in the page's margin, or total scores with four decimals push the last amounts out of
      the window.
      shortcut: at 320 pixels in Form, the table still scrolls after most moves. The squares are then out of
-     the window, and with a score of 100 or more with four decimals, so is the amounts' last digit. Make
-     the page's margin smaller there if anyone meets that */
+     the window, and with a score of 100 or more with four decimals, so is the amounts' last digit. That
+     digit goes in Plain too where text is drawn wider, as by Chromium on Linux. Make the page's margin
+     smaller there if anyone meets that */
   .payouts tbody th button {
     gap: 4px;
     margin-left: -12px;
