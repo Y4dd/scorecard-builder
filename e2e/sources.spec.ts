@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { expect, type Page, test } from '@playwright/test'
 import { appName, footerCopy } from '../src/copy/app.ts'
 import { compareCopy } from '../src/copy/compare.ts'
-import { sources, sourcesCopy } from '../src/copy/sources.ts'
+import { freeCopies, type SourceId, sources, sourcesCopy } from '../src/copy/sources.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
 import { accessibilityProblems, chooseTheme, moveSlider, readPayouts, themes } from './helpers.ts'
 
@@ -85,14 +85,24 @@ test('every link to a study is marked checked, and all the limits and choices ar
   await expect(page.locator('.sources li')).toHaveText(sourcesCopy.choicesList)
 
   const evidence = readFileSync('docs/evidence.md', 'utf8').split('\n')
-  const links = await page
+  const all = await page
     .locator('.citations a')
     .evaluateAll((all) => all.map((a) => [a.textContent ?? '', a.getAttribute('href') ?? '']))
+  const free = Object.values(freeCopies).map(([address]) => address)
+  const links = all.filter(([, address]) => !free.includes(address))
   expect(new Set(links.map(([name]) => name)).size).toBe(Object.keys(sources).length)
   for (const [name, address] of links) {
     const row = evidence.find((line) => line.startsWith(`| ${name}, `))
     expect(row, name).toContain('| checked')
     expect(row, name).toContain(`](${address})`)
+  }
+  // Each free copy is beside its study, and says so out of context too. src/copy/sources.test.ts
+  // holds the list itself to the same file.
+  for (const [id, [address, what]] of Object.entries(freeCopies)) {
+    const [name, paid] = sources[id as SourceId]
+    const beside = page.locator('.citations span', { has: page.locator(`a[href="${paid}"]`) })
+    const copy = beside.getByRole('link', { name: `${what} of ${name}`, exact: true }).first()
+    await expect(copy).toHaveAttribute('href', address)
   }
 })
 

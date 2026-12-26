@@ -49,6 +49,18 @@ export const sources = {
 
 export type SourceId = keyof typeof sources
 
+/** Copies that cost nothing, where docs/evidence.md lists one, and what each is. */
+export const freeCopies: Partial<Record<SourceId, readonly [address: string, what: string]>> = {
+  hong: ['https://hdl.handle.net/10419/89661', 'free copy of the 2013 working paper'],
+  bateman: ['https://doi.org/10.71889/5fylantbak.30806861', 'free copy'],
+  schweitzer: [
+    'https://faculty.wharton.upenn.edu/wp-content/uploads/2014/06/Goal-Setting_1.pdf',
+    'free copy',
+  ],
+  griffith: ['https://discovery.ucl.ac.uk/id/eprint/16498/1/16498.pdf', 'free copy'],
+  dahl: ['https://vbn.aau.dk/ws/files/338215745/AMD_2018_0007.final.pdf', 'free copy'],
+}
+
 export interface Point {
   title: string
   text: string
@@ -133,6 +145,8 @@ export const sourcesCopy = {
   points: { limits, rules },
   support: 'Support:',
   summaryOnly: '(summary only)',
+  /** Only a screen reader reads it, after a free copy's own words: alone, they don't say of what. */
+  copyOf: (name: string) => ` of ${name}`,
   scoring: 'Where the scoring comes from',
   matrix: {
     text: 'The scoring is adapted from the objective matrix, a way to measure productivity. As one factory study describes it, the matrix gives the current average 3 points out of 10. Here the baseline scores 0. So if you enter the team’s usual result as the baseline, usual work earns nothing on that measure.',

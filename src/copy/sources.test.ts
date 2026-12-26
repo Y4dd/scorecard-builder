@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { sources, sourcesCopy } from './sources.ts'
+import { freeCopies, sources, sourcesCopy } from './sources.ts'
 
 const evidence = readFileSync('docs/evidence.md', 'utf8')
 const { points, matrix, choicesList } = sourcesCopy
@@ -23,6 +23,16 @@ test('every source is marked checked, and says so when only its summary was read
   // Proof that a dropped source would be caught.
   const dropped = 'https://doi.org/10.1080/01608061.2019.1632241'
   assert.equal(status('Griffin et al. 2019', dropped), 'dropped')
+})
+
+test('every free copy the evidence file lists is offered, and is called what it is there', () => {
+  const listed = Object.entries(sources).flatMap(([id, [name]]) => {
+    const row = evidence.split('\n').find((line) => line.startsWith(`| ${name}, `))
+    const [, address, rest] = row?.match(/\[free copy\]\((\S+)\)([^|(]*)/) ?? []
+    return address ? [[id, [address, `free copy${rest.trimEnd()}`]]] : []
+  })
+  assert.ok(listed.length > 0)
+  assert.deepEqual(freeCopies, Object.fromEntries(listed))
 })
 
 test('every point has a source, and every source is used', () => {

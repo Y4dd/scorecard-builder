@@ -1,5 +1,5 @@
 import type { Ref } from 'preact'
-import { type Point, type Source, sources, sourcesCopy } from '../copy/sources.ts'
+import { freeCopies, type Point, type Source, sources, sourcesCopy } from '../copy/sources.ts'
 
 const { points, matrix } = sourcesCopy
 
@@ -65,11 +65,22 @@ function Citations({ support, sources: lists }: Pick<Point, 'support' | 'sources
           {kind}{' '}
           {ids.map((id, i) => {
             const [name, address, read]: Source = sources[id]
+            const free = freeCopies[id]
             return (
               <span key={id}>
                 {i > 0 && '; '}
                 <a href={address}>{name}</a>
                 {read && ` ${sourcesCopy.summaryOnly}`}
+                {free && (
+                  <>
+                    {' ('}
+                    <a href={free[0]}>
+                      {free[1]}
+                      <span class="unseen">{sourcesCopy.copyOf(name)}</span>
+                    </a>
+                    )
+                  </>
+                )}
               </span>
             )
           })}
