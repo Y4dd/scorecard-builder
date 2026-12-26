@@ -13,6 +13,7 @@ Details are in [`../decisions/phase-0.md`](../decisions/phase-0.md).
 - **Theme colors** are hex, `rgb()` or `hsl()`, because the accessibility engine can't read others. It skips text inside an SVG, so chart text uses `currentColor`.
 - **Words:** the scoring model is "adapted from the objective matrix", never "the standard OBM method". A result at the baseline earns nothing on that measure. The volume warning says "can", never "will". Results may be said to bunch at a line, but thresholds aren't called bad. A reason helps a manager explain a loss; the copy never promises calmer reactions.
 - **The built page** loads only its own files, so no `data:` images or fonts.
+- **The design audit** left findings for T3, T5, T6 and T8 in [`../backlog.md`](../backlog.md), each naming its task. Do yours with the task and delete the entry.
 - **Release (P1-T8):** the theme must be picked and the other themes removed first. The release workflow opens the build in real Safari by itself.
 
 ## In scope
@@ -62,7 +63,7 @@ Opening a person shows the steps from result to score to total to payout, under 
 ### P1-T5: Live weight sliders
 **Depends on:** P1-T3. **Model:** Opus.
 
-One slider per measure. Moving one rescales the others by the P0-T1 rule and updates every figure at once. The total cost stays visible beside the sliders, and Reset returns the sample's weights. Screen readers hear the moved weight and that the others changed, without a flood of announcements.
+One slider per measure. Moving one rescales the others by the P0-T1 rule and updates every figure at once. People keep their places while it moves, and the list re-sorts when it is let go. The total cost stays visible beside the sliders, and Reset returns the sample's weights. Screen readers hear the moved weight and that the others changed, without a flood of announcements.
 
 **Acceptance.** Automated: moving each slider by mouse, keyboard and touch emulation updates every payout to what the logic gives; weights always total 100; away and back restores the start; Reset works; an update stays within the loose limit from P0-T4. Manual (the user): taste, do the sliders feel right, 3 minutes.
 

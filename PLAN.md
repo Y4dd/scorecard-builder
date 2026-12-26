@@ -29,7 +29,7 @@ Someone who runs a team, knows spreadsheets and is new to scorecards. HR leads a
 
 | Phase | Goal | Status |
 |---|---|---|
-| 0 | De-risk: exact numbers, the Compare page in print, the data rule and real Safari, the evidence; then the stack, checks, gated release, simulated input and theme | built; design audit and theme pick left |
+| 0 | De-risk: exact numbers, the Compare page in print, the data rule and real Safari, the evidence; then the stack, checks, gated release, simulated input and theme | closed 2026-12-26; the theme pick (P0-T7) is still open |
 | 1 | The sample comparison: who gains, who loses, why, and live sliders. First release and the managers' test (priorities 1 to 3) | in progress |
 | 2 | Your own team: measures, people, CSV import, plans, saving and files (priority 4) | not started |
 | 3 | The Scores screen, the one-page printout and the full release (priority 5) | not started |
@@ -44,6 +44,7 @@ Decisions up to the end of Phase 0 are in [`docs/decisions/kickoff.md`](docs/dec
 - 2026-12-26: **Four themes wait for the user's pick; Form is the default** (P0-T7). `DESIGN.md` is written from it, so Phase 1 can start. Don't release before the pick: the menu and all four fonts would go live.
 - 2026-12-26: **Gains and losses never get a color of their own** (P0-T7). A square repeats the bar of the plan that pays that person more, and the sign always stays.
 - 2026-12-26: **The font is Public Sans, in place of Inter, if Form is picked** (P0-T7). `docs/architecture.md` has the new font row, plus `src/themes/` and `src/styles.css` in the code layout.
+- 2026-12-26: **People keep their places while a slider moves,** and the list re-sorts when it is let go, so one person can be followed. The user judges it in P1-T5's taste check.
 
 ---
 
