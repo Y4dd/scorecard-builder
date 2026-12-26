@@ -48,7 +48,7 @@ Tests drive the app the way a person would, without one:
 They live in `e2e/`. Built in P0-T6.
 
 ## Core types
-Working draft. P0-T1 settles how weights and scores are held; P0-T4 writes `src/types.ts`.
+Working draft. P0-T1 settled how weights and scores are held ([`decisions/phase-0.md`](decisions/phase-0.md)); P0-T4 writes `src/types.ts`.
 
 ```ts
 interface Measure {
@@ -57,7 +57,7 @@ interface Measure {
   unit: string;
   baseline: number;            // scores 0
   goal: number;                // scores 100; above baseline means higher is better
-  weight: number;              // all weights total 100
+  weightTenths: number;        // whole tenths of a percent; all weights total 1000
   cap: number;                 // highest score allowed, 100 or more, default 120
   countsVolume: boolean;       // true for "how much", used by the volume warning
   baselineSource: string;      // where the baseline came from

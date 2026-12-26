@@ -49,6 +49,8 @@ Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3
 - 2026-12-26: **`check` is real** (P0-T2): type check, Biome (warnings fail), unit and script tests. Run `npm ci` after picking it up.
 - 2026-12-26: **The scoring model is "adapted from the objective matrix", not "the standard OBM method"** (P0-T8). By the one source that gives its scale, the matrix scores current performance 3 out of 10; this app scores the baseline 0. P1-T6 and P2-T3 must say that a result at the baseline earns nothing on that measure.
 - 2026-12-26: **Evidence wording limits** (P0-T8). The app may say results tend to bunch at a line, not that thresholds are bad or cause cheating. The checklist now asks "Could this measure get feedback instead of pay?" There is still no claim on feedback frequency: no checked study supports one. This replaces the reason in `docs/decisions/kickoff.md`, "the studies disagree".
+- 2026-12-26: **Number model** (P0-T1): weights are whole tenths of a percent, scores and totals whole ten-thousandths of a point, money whole cents; halves round up. In the draft types, `weight` becomes `weightTenths`.
+- 2026-12-26: **No total rounded to one decimal beside a payout** (P0-T1). Show up to 4 decimals there, because one decimal gives a different payout about half the time after a slider move. This replaces the specification's one-decimal totals wherever a payout is next to them.
 
 ---
 
