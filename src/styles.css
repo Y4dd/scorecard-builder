@@ -879,15 +879,27 @@ th:first-child {
     font-size: 15px;
   }
 
+  .result ul {
+    position: relative;
+  }
+
   .result .same {
     float: none;
     margin: 4px 0 0;
   }
 
+  /* At the end of the reason's line, where there is one: the page is full. shortcut: a longer reason
+     than the sample's would print over it, check once a team can be entered (P2) */
+  .result .same:has(+ li p) {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+
   .result strong {
     display: inline;
     margin-right: 8px;
-    font-size: 18px;
+    font-size: 16px;
   }
 
   .hint,

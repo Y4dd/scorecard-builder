@@ -20,6 +20,10 @@ for (const [paper, theme] of PAPERS.flatMap((paper) =>
     } else {
       await page.goto('/')
       await fullestPage(page, theme)
+      // CI's Linux once printed Plain on two pages and Windows on one. Text this much wider did it here.
+      await page.evaluate(() => {
+        document.body.style.letterSpacing = '0.1px'
+      })
       pdf = await page.pdf({ format: paper.format })
     }
     const text = pdf.toString('latin1')
