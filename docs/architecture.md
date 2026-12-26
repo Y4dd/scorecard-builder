@@ -11,13 +11,13 @@ Versions are pinned exactly. "Checked" means the license was read from the libra
 | Language | TypeScript 7.1.2 | Type check only; Vite and Node strip the types | Apache-2.0, checked |
 | Build | Vite 7.3.8 | Vite 8 needs lightningcss (MPL-2.0). 7 still gets security patches; move when it stops. Pages sub-path to verify in P0-T5 | MIT, checked |
 | UI | Preact 11.3.0, no Vite preset | One package; React needs six. The preset pulls in a CC-BY license, so edits reload the whole page instead | MIT, checked |
-| Chart | None: our own SVG plus the data table | Ten paired bars are simple. Recharts brings 41 packages and needs React. To verify in P0-T4 | - |
+| Chart | None: our own SVG plus the data table | Ten paired bars are simple. Recharts brings 41 packages and needs React. Proved in P0-T4 | - |
 | CSV | Papa Parse 5.7.2, @types/papaparse 5.5.3 | Handles quotes and delimiters. Column errors are our code | MIT, checked |
 | Saved-data and file validation | Valibot 1.6.0 | No dependencies; errors name the field | MIT, checked |
 | Font | Inter through @fontsource-variable/inter 5.3.2, self-hosted | No request to another origin. The theme round (P0-T7) may pick another font under the same license | OFL-1.1, checked |
 | Routing, storage, sliders, print | The platform: URL hash, localStorage, range inputs, print CSS | No library needed | - |
 | Unit tests | `node --test` on Node 26.8.1, @types/node 26.6.12 | Runs `.ts` files directly, but not `.tsx`, so screens are tested end to end | - |
-| End to end | @playwright/test 1.66.1 | Chromium, Firefox and WebKit. PDF output is Chromium only | Apache-2.0, checked |
+| End to end | @playwright/test 1.66.1 | Chromium, Firefox and WebKit. Playwright makes PDFs in Chromium and Edge only; the Firefox print test drives Firefox over WebDriver BiDi (P0-T4) | Apache-2.0, checked |
 | Accessibility | accessibility-checker-engine 4.0.36 | axe-core is MPL-2.0. Its coverage against axe-core is unknown | Apache-2.0, checked |
 | Lint and format | @biomejs/biome 2.6.12 | One tool; typescript-eslint doesn't support TypeScript 7 yet | MIT or Apache-2.0, checked |
 | Hosting | GitHub Pages, released by hand | Free for a public repository | - |

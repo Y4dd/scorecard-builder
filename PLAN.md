@@ -20,7 +20,7 @@ Someone who runs a team, knows spreadsheets and is new to scorecards. HR leads a
 - One Windows 11 PC for development and hand checks (verified). No Mac, iPhone or Android device.
 - Current Chrome, Edge, Firefox and Safari. Real Safari runs in every release on GitHub's `macos-15` machines (P0-T3).
 - Desktop first; the comparison and sliders also work on a phone, tested by emulation.
-- Prints on one page, US Letter and A4: to verify in P0-T4.
+- Prints on one page, US Letter and A4, in Chromium, Edge and Firefox (P0-T4). Safari is unchecked.
 - GitHub Pages under a sub-path: to verify in P0-T5.
 
 ---
@@ -54,6 +54,7 @@ Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3
 - 2026-12-26: **Releases take a full commit SHA from `main`** and refuse it unless CI passed on it. Only the last commit of each push gets a CI run, so only those can be released (P0-T3).
 - 2026-12-26: **Every release opens its build in real Safari** on GitHub's `macos-15` machines; `macos-26` doesn't draw pages. If Safari starts too slowly, nothing is published: re-run the failed job (P0-T3).
 - 2026-12-26: **Real Safari can't be automated for** the printout, reading an imported file, the seven-day deletion or iPhone. Phases 2 and 3 need another way to check those (P0-T3).
+- 2026-12-26: **No chart library, and one-page printing is tested** (P0-T4). Our own SVG is enough. Letter and A4 print on one page in Chromium, Edge and Firefox, checked by e2e on every CI run, so a PC running e2e needs Edge installed. Printing from Safari can't be automated and is unchecked.
 
 ---
 
