@@ -1,7 +1,7 @@
 import type { Comparison, PersonComparison } from '../logic/compare.ts'
 import { rawScore, toScoreUnits } from '../logic/rounding.ts'
 import { higherIsBetter, type ScoredResult } from '../logic/score.ts'
-import { money, score, weight } from './compare.ts'
+import { figure, money, pays, score, weight } from './compare.ts'
 import type { Words } from './terms.ts'
 
 // The working behind a payout, and the reason for a loss. Both state results and rules, never anything
@@ -15,18 +15,22 @@ const shortSide = ({ measure }: ScoredResult) => (higherIsBetter(measure) ? 'bel
 
 /** A result with the two figures its score is worked out from. */
 export const resultLine = ({ measure, value }: ScoredResult) =>
-  `${measure.name}: ${value} (baseline ${measure.baseline}, goal ${measure.goal})`
+  `${measure.name}: ${figure(value)} (baseline ${figure(measure.baseline)}, goal ${figure(measure.goal)})`
+
+/** One figure taken from another. In brackets if it is below zero, or two minus signs would meet. */
+const minus = (from: number, taken: number) =>
+  `${figure(from)} − ${taken < 0 ? `(${figure(taken)})` : figure(taken)}`
 
 /** From a result to its score, before and after the limits. */
 export function scoreSum(result: ScoredResult) {
   const { measure, value, belowBaseline, capped } = result
   const { baseline, goal, cap } = measure
   const [way, whole] = higherIsBetter(measure)
-    ? [`${value} − ${baseline}`, `${goal} − ${baseline}`]
-    : [`${baseline} − ${value}`, `${baseline} − ${goal}`]
-  const raw = score(rawScore(value, baseline, goal)).replace('-', '−')
+    ? [minus(value, baseline), minus(goal, baseline)]
+    : [minus(baseline, value), minus(baseline, goal)]
+  const raw = score(rawScore(value, baseline, goal))
   const sum = `(${way}) ÷ (${whole}) × 100 = ${raw}`
-  if (capped) return `${sum}, capped at ${cap}`
+  if (capped) return `${sum}, capped at ${figure(cap)}`
   return belowBaseline ? `${sum}, ${shortSide(result)} the baseline, so 0` : sum
 }
 
@@ -42,25 +46,26 @@ export function paySum(
 ) {
   const plan = plans[i]
   const rule = rules[i]
-  const pays = money(payouts[i])
+  const amount = money(payouts[i])
   if (plan.type === 'threshold' && rule.type === 'threshold') {
     const { measure, value } = rule.result
     const orMore = higherIsBetter(measure) ? 'or more' : 'or less'
     const side = rule.reached
-      ? `${plan.threshold} ${orMore}`
-      : `${shortSide(rule.result)} ${plan.threshold}`
-    return `${measure.name}: ${value} is ${side}, so ${pays}`
+      ? `${figure(plan.threshold)} ${orMore}`
+      : `${shortSide(rule.result)} ${figure(plan.threshold)}`
+    return `${measure.name}: ${figure(value)} is ${side}, so ${amount}`
   }
   if (plan.type === 'scorecard' && rule.type === 'scorecard') {
     const bonus = money(performer.bonusOpportunityCents)
+    const cap = figure(plan.capPercent)
     if (rule.belowMinimum)
-      return `${score(total)} is below the minimum of ${plan.minScore}, so ${pays}`
+      return `${score(total)} is below the minimum of ${figure(plan.minScore ?? 0)}, so ${amount}`
     if (rule.atPlanCap) {
-      return `${score(total)} is above the cap of ${plan.capPercent}, so ${bonus} × ${plan.capPercent}% = ${pays}`
+      return `${score(total)} is above the cap of ${cap}, so ${bonus} × ${cap}% = ${amount}`
     }
-    return `${bonus} × ${score(total)}% = ${pays}`
+    return `${bonus} × ${score(total)}% = ${amount}`
   }
-  return `${pays}, as entered`
+  return `${amount}, as entered`
 }
 
 /** What one plan pays someone, and the rule behind it, as a sentence. */
@@ -71,21 +76,21 @@ function payReason(
 ) {
   const plan = plans[i]
   const rule = rules[i]
-  const pays = `${plan.name} pays ${money(payouts[i])}`
+  const paid = `${plan.name} ${pays(plan)} ${money(payouts[i])}`
   // That sentence is already under the person's figures, and gives the distance and the amount.
-  if (nearMisses.some((miss) => miss.plan === i)) return `${pays}, for the near-miss above.`
+  if (nearMisses.some((miss) => miss.plan === i)) return `${paid}, for the near-miss above.`
   if (plan.type === 'threshold' && rule.type === 'threshold') {
     const { measure, value } = rule.result
     const meets = rule.reached ? 'meets' : 'doesn’t meet'
-    return `${pays} on ${measure.name} alone, because ${value} ${meets} the threshold of ${plan.threshold}.`
+    return `${paid} on ${measure.name} alone, because ${figure(value)} ${meets} the threshold of ${figure(plan.threshold)}.`
   }
   if (plan.type === 'scorecard' && rule.type === 'scorecard') {
-    const on = `${pays} on a total score of ${score(total)}`
-    if (rule.belowMinimum) return `${on}, because the minimum is ${plan.minScore}.`
-    if (rule.atPlanCap) return `${on}, because it counts no more than ${plan.capPercent}.`
+    const on = `${paid} on a total score of ${score(total)}`
+    if (rule.belowMinimum) return `${on}, because the minimum is ${figure(plan.minScore ?? 0)}.`
+    if (rule.atPlanCap) return `${on}, because it counts no more than ${figure(plan.capPercent)}.`
     return `${on}.`
   }
-  return `${plan.name} paid ${money(payouts[i])}.`
+  return `${paid}, as entered.`
 }
 
 /** Why the second plan pays someone less than the first. Null when it doesn't. */
@@ -100,13 +105,15 @@ export function lossReason(person: PersonComparison, plans: Plans, weights: read
   if (rule.type === 'scorecard' && !rule.atPlanCap && under.length > 0) {
     const listed = under.map((one) => {
       const { measure, value, belowBaseline } = one
-      const base = belowBaseline ? `, ${shortSide(one)} the baseline of ${measure.baseline}` : ''
-      return `${measure.name} (${value}, goal ${measure.goal}${base})`
+      const base = belowBaseline
+        ? `, ${shortSide(one)} the baseline of ${figure(measure.baseline)}`
+        : ''
+      return `${measure.name} (${figure(value)}, goal ${figure(measure.goal)}${base})`
     })
     const order = under.length > 1 ? ', largest effect on the total first' : ''
     reason.push(`Short of the goal${order}: ${listed.join(', ')}.`)
   }
-  return { heading: `Why ${plans[1].name} pays less`, text: reason.join(' ') }
+  return { heading: `Why ${plans[1].name} ${pays(plans[1])} less`, text: reason.join(' ') }
 }
 
 export const workingCopy = {

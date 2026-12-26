@@ -50,7 +50,7 @@ const cells = (rows: Element[]) =>
 /** The payout table as shown, a list of cells per row: each person, then the total cost. */
 export const readPayouts = (page: Page) =>
   page
-    .getByRole('table', { name: compareCopy.table })
+    .locator('.payouts')
     // A person's other rows, such as their marks, come after the first.
     .locator('tbody tr:first-child, tfoot tr')
     .evaluateAll(cells)

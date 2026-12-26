@@ -1,4 +1,10 @@
-import { type Comparison, NEAR, type NearMiss, type PersonComparison } from '../logic/compare.ts'
+import {
+  type Comparison,
+  NEAR,
+  type NearMiss,
+  type PayRule,
+  type PersonComparison,
+} from '../logic/compare.ts'
 import { SCORE_UNITS } from '../logic/rounding.ts'
 import { higherIsBetter } from '../logic/score.ts'
 import { WEIGHT_UNITS } from '../logic/weights.ts'
@@ -19,32 +25,47 @@ export const money = (cents: number) => dollars.format(cents / 100)
 export const shortMoney = (cents: number) => money(cents).replace('.00', '')
 /** With a true minus sign, as the sample table in docs/decisions/kickoff.md writes a loss. */
 export const change = (cents: number) => signedDollars.format(cents / 100).replace('-', '−')
-export const score = (units: number) => String(units / SCORE_UNITS)
+
+const figures = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 21 })
+/** A figure as it was typed, with every digit it has, and a true minus sign. */
+// Plus 0, because a typed "-0" would keep its sign.
+export const figure = (value: number) => figures.format(value + 0).replace('-', '−')
+export const score = (units: number) => figure(units / SCORE_UNITS)
 export const weight = (units: number) => `${units / WEIGHT_UNITS}%`
 
-/** What a plan pays, in words. */
-// shortcut: fits the sample, where higher is better, Plan B has a minimum, and there is at least one
-// person and one bonus for all. Word the other cases, and actual payouts, once a team can be entered (P2)
+/** An actual payout is in the past: there is no rule that would pay it again. */
+export const pays = ({ type }: Plan) => (type === 'actual' ? 'paid' : 'pays')
+
+/** What a plan pays, in words. Nothing while its name, its measure or a figure is still missing. */
 export function planRule(plan: Plan, { measures, performers }: Scenario): Words {
+  if (plan.name.trim() === '') return []
+  const missingAny = (...typed: number[]) => !typed.every(Number.isFinite)
   if (plan.type === 'threshold') {
     const measure = measures.find(({ id }) => id === plan.measureId)
+    if (!measure || missingAny(plan.threshold, plan.payoutCents)) return []
+    const [reaching, missing] = higherIsBetter(measure) ? ['more', 'below'] : ['less', 'above']
     return [
-      `${plan.name} pays ${shortMoney(plan.payoutCents)} when ${measure?.name} is ${plan.threshold} or more, and nothing below that.`,
+      `${plan.name} pays ${shortMoney(plan.payoutCents)} when ${measure.name} is ${figure(plan.threshold)} or ${reaching}, and nothing ${missing} that.`,
     ]
   }
   if (plan.type === 'scorecard') {
-    const bonus = shortMoney(performers[0].bonusOpportunityCents)
+    const [bonus, ...others] = new Set(performers.map((one) => one.bonusOpportunityCents))
+    const one = bonus !== undefined && others.length === 0
+    if (missingAny(plan.capPercent, plan.minScore ?? 0, one ? bonus : 0)) return []
+    const cap = figure(plan.capPercent)
+    // No total is under a minimum of 0, so that is the same as having none.
+    const minimum: Words = plan.minScore
+      ? [', and nothing below a ', ['minimum', 'minimum'], ` of ${figure(plan.minScore)}.`]
+      : ['.']
     return [
       `${plan.name} pays the `,
       ['totalScore', 'total score'],
-      ` as a percentage of ${bonus}, up to a ${plan.capPercent}% `,
+      ` as a percentage of ${one ? shortMoney(bonus) : 'each person’s bonus opportunity'}, up to ${/^(8|1[18]\b)/.test(cap) ? 'an' : 'a'} ${cap}% `,
       ['cap', 'cap'],
-      ', and nothing below a ',
-      ['minimum', 'minimum'],
-      ` of ${plan.minScore}.`,
+      ...minimum,
     ]
   }
-  return []
+  return [`${plan.name} is what each person was paid, as entered.`]
 }
 
 // The marks state results and rules, never anything about the person.
@@ -60,10 +81,10 @@ export function nearMissMark(
   if (plan.type === 'threshold' && rule.type === 'threshold') {
     const { measure, value } = rule.result
     const side = higherIsBetter(measure) ? 'below' : 'above'
-    return `Near-miss under ${plan.name}: ${measure.name} at ${value} is ${rule.shortBy} ${side} the ${plan.threshold} that pays ${money(wouldPayCents)}.`
+    return `Near-miss under ${plan.name}: ${measure.name} at ${figure(value)} is ${figure(rule.shortBy)} ${side} the ${figure(plan.threshold)} that pays ${money(wouldPayCents)}.`
   }
-  if (plan.type === 'scorecard') {
-    return `Near-miss under ${plan.name}: a total score of ${score(total)} is ${score(points)} below the minimum of ${plan.minScore}. Without the minimum, it would pay ${money(wouldPayCents)}.`
+  if (plan.type === 'scorecard' && plan.minScore !== null) {
+    return `Near-miss under ${plan.name}: a total score of ${score(total)} is ${score(points)} below the minimum of ${figure(plan.minScore)}. Without the minimum, it would pay ${money(wouldPayCents)}.`
   }
   throw new Error('A plan of actual payouts has no line to miss')
 }
@@ -72,7 +93,7 @@ export const highScoreMark = (
   { total, difference }: PersonComparison,
   plans: Comparison['plans'],
 ) =>
-  `High total score, lower pay: ${score(total)} is in the top quarter of the team, and ${plans[1].name} pays ${money(-difference)} less.`
+  `High total score, lower pay: ${score(total)} is in the top quarter of the team, and ${plans[1].name} ${pays(plans[1])} ${money(-difference)} less.`
 
 /** For plans that pay on nothing but measures of "how much". Its study is Hong 2018 in docs/evidence.md. */
 export const volumeWarning = (plans: readonly string[]) =>
@@ -86,46 +107,94 @@ const largest = ([first, ...level]: readonly PersonComparison[]) => {
 }
 
 /** What kind of plan it is, for someone who has never seen it. planRule says what it pays. */
-// shortcut: fits the sample, as planRule does
 const kind = (plan: Plan, { measures }: Scenario) => {
   if (plan.type === 'threshold') {
     return `a bonus on ${measures.find(({ id }) => id === plan.measureId)?.name} alone`
   }
-  return plan.type === 'scorecard' ? `a scorecard of ${measures.length} measures` : 'what was paid'
+  if (plan.type === 'actual') return 'what was paid'
+  // The team's own weights, not the sliders', or this line above them could change as they move.
+  const count = measures.filter(({ weightTenths }) => weightTenths > 0).length
+  return `a scorecard of ${count} ${count === 1 ? 'measure' : 'measures'}`
+}
+
+/** Which way a plan came to what it pays someone. */
+const outcome = (rule: PayRule) => {
+  if (rule.type === 'actual') return 'entered'
+  if (rule.type === 'threshold') return rule.reached ? 'reached' : 'missed'
+  if (rule.belowMinimum) return 'underMinimum'
+  return rule.atPlanCap ? 'atCap' : 'byScore'
 }
 
 /** Why the second plan pays the largest losers what it does. Their working has the whole reason. It
- * must stay on one line, or it would push the sliders under it around. */
-// shortcut: only for a scorecard, and only when those level are all under the minimum or have the same
-// total, which is always so in the sample. Word the rest once a team can be entered (P2)
+ * must stay short, because it stands above the sliders in a narrow column. */
 export function largestLossReason(
   people: readonly PersonComparison[],
-  plans: Comparison['plans'],
+  [, plan]: Comparison['plans'],
 ): Words | null {
-  const plan = plans[1]
-  if (people.length === 0 || plan.type !== 'scorecard') return null
-  const [{ performer, total, rules }] = people
-  const under = people.every(
-    ({ rules: [, rule] }) => rule.type === 'scorecard' && rule.belowMinimum,
-  )
-  if (under && people.length > 1) {
-    return [['totalScore', 'Total scores'], ` under ${plan.minScore} pay $0`]
+  if (people.length === 0) return null
+  const [{ performer, total, payouts, rules }, ...level] = people
+  const rule = rules[1]
+  const one = level.length === 0
+  const way = outcome(rule)
+  const various: Words = ['Not all for the same reason']
+  if (level.some((person) => outcome(person.rules[1]) !== way)) return various
+
+  if (plan.type === 'actual') {
+    return [one ? `Paid ${shortMoney(payouts[1])}, as entered` : 'Each was paid the amount entered']
   }
-  if (under)
-    return [['totalScore', 'Total score'], ` ${score(total)}: under ${plan.minScore} pays $0`]
-  if (people.some((person) => person.total !== total)) return null
-  const capped = rules[1].type === 'scorecard' && rules[1].atPlanCap
-  const percent = capped ? plan.capPercent : score(total)
-  const bonus = shortMoney(performer.bonusOpportunityCents)
-  return [['totalScore', 'Total score'], ` ${score(total)}: ${percent}% of ${bonus}`]
+  if (plan.type === 'threshold' && rule.type === 'threshold') {
+    const higher = higherIsBetter(rule.result.measure)
+    const line = figure(plan.threshold)
+    const amount = shortMoney(payouts[1])
+    if (rule.reached) {
+      const reaching = `${line} or ${higher ? 'more' : 'less'}`
+      return [
+        one
+          ? `Result ${figure(rule.result.value)}: ${reaching} pays ${amount}`
+          : `Results of ${reaching} pay ${amount}`,
+      ]
+    }
+    const missing = `${higher ? 'under' : 'over'} ${line}`
+    return [
+      one ? `Result ${figure(rule.result.value)}: ${missing} pays $0` : `Results ${missing} pay $0`,
+    ]
+  }
+  if (plan.type !== 'scorecard') return various
+
+  if (way === 'underMinimum') {
+    const minimum = figure(plan.minScore ?? 0)
+    return one
+      ? [['totalScore', 'Total score'], ` ${score(total)}: under ${minimum} pays $0`]
+      : [['totalScore', 'Total scores'], ` under ${minimum} pay $0`]
+  }
+  const cents = performer.bonusOpportunityCents
+  if (level.some((person) => person.performer.bonusOpportunityCents !== cents)) return various
+  const bonus = shortMoney(cents)
+  const cap = figure(plan.capPercent)
+  if (level.every((person) => person.total === total)) {
+    const percent = way === 'atCap' ? cap : score(total)
+    return [['totalScore', 'Total score'], ` ${score(total)}: ${percent}% of ${bonus}`]
+  }
+  return way === 'atCap'
+    ? [['totalScore', 'Total scores'], ` over ${cap}: ${cap}% of ${bonus}`]
+    : various
 }
 
 export const compareCopy = {
   invented: ', all invented',
   notice:
     'This tool models pay plans. It doesn’t decide them: the decision, and any legal review, belongs to your organization. For hourly staff, a formula bonus can change overtime pay, so the total cost may be understated.',
-  lead: ([first, second]: Comparison['plans'], scenario: Scenario) =>
-    `If last quarter repeated, with ${kind(second, scenario)} (${second.name}) in place of ${kind(first, scenario)} (${first.name}):`,
+  /** The period in a sentence: the sample's is "last quarter", and a team's own is as it was typed. */
+  period: ({ period }: Scenario, isSample: boolean) =>
+    isSample ? 'last quarter' : period.trim() || 'this period',
+  lead: ([first, second]: Comparison['plans'], scenario: Scenario, period: string) => {
+    const [before, after] = [kind(first, scenario), kind(second, scenario)]
+    const swap =
+      before === after
+        ? `${second.name} in place of ${first.name} (each ${after})`
+        : `${after} (${second.name}) in place of ${before} (${first.name})`
+    return `If ${period} repeated, with ${swap}:`
+  },
   gain: (count: number) => (count === 1 ? '1 person gains' : `${count} people gain`),
   lose: (count: number) => (count === 1 ? '1 person loses' : `${count} people lose`),
   same: (count: number) => `${count} the same`,
@@ -133,12 +202,12 @@ export const compareCopy = {
   largestLoss: (people: readonly PersonComparison[]) => `Largest loss: ${largest(people)}`,
   hideNames: 'Hide names',
   numbered: (place: number) => `Person ${place}`,
-  replay: 'If last quarter repeated',
+  replay: (period: string) => `If ${period} repeated`,
   atGoal: ['If everyone is at ', ['goal', 'goal']] satisfies Words,
   atMost: 'At most',
   noRule: 'No rule to apply',
-  chart: 'Payout per person, if last quarter repeated',
-  table: 'Payouts if last quarter repeated',
+  chart: (period: string) => `Payout per person, if ${period} repeated`,
+  table: (period: string) => `Payouts if ${period} repeated`,
   nothing: '$0 under both plans',
   volumeStudy: 'Hong et al., 2018',
   volumeSource: 'https://doi.org/10.1111/iere.12278',

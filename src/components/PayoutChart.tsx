@@ -25,17 +25,18 @@ function zeros(payouts: readonly number[]): [label: string, y: number][] {
 // people can be entered (P2)
 export function PayoutChart({
   scenario,
+  period,
   plans,
   people,
   mostCents,
-}: Comparison & { scenario: Scenario }) {
+}: Comparison & { scenario: Scenario; period: string }) {
   const bottom = TOP + people.length * ROW
   // shortcut: the scale is cut in thirds, which is round for the sample's $600; pick round steps in P2
   const ticks = [0, 1 / 3, 2 / 3, 1]
   return (
     <figure>
       <figcaption>
-        <h3>{compareCopy.chart}</h3>
+        <h3>{compareCopy.chart(period)}</h3>
         {plans.map((plan, i) => (
           <p key={plan.id} class="rule">
             <Swatch plan={i as 0 | 1} />
@@ -48,7 +49,7 @@ export function PayoutChart({
         width="100%"
         height={bottom + 20}
         role="img"
-        aria-label={compareCopy.chart}
+        aria-label={compareCopy.chart(period)}
       >
         <text class="difference" x="100%" y={11}>
           {compareCopy.difference}

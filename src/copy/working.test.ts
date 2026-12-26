@@ -91,7 +91,37 @@ test('other pairs of plans: turned around, and against what was really paid', ()
   assert.equal(pay[0], '$450.00, as entered')
   assert.match(
     reason ?? '',
-    /^Plan C paid \$450\.00\. Plan B pays \$440\.00 on a total score of 88\./,
+    /^Plan C paid \$450\.00, as entered\. Plan B pays \$440\.00 on a total score of 88\./,
+  )
+})
+
+test('against what was paid, the heading is in the past too', () => {
+  const paid: Plan = { id: 'c', name: 'Plan C', type: 'actual', payoutsCents: { priya: 40_000 } }
+  const { people, plans } = compare(
+    { ...sampleScenario, plans: [planB, paid], comparePlanIds: ['plan-b', 'c'] },
+    START,
+  )
+  assert.deepEqual(lossReason(people[0], plans, START), {
+    heading: 'Why Plan C paid less',
+    text: 'Plan B pays $440.00 on a total score of 88. Plan C paid $400.00, as entered.',
+  })
+})
+
+test('figures below zero and large ones can be read in a sum', () => {
+  const scored = (value: number, baseline: number, goal: number) => {
+    const [tickets, ...others] = sampleScenario.measures
+    const results = sampleScenario.results.map((one) =>
+      one.measureId === 'tickets' ? { ...one, value } : one,
+    )
+    return working('tom', { measures: [{ ...tickets, baseline, goal }, ...others], results })
+      .scores[0]
+  }
+  assert.equal(scored(20, -10, 50), '(20 − (−10)) ÷ (50 − (−10)) × 100 = 50')
+  assert.equal(scored(-0, 0, 8), '(0 − 0) ÷ (8 − 0) × 100 = 0')
+  assert.equal(scored(-4, 0, -8), '(0 − (−4)) ÷ (0 − (−8)) × 100 = 50')
+  assert.equal(
+    scored(1_250_000.5, 1_000_000, 1_500_000),
+    '(1,250,000.5 − 1,000,000) ÷ (1,500,000 − 1,000,000) × 100 = 50.0001',
   )
 })
 
@@ -99,6 +129,13 @@ test('no reason judges anyone, or names them', () => {
   const JUDGING =
     /\b(poor|bad|weak|fail|laz|effort|attitude|worth|deserv|lack|careless|slow|disappoint|under-?perform|low performer|should|unfortunate|sad|sorry|worse|worst|better|best|good|great|excellent|strong|only|just|blame|fault|mistake|punish|penal|problem|struggl|try|tried|motivat|talent|skill|he|she|they|his|her|their|you)/i
   const [tickets, ...others] = sampleScenario.measures
+  const paid: Plan = {
+    id: 'paid',
+    name: 'Paid',
+    type: 'actual',
+    payoutsCents: Object.fromEntries(sampleScenario.performers.map(({ id }) => [id, 30_000])),
+  }
+  const stricter = { ...planA, id: 'stricter', name: 'Plan C', threshold: 120 }
   const lower = { measures: [{ ...tickets, baseline: 125, goal: 60 }, ...others] }
   const changes: Partial<Scenario>[] = [
     {},
@@ -106,6 +143,9 @@ test('no reason judges anyone, or names them', () => {
     lower,
     { ...lower, comparePlanIds: ['plan-b', 'plan-a'] },
     { plans: [planA, { ...planB, capPercent: 60, minScore: null } as Plan] },
+    { plans: [planA, paid], comparePlanIds: ['plan-a', 'paid'] },
+    { plans: [paid, planB], comparePlanIds: ['paid', 'plan-b'] },
+    { plans: [planA, stricter], comparePlanIds: ['plan-a', 'stricter'] },
   ]
   let reasons = 0
   for (const change of changes) {

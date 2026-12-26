@@ -32,8 +32,8 @@ export function Compare({ scenario }: { scenario: Scenario }) {
   const people = comparison.people.toSorted((a, b) => place(a.performer.id) - place(b.performer.id))
   const volumePlans = plans.filter((_, i) => comparison.volumeOnly[i]).map((plan) => plan.name)
 
-  // shortcut: always says the figures are invented, show that only for the sample once a team can be
-  // entered (P2)
+  // shortcut: always speaks of the sample, tell it from a team's own once one can be entered (P2)
+  const period = compareCopy.period(scenario, true)
   // shortcut: doesn't list the people left out, since the sample has none, say who and why in P2
   return (
     <>
@@ -42,7 +42,7 @@ export function Compare({ scenario }: { scenario: Scenario }) {
           {scenario.name}
           <span class="hint">{compareCopy.invented}</span>
         </h2>
-        <p class="lead">{compareCopy.lead(plans, scenario)}</p>
+        <p class="lead">{compareCopy.lead(plans, scenario, period)}</p>
         <ul>
           <li>
             <strong>{compareCopy.gain(counts.gain)}</strong>
@@ -65,7 +65,7 @@ export function Compare({ scenario }: { scenario: Scenario }) {
         <thead>
           <tr>
             <th scope="col">{compareCopy.cost}</th>
-            <th scope="col">{compareCopy.replay}</th>
+            <th scope="col">{compareCopy.replay(period)}</th>
             <th scope="col">
               <Explained words={compareCopy.atGoal} />
             </th>
@@ -102,7 +102,7 @@ export function Compare({ scenario }: { scenario: Scenario }) {
         {compareCopy.hideNames}
       </label>
 
-      <PayoutChart scenario={shown} {...comparison} people={people} />
+      <PayoutChart scenario={shown} period={period} {...comparison} people={people} />
 
       <Weights
         // Started again when names are hidden or shown, so its last message doesn't keep one, and isn't
@@ -129,7 +129,7 @@ export function Compare({ scenario }: { scenario: Scenario }) {
       <div class="scrolls">
         <table class={sortedBy === weighting ? 'payouts' : 'payouts held'}>
           <caption>
-            {compareCopy.table}
+            {compareCopy.table(period)}
             <span class="hint">
               {workingCopy.hint} <span aria-hidden="true">{compareCopy.swatches}</span>
             </span>

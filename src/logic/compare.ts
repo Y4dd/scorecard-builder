@@ -41,7 +41,7 @@ export interface PersonComparison {
   /** First plan then second. */
   rules: [PayRule, PayRule]
   nearMisses: NearMiss[]
-  /** Loses money, with a total in the top quarter of the people compared. */
+  /** Loses money, with a total in the top quarter of the people compared and above the lowest. */
   highScorerWhoLoses: boolean
 }
 
@@ -86,13 +86,15 @@ export function compare(scenario: Scenario, weights: readonly number[]) {
     })
   }
 
-  // The top quarter, rounded up. Everyone level with the last of them is in it too.
+  // The top quarter, rounded up. Everyone level with the last of them is in it too, unless that is
+  // everyone: a total that nobody is below is not a high one.
   const totals = compared.map((person) => person.total).sort((a, b) => b - a)
   const high = totals[Math.ceil(totals.length / 4) - 1]
+  const low = totals[totals.length - 1]
   const people = compared
     .map((person) => ({
       ...person,
-      highScorerWhoLoses: person.difference < 0 && person.total >= high,
+      highScorerWhoLoses: person.difference < 0 && person.total >= high && person.total > low,
     }))
     .sort((a, b) => b.difference - a.difference)
 
@@ -100,7 +102,9 @@ export function compare(scenario: Scenario, weights: readonly number[]) {
   const most = [first, second].flatMap((plan, i) => {
     if (plan.type === 'threshold') return plan.payoutCents
     if (plan.type === 'actual') return people.map((person) => person.payouts[i])
-    const cap = toScoreUnits(plan.capPercent)
+    // A plan's cap can be far above what the measures' caps let anyone total.
+    const highest = Math.max(...measures.map((measure) => measure.cap))
+    const cap = toScoreUnits(Math.min(plan.capPercent, highest))
     return performers.map((p) => payoutCents(p.bonusOpportunityCents, cap))
   })
 
@@ -158,17 +162,15 @@ export function compare(scenario: Scenario, weights: readonly number[]) {
 
 export type Comparison = ReturnType<typeof compare>
 
-/** Whose difference is furthest from what it was, in cents. Null when nobody's changed. */
-// shortcut: of several level, only the first. No single slider brings that about in the sample, and two
-// rarely do. Count them, as for the largest loss, once a team can be entered (P2)
+/** Everyone whose difference is furthest from what it was, in cents. Empty when nobody's changed. */
 export function biggestChange(before: Comparison, after: Comparison) {
   const changes = after.people.map(({ performer, difference: to }) => {
     const was = before.people.find((person) => person.performer.id === performer.id)
     return { performer, from: found(was).difference, to }
   })
   const size = ({ from, to }: { from: number; to: number }) => Math.abs(to - from)
-  const [biggest] = changes.sort((a, b) => size(b) - size(a))
-  return biggest && size(biggest) > 0 ? biggest : null
+  const most = Math.max(0, ...changes.map(size))
+  return changes.filter((one) => most > 0 && size(one) === most)
 }
 
 /** How one plan treats someone: its rule's outcome, and what a near-miss cost. */

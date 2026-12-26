@@ -25,7 +25,7 @@ export function Weights({
   weighting: Weighting
   /** What the weights in use lead to. */
   comparison: Comparison
-  /** What they changed the most, against the weights the scenario came with. */
+  /** Whose pay they changed the most, against the weights the scenario came with. */
   biggest: ReturnType<typeof biggestChange>
   /** Until `letGo` is true, every figure follows the weights but people keep their places. */
   onMove: (next: Weighting, letGo: boolean) => void
@@ -124,8 +124,10 @@ export function Weights({
   return (
     <section class="weights">
       <p class="biggest screen-only">
-        {biggest ? weightsCopy.biggest : weightsCopy.hint}{' '}
-        <span class="line">{biggest ? weightsCopy.changed(biggest) : weightsCopy.place}</span>
+        {biggest.length > 0 ? weightsCopy.biggest : weightsCopy.hint}{' '}
+        <span class="line">
+          {biggest.length > 0 ? weightsCopy.changed(biggest) : weightsCopy.place}
+        </span>
       </p>
       <fieldset aria-labelledby="weights">
         <div class="top">

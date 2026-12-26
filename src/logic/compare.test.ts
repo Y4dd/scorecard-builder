@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sampleScenario } from '../data/sampleScenario.ts'
-import type { Plan, Scenario, ScorecardPlan, ThresholdPlan } from '../types.ts'
+import type { Plan, Result, Scenario, ScorecardPlan, ThresholdPlan } from '../types.ts'
 import { biggestChange, compare, type PersonComparison } from './compare.ts'
 
 const start = sampleScenario.measures.map((measure) => measure.weightTenths)
@@ -33,6 +33,9 @@ test('the sample matches the kickoff table, sorted by difference, ties in the or
 
 test('the chart scale covers the most either plan can pay one person', () => {
   assert.equal(compare(sampleScenario, start).mostCents, 60_000)
+  // Nobody can total more than the measures' caps of 120 allow.
+  assert.equal(compare(withB({ capPercent: 1000 }), start).mostCents, 60_000)
+  assert.equal(compare(withB({ capPercent: 80 }), start).mostCents, 50_000)
 })
 
 test('weights that favour one measure change the scorecard plan only', () => {
@@ -202,6 +205,14 @@ test('only Noor Hassan is a high scorer who loses, and a tie at the cut-off coun
   assert.deepEqual(flagged(tied).sort(), ['Luis Ortega', 'Mei Tan', 'Noor Hassan', 'Priya Nair'])
 })
 
+test('a total that nobody is below is not a high one', () => {
+  const alone = sampleScenario.performers.filter(({ id }) => id === 'jordan')
+  assert.deepEqual(flagged({ ...sampleScenario, performers: alone }), [])
+  assert.deepEqual(flagged({ ...sampleScenario, performers: sampleScenario.performers.slice(4) }), [
+    'Noor Hassan',
+  ])
+})
+
 test('each person carries the results and how each plan came to its amount', () => {
   const jordan = named(sample().people, 'Jordan Blake')
   assert.deepEqual(
@@ -306,15 +317,29 @@ test('everyone level with the largest gain or loss is in it', () => {
 })
 
 test('the biggest change between two sets of weights, up or down', () => {
-  const change = (weights: number[]) => {
-    const biggest = biggestChange(sample(), compare(sampleScenario, weights))
-    return biggest && [biggest.performer.name, biggest.from, biggest.to]
-  }
+  const change = (weights: number[], scenario = sampleScenario) =>
+    biggestChange(compare(scenario, start), compare(scenario, weights)).map((one) => [
+      one.performer.name,
+      one.from,
+      one.to,
+    ])
   // By hand, at 50/25/25: Jordan's total goes from 42, which pays nothing, to 52.5.
-  assert.deepEqual(change([500, 250, 250]), ['Jordan Blake', -50_000, -23_750])
+  assert.deepEqual(change([500, 250, 250]), [['Jordan Blake', -50_000, -23_750]])
   // At 30/35/35 Tom's goes from 56 to under the minimum.
-  assert.deepEqual(change([300, 350, 350]), ['Tom Walsh', -22_000, -50_000])
-  assert.equal(change([...start]), null)
+  assert.deepEqual(change([300, 350, 350]), [['Tom Walsh', -22_000, -50_000]])
+  assert.deepEqual(change([...start]), [])
+  // Everyone level counts, also from different starts. 130 and 128 tickets both score the cap of 120,
+  // and only 130 reaches this threshold. The total goes from 48, which pays nothing, to 60.
+  const jordans = (id: string, tickets: number) => (one: Result) =>
+    one.performerId === id
+      ? { ...one, value: { tickets, solved: 58, rating: 3.9 }[one.measureId] as number }
+      : one
+  const results = sampleScenario.results.map(jordans('mei', 130)).map(jordans('luis', 128))
+  const plans = [{ ...planA, threshold: 129 }, planB]
+  assert.deepEqual(change([500, 250, 250], { ...sampleScenario, results, plans }), [
+    ['Luis Ortega', 0, 30_000],
+    ['Mei Tan', -50_000, -20_000],
+  ])
 })
 
 test('nobody gaining or losing leaves no largest gain or loss', () => {
