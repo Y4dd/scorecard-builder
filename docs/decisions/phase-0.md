@@ -17,6 +17,52 @@
 - npm 11.19.0 warns that esbuild's install script isn't approved. It was left unapproved; install and build work.
 - A checkout made before this needs `npm ci`, or the pre-push hook's `check` fails.
 
+## P0-T3: CI, the gated release and real Safari (2026-12-26)
+
+**Real Safari: yes, on GitHub's `macos-15` machines, and it runs in every release.** Not on `macos-26`, where Safari never draws the page.
+
+### CI and the release
+- **CI** (`.github/workflows/ci.yml`) runs `check` and `e2e` in three engines on every push to `main`, docs-only pushes included, because the release needs a passed run for its exact commit. The trial took [58 seconds](https://github.com/Y4dd/scorecard-builder/actions/runs/51924284718), 37 of them installing browsers.
+- **The release** (`.github/workflows/release.yml`) starts only by hand and takes a full commit SHA, so what goes live is the commit the user approved even if `main` has moved. It has three jobs: `gate`, `build` (which also opens the build in real Safari) and `deploy`. Only `deploy` can write to Pages.
+- **The gate** (`scripts/ci-passed.mts`) accepts a commit only if `ci.yml` passed on it as a push to `main`. In a [trial on GitHub's runner](https://github.com/Y4dd/scorecard-builder/actions/runs/51924284675), in a workflow with no publish step or Pages permission, it refused a commit on `main` from before CI existed, and one whose CI was still running on another branch. Run again on this PC after that CI had passed, it still refused. Unit tests cover a failed run and an unfinished one.
+- `scripts/workflows.test.mts` fails `check` if the release gets another trigger, can get past a refusal, or if another workflow gets a write permission or an action isn't pinned to a commit. Each was tried with a planted fault.
+- **Not run yet:** the release workflow itself. Its `build` job passed as a [copy in a temporary workflow](https://github.com/Y4dd/scorecard-builder/actions/runs/51926024995), with the final Safari script; the gate script ran in the trial above. `deploy` is new in P0-T5.
+
+### Real Safari: what was measured
+`e2e/safari.mts` serves the build, opens it through SafariDriver with plain WebDriver requests (no new dependency), and checks that the app rendered some text and that a screenshot differs from an empty page. It names no text, so a changed screen can't break it.
+
+| Machine | Safari | Sessions that drew the page |
+|---|---|---|
+| `macos-15` (15.8.3) | 27.2 | 50 of 50, five in a row on each of 10 machines |
+| `macos-26` (26.7.3) | 27.2 | 0 of 50, on 10 machines: 49 loaded the page but drew nothing, and once SafariDriver didn't answer |
+
+- The `macos-26` fault is [reported and open](https://github.com/actions/runner-images/issues/15474). The page's text is all there, so a test that only reads the page would pass.
+- **Safari sometimes starts too slowly.** SafariDriver gives up after 30 seconds, which happened on 1 of 36 fresh `macos-15` machines ([run](https://github.com/Y4dd/scorecard-builder/actions/runs/51925088364)). It fails safe: the release stops before publishing. **Re-run the failed job**, which gets a fresh machine. Trying again on the same machine isn't worth building: when Safari was [frozen past the limit on purpose](https://github.com/Y4dd/scorecard-builder/actions/runs/51925706914), the second try failed too, on both machines.
+- **Time:** the whole `build` job takes 30 to 43 seconds, 10 to 16 of them in Safari ([20 fresh machines, all passed](https://github.com/Y4dd/scorecard-builder/actions/runs/51925322032)). A first session on a fresh machine took 8 to 17 seconds, the later ones 1 to 10.
+
+### What Safari let a test do
+Tried on `macos-15` with a throwaway page and a second local server standing in for another origin, so P0-T5 and P0-T6 can plan on it.
+
+| Tried | Result |
+|---|---|
+| Fetch, beacon, image and form post to another origin | All four arrive without a policy, and none with one like the planned one |
+| Exporting a file | Lands in `~/Downloads`, with the policy and without. Use a new file name each time: a second export under the same name showed no new file |
+| Moving a slider with the arrow keys, phone width (375 px) | Work |
+| Picking a file | Half works: the page gets the name and size, but reading the contents fails with "The I/O read operation failed", from four different folders. So import can't be tested by picking a file |
+| `localStorage` | Survives a reload, but every session starts empty |
+
+### What it can't cover
+- **Printing:** SafariDriver has no print command, so the one-page printout in Safari can't be automated this way.
+- **Safari's seven-day deletion** and anything else that needs saved data to outlive a session.
+- **Safari on an iPhone or iPad.** Phone width only narrows a desktop window.
+- **Other Safari versions:** only the one on GitHub's image, which GitHub changes without notice. That is how `macos-26` broke, so an image update could stop a release until the script or the machine label changes.
+- **JavaScript errors** on the page: plain WebDriver doesn't report them, so the script would miss one on a page that still renders.
+
+### For P0-T5
+- **Pages is off** in the repository settings. It must be on, with "GitHub Actions" as the source, before a release can run. Then check that the `github-pages` environment only allows deploys from `main`: a release started from another branch would use that branch's own gate.
+- Vite's `base` is still `/`. Once it is the sub-path, `e2e/safari.mts` must open that path too.
+- To try something in Safari without a release, push a temporary branch with a workflow that runs on that branch, on `macos-15`.
+
 ## P0-T8: Check the evidence (2026-12-26)
 The result is [`../evidence.md`](../evidence.md): 29 sources checked, 11 of them as a free paper or article and 18 as an abstract, and 7 dropped. No course readings were shared, so none were used.
 

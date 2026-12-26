@@ -1,0 +1,63 @@
+# Publishes the live demo to GitHub Pages. Started by hand only, and only with the user's yes for
+# that release (CLAUDE.md, stop rule 5). Pages must be on, with "GitHub Actions" as its source.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full SHA of the commit on main to publish. Its CI run must have passed.
+        required: true
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  gate:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      # The branch the release was started from, not the commit asked for, which could carry its own gate.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node scripts/ci-passed.mts "$COMMIT"
+        env:
+          COMMIT: ${{ inputs.commit }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+  build:
+    needs: gate
+    # For real Safari. Not macos-26: Safari draws no pages there (docs/decisions/phase-0.md).
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: mise.toml
+      - run: npm ci
+      - run: npm run build
+      - run: node e2e/safari.mts
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

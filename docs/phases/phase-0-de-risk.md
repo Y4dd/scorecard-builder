@@ -35,12 +35,14 @@ Set up the pinned stack from `docs/architecture.md`, `dev`, `build` and `e2e` sc
 
 **Built:** versions as `docs/architecture.md` pins them; Node is pinned in `mise.toml`. No `vite.config.ts`, because Vite reads the Preact JSX settings from `tsconfig.json`. Biome follows the style the scripts already had, and warnings fail it. The license rule is a script test, so `check` enforces it. Each worktree gets its own e2e port. Details are in `docs/decisions/phase-0.md`.
 
-### P0-T3: CI, the gated release and real Safari
+### P0-T3: CI, the gated release and real Safari [done 2026-12-26]
 **Depends on:** P0-T2. **Model:** Opus.
 
 A workflow that runs `check` and `e2e` in three engines on every push to `main`. A separate release workflow, started only by hand, that builds a commit whose CI passed and publishes it to GitHub Pages. No push may publish. Pin third-party actions to a commit. Then the spike: can a macOS CI runner drive real Safari through SafariDriver on the P0-T2 smoke page, and is it steady enough to run on every release?
 
 **Acceptance.** Automated: CI passes on `main`; the release workflow has no trigger other than a manual start, and refuses a commit without a passing CI run. The Safari finding is recorded with the time it takes and what it can't cover. Publishing itself is proved in P0-T5. Manual (the user): none.
+
+**Built:** real Safari works on GitHub's `macos-15` machines but not on `macos-26`, which never draws the page, so the release builds on `macos-15` and opens that build in Safari before publishing it. Safari runs per release, not per push, so a bad update to GitHub's Mac image can't turn every push red. The release takes a commit SHA instead of the newest commit, so it publishes the one the user approved. CI also runs on docs-only pushes, because the release needs a passed run for its exact commit. The gate is a script of its own, so it was tried without starting the release. `e2e/safari.mts` sends WebDriver requests itself, which saves a dependency. Details, and what Safari can't cover, are in `docs/decisions/phase-0.md`.
 
 ### P0-T4: Spike: the Compare page on screen and on paper
 **Depends on:** P0-T1, P0-T2. **Model:** Opus.
