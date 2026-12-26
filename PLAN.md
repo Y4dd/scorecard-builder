@@ -29,8 +29,8 @@ Someone who runs a team, knows spreadsheets and is new to scorecards. HR leads a
 
 | Phase | Goal | Status |
 |---|---|---|
-| 0 | De-risk: exact numbers, the Compare page in print, the data rule and real Safari, the evidence; then the stack, checks, gated release, simulated input and theme | in progress |
-| 1 | The sample comparison: who gains, who loses, why, and live sliders. First release and the managers' test (priorities 1 to 3) | not started |
+| 0 | De-risk: exact numbers, the Compare page in print, the data rule and real Safari, the evidence; then the stack, checks, gated release, simulated input and theme | built; design audit and theme pick left |
+| 1 | The sample comparison: who gains, who loses, why, and live sliders. First release and the managers' test (priorities 1 to 3) | in progress |
 | 2 | Your own team: measures, people, CSV import, plans, saving and files (priority 4) | not started |
 | 3 | The Scores screen, the one-page printout and the full release (priority 5) | not started |
 
@@ -39,25 +39,11 @@ Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3
 ---
 
 ## Decisions log
-- 2026-12-25: **Kickoff.** The changes to the specification, the reassigned sample, the research and the license exceptions are in [`docs/decisions/kickoff.md`](docs/decisions/kickoff.md), which overrides the specification.
-- 2026-12-25: **Behavior science is a requirement.** The app follows [`docs/evidence.md`](docs/evidence.md) and states only findings marked "checked" there.
-- 2026-12-25: **Stack.** TypeScript, Vite 7, Preact, our own SVG chart; `node --test`, Playwright, Biome. All permissive; the one exception is Playwright's Firefox and WebKit test browsers, which never ship.
-- 2026-12-25: **Releases are gated.** Sessions push to `main` without asking; the live demo changes only on the user's yes.
-- 2026-12-26: **Plan approved,** with the public repository `Y4dd/scorecard-builder`.
-- 2026-12-26: **The public name is Y4dd,** in the MIT license and everywhere else in the repository.
-- 2026-12-26: **P0-T5 may publish one test page** to GitHub Pages, with invented people only. Every later release still needs its own yes.
-- 2026-12-26: **`check` is real** (P0-T2): type check, Biome (warnings fail), unit and script tests. Run `npm ci` after picking it up.
-- 2026-12-26: **The scoring model is "adapted from the objective matrix", not "the standard OBM method"** (P0-T8). By the one source that gives its scale, the matrix scores current performance 3 out of 10; this app scores the baseline 0. P1-T6 and P2-T3 must say that a result at the baseline earns nothing on that measure.
-- 2026-12-26: **Evidence wording limits** (P0-T8). The app may say results tend to bunch at a line, not that thresholds are bad or cause cheating. The checklist now asks "Could this measure get feedback instead of pay?" There is still no claim on feedback frequency: no checked study supports one. This replaces the reason in `docs/decisions/kickoff.md`, "the studies disagree".
-- 2026-12-26: **Number model** (P0-T1): weights are whole tenths of a percent, scores and totals whole ten-thousandths of a point, money whole cents; halves round up. In the draft types, `weight` becomes `weightTenths`.
-- 2026-12-26: **No total rounded to one decimal beside a payout** (P0-T1). Show up to 4 decimals there, because one decimal gives a different payout about half the time after a slider move. This replaces the specification's one-decimal totals wherever a payout is next to them.
-- 2026-12-26: **Releases take a full commit SHA from `main`** and refuse it unless CI passed on it. Only the last commit of each push gets a CI run, so only those can be released (P0-T3).
-- 2026-12-26: **Every release opens its build in real Safari** on GitHub's `macos-15` machines; `macos-26` doesn't draw pages. If Safari starts too slowly, nothing is published: re-run the failed job (P0-T3).
-- 2026-12-26: **Real Safari can't be automated for** the printout, reading an imported file, the seven-day deletion or iPhone. Phases 2 and 3 need another way to check those (P0-T3).
-- 2026-12-26: **No chart library, and one-page printing is tested** (P0-T4). Our own SVG is enough. Letter and A4 print on one page in Chromium, Edge and Firefox, checked by e2e on every CI run, so a PC running e2e needs Edge installed. Printing from Safari can't be automated and is unchecked.
-- 2026-12-26: **The approved test page is live** at https://y4dd.github.io/scorecard-builder/, released once from `651d4e6`. That approval is now used; the next release needs its own yes (P0-T5).
-- 2026-12-26: **The built page can load only its own files:** no `data:` images or fonts, and nothing from another site. `vite.config.ts` holds the policy, and tests in three engines fail if a planted request gets out (P0-T5).
-- 2026-12-26: **Theme colors must be hex, rgb() or hsl()** (P0-T6). The accessibility engine can't read oklch() or color-mix(), so contrast in those colors goes unchecked. It also skips text inside an SVG, so P0-T7 must cover the chart's contrast another way: `fill: currentColor` for its text, and worked-out ratios for bars, sliders and the focus outline.
+Decisions up to the end of Phase 0 are in [`docs/decisions/kickoff.md`](docs/decisions/kickoff.md) and at the end of [`docs/decisions/phase-0.md`](docs/decisions/phase-0.md). They are still in force.
+
+- 2026-12-26: **Four themes wait for the user's pick; Form is the default** (P0-T7). `DESIGN.md` is written from it, so Phase 1 can start. Don't release before the pick: the menu and all four fonts would go live.
+- 2026-12-26: **Gains and losses never get a color of their own** (P0-T7). A square repeats the bar of the plan that pays that person more, and the sign always stays.
+- 2026-12-26: **The font is Public Sans, in place of Inter, if Form is picked** (P0-T7). `docs/architecture.md` has the new font row, plus `src/themes/` and `src/styles.css` in the code layout.
 
 ---
 

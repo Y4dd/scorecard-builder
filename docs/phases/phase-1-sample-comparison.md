@@ -5,6 +5,16 @@
 ## Goal
 Someone who opens the demo cold sees who gains, who loses and why within two minutes, then moves a weight and watches pay change. This serves priorities 1, 2 and 3.
 
+## Settled in Phase 0
+Details are in [`../decisions/phase-0.md`](../decisions/phase-0.md).
+- **Numbers:** weights are whole tenths of a percent, scores and totals whole ten-thousandths of a point, money whole cents. Beside a payout, show scores and totals with up to 4 decimals, never rounded to one. The working says that the total is rounded to 4 decimals, and shows no rounded points per measure.
+- **Sliders:** keep the whole object `moveWeight` returns in the screen's state, not only its weights, or moving away and back won't restore the start.
+- **Gains and losses** have no color of their own. A square repeats the bar of the plan that pays that person more, and the sign stays.
+- **Theme colors** are hex, `rgb()` or `hsl()`, because the accessibility engine can't read others. It skips text inside an SVG, so chart text uses `currentColor`.
+- **Words:** the scoring model is "adapted from the objective matrix", never "the standard OBM method". A result at the baseline earns nothing on that measure. The volume warning says "can", never "will". Results may be said to bunch at a line, but thresholds aren't called bad. A reason helps a manager explain a loss; the copy never promises calmer reactions.
+- **The built page** loads only its own files, so no `data:` images or fonts.
+- **Release (P1-T8):** the theme must be picked and the other themes removed first. The release workflow opens the build in real Safari by itself.
+
 ## In scope
 All scoring, payout and comparison logic; the Compare screen on the sample; the working and reason behind each payout; live sliders; explanations and the sources page; the first public release and a test with one or two managers.
 
@@ -69,7 +79,7 @@ First, prove that T4 and T5 work together: after slider moves, the working still
 ### P1-T8: First release and the managers' test
 **Depends on:** P1-T7. **Model:** Opus.
 
-Prepare the release and report it as ready. The Main Agent asks the user for a yes and starts the release workflow. Then check the live address in three engines, plus real Safari if P0-T5 showed that works. Write a one-page script the user can follow with one or two people who manage a team: they open the link with no introduction and talk aloud. The pass mark: within two minutes and unprompted, they say who loses the most and why. Then they move a weight and say what changed. If possible, one of them uses an iPhone, since that is the only real Safari on a phone the project gets. The script asks for no real pay data.
+Prepare the release and report it as ready. The Main Agent asks the user for a yes and starts the release workflow. Then check the live address in three engines; real Safari is part of the release workflow. Write a one-page script the user can follow with one or two people who manage a team: they open the link with no introduction and talk aloud. The pass mark: within two minutes and unprompted, they say who loses the most and why. Then they move a weight and say what changed. If possible, one of them uses an iPhone, since that is the only real Safari on a phone the project gets. The script asks for no real pay data.
 
 **Acceptance.** Automated: the live page passes the smoke tests and the data-rule tests. Manual (the user): must-pass, the managers' test, 20 minutes for two people. A miss becomes the first task of Phase 2.
 
