@@ -24,6 +24,24 @@ test('a built scenario works in the app’s own code', () => {
   expect(costs).toEqual([20_000, 44_000])
 })
 
+test('a built team gets the comparison’s figures and marks', () => {
+  const team = buildScenario([
+    ['Ada Moss', 108, 79, 4.5],
+    ['Ben Hale', 95, 70, 4.3],
+  ])
+  const { people, counts, atGoalCosts, maxCosts, largestLoss } = compare(team, weights)
+  expect(counts).toEqual({ gain: 1, lose: 0, same: 1 })
+  expect([atGoalCosts, maxCosts, largestLoss]).toEqual([
+    [100_000, 100_000],
+    [100_000, 120_000],
+    null,
+  ])
+  expect(people.flatMap((p) => p.nearMisses.map((near) => [p.performer.name, near.plan]))).toEqual([
+    ['Ada Moss', 0],
+    ['Ben Hale', 1],
+  ])
+})
+
 test('a person built with a missing result is left out of the comparison', () => {
   const { people, leftOut } = compare(buildScenario([['Ada Moss', 100, null, 4.7]]), weights)
   expect(people).toEqual([])

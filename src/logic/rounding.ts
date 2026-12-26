@@ -31,6 +31,12 @@ export function toScoreUnits(points: number): number {
   return divide(exact * BigInt(SCORE_UNITS), one)
 }
 
+/** How far apart two typed figures are, as on paper: 4.6 and 4.5 are 0.1 apart, not 0.09999999999999964. */
+export function distance(a: number, b: number): number {
+  const [x, y, one] = exactly(a, b, 1)
+  return Number(x > y ? x - y : y - x) / Number(one)
+}
+
 /** Where a result falls between baseline (0) and goal (100), before the floor of 0 and the cap. In score units. */
 export function rawScore(result: number, baseline: number, goal: number): number {
   const [r, b, g] = exactly(result, baseline, goal)

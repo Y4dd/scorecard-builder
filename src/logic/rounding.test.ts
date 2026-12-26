@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { payoutCents, rawScore, SCORE_UNITS, toScoreUnits, totalScore } from './rounding.ts'
+import {
+  distance,
+  payoutCents,
+  rawScore,
+  SCORE_UNITS,
+  toScoreUnits,
+  totalScore,
+} from './rounding.ts'
 import { FULL_WEIGHT, moveWeight, WEIGHT_UNITS } from './weights.ts'
 
 const measures = [
@@ -68,6 +75,13 @@ test('halves round up in scores, totals and cents', () => {
   assert.equal(totalScore([1, 0], [499, 501]), 0)
   assert.equal(payoutCents(50000, 560010), 28001) // $280.005
   assert.equal(payoutCents(50000, 560009), 28000)
+})
+
+test('the distance between two typed figures is exact, in either order', () => {
+  assert.deepEqual(
+    [distance(4.6, 4.5), distance(108, 110), distance(-0.3, 0.1), distance(100, 100)],
+    [0.1, 2, 0.4, 0],
+  )
 })
 
 test('lower is better, below baseline, and very small or large figures', () => {

@@ -36,12 +36,14 @@ Extend the P0-T4 score and payout code into `src/logic/score.ts`, `payout.ts` an
 
 **Built:** `scorePerson` gives each measure's score with whether it was below baseline or capped, and no total for an Incomplete person; below baseline is read from the result, because a result a hair under it rounds to a score of 0 either way. `compare()` lists Incomplete people and blank actual payouts in `leftOut` with the reason, which the screen doesn't show yet. `validate()` returns a code and what it is about, worded in `src/copy/validate.ts`. Besides the documented rules it refuses text that isn't a number, money that is negative or not whole cents, and a threshold with no measure, because each would stop or corrupt a comparison. The Measures screen's warnings are left to Phase 2. Nothing is saved yet, so the new plan type needs no migration.
 
-### P1-T2: Comparing two plans
+### P1-T2: Comparing two plans [done 2026-12-26]
 **Depends on:** P1-T1. **Model:** Sonnet.
 
 `src/logic/compare.ts`: each person's payout under both plans and the difference; costs if last quarter repeated, with everyone at goal, and at most; how many gain, lose or stay the same; largest gain and loss; near-misses; high scorers who lose; the volume warning. For each person who loses, it returns the facts behind the reason (which rule, which measures, which results) as data, not sentences.
 
 **Acceptance.** Automated: every figure under the kickoff sample table, including both near-misses, Noor Hassan's flag and the $3,145.00 case; an actual-payouts plan has no at-goal or maximum cost; Incomplete people are in neither total. Manual (the user): none.
+
+**Built:** `compare()` gives each person their scores and, for each plan, how its rule came out, so a reason and the working read the same data, and nothing is worded. At-goal and maximum costs cover the same people as the replay cost, so the three can sit side by side, and are null for actual payouts; the maximum is what the measure caps add up to under the weights in use. "Top quarter" is of the people compared, and everyone level with the last of them counts, so a team that all ties is all flagged. A scorecard's volume warning looks at the measures weighted above 0. A near-miss is judged on scores before the floor and cap, with exactly 5 points included, and it can be worth $0 if there was nothing to win.
 
 ### P1-T3: The Compare screen
 **Depends on:** P1-T2, P0-T6, P0-T7. **Model:** Opus.

@@ -9,15 +9,22 @@ import type {
 import { payoutCents, toScoreUnits } from './rounding.ts'
 import { higherIsBetter, type ScoredResult } from './score.ts'
 
-/** A fixed amount for reaching the threshold: at or above it, or at or below it when lower is better. */
+/** At or above the threshold, or at or below it when lower is better. */
+export const reaches = ({ threshold }: ThresholdPlan, measure: Measure, value: number) =>
+  higherIsBetter(measure) ? value >= threshold : value <= threshold
+
+/** A fixed amount for reaching the threshold. */
 export function thresholdPayout(plan: ThresholdPlan, measure: Measure, value: number) {
-  const reached = higherIsBetter(measure) ? value >= plan.threshold : value <= plan.threshold
-  return reached ? plan.payoutCents : 0
+  return reaches(plan, measure, value) ? plan.payoutCents : 0
 }
+
+/** How far a total is under the plan's minimum, in score units. 0 when it qualifies. */
+export const underMinimum = ({ minScore }: ScorecardPlan, total: number) =>
+  minScore === null ? 0 : Math.max(toScoreUnits(minScore) - total, 0)
 
 /** The bonus opportunity times the total score, up to the plan's cap. Nothing below its minimum. */
 export function scorecardPayout(plan: ScorecardPlan, performer: Performer, total: number): number {
-  if (plan.minScore !== null && total < toScoreUnits(plan.minScore)) return 0
+  if (underMinimum(plan, total) > 0) return 0
   return payoutCents(
     performer.bonusOpportunityCents,
     Math.min(total, toScoreUnits(plan.capPercent)),

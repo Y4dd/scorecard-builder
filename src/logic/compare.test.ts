@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sampleScenario } from '../data/sampleScenario.ts'
-import type { Plan, Scenario } from '../types.ts'
+import type { Plan, Scenario, ScorecardPlan, ThresholdPlan } from '../types.ts'
 import { compare } from './compare.ts'
 
 const start = sampleScenario.measures.map((measure) => measure.weightTenths)
@@ -106,4 +106,191 @@ test('with nobody to compare, the figures are zero', () => {
   const scenario: Scenario = { ...sampleScenario, plans: [paid], comparePlanIds: ['last', 'last'] }
   const { people, costs, mostCents } = compare(scenario, start)
   assert.deepEqual([people, costs, mostCents], [[], [0, 0], 0])
+})
+
+const [planA, planB] = sampleScenario.plans as [ThresholdPlan, ScorecardPlan]
+const sample = () => compare(sampleScenario, start)
+const named = <T extends { performer: { name: string } }>(people: T[], name: string) =>
+  people.find((p) => p.performer.name === name) ?? assert.fail(name)
+/** The sample with Plan A or Plan B changed. */
+const withA = (changes: Partial<ThresholdPlan>) => ({
+  ...sampleScenario,
+  plans: [{ ...planA, ...changes }, planB],
+})
+const withB = (changes: Partial<ScorecardPlan>) => ({
+  ...sampleScenario,
+  plans: [planA, { ...planB, ...changes }],
+})
+const nearMisses = (scenario: Scenario, weights = start) =>
+  compare(scenario, weights).people.flatMap(({ performer, nearMisses }) =>
+    nearMisses.map((near) => [performer.name, near.plan, near.points / 10_000, near.wouldPayCents]),
+  )
+const flagged = (scenario: Scenario) =>
+  compare(scenario, start)
+    .people.filter((p) => p.highScorerWhoLoses)
+    .map((p) => p.performer.name)
+
+test('the figures under the kickoff sample table', () => {
+  const { counts, largestGain, largestLoss, costs, atGoalCosts, maxCosts } = sample()
+  assert.deepEqual(counts, { gain: 3, lose: 5, same: 2 })
+  assert.deepEqual([largestGain?.performer.name, largestGain?.difference], ['Priya Nair', 44_000])
+  assert.deepEqual(
+    [largestLoss?.performer.name, largestLoss?.difference],
+    ['Jordan Blake', -50_000],
+  )
+  assert.deepEqual(costs, [250_000, 265_250])
+  assert.deepEqual(atGoalCosts, [500_000, 500_000])
+  assert.deepEqual(maxCosts, [500_000, 600_000])
+})
+
+test('without the minimum, Plan B costs $3,145.00, and five gain and five lose', () => {
+  const { costs, counts } = compare(withB({ minScore: null }), start)
+  assert.equal(costs[1], 314_500)
+  assert.deepEqual(counts, { gain: 5, lose: 5, same: 0 })
+})
+
+test('Sam Okafor and Luis Ortega are the two near-misses', () => {
+  // $0 instead of $500 for Luis, 2 tickets short; $0 instead of $225 for Sam.
+  assert.deepEqual(nearMisses(sampleScenario), [
+    ['Luis Ortega', 0, 5, 50_000],
+    ['Sam Okafor', 1, 5, 22_500],
+  ])
+  const luis = named(sample().people, 'Luis Ortega').rules[0]
+  assert.ok(luis.type === 'threshold')
+  assert.deepEqual([luis.reached, luis.result.value, luis.shortBy], [false, 108, 2])
+})
+
+test('5 points short is near, a hair more is not', () => {
+  // Sam totals 45 and Luis's 108 tickets score 70.
+  assert.deepEqual(nearMisses(withB({ minScore: 50.0001 })), [['Luis Ortega', 0, 5, 50_000]])
+  assert.deepEqual(nearMisses(withA({ threshold: 110.0004 })), [['Sam Okafor', 1, 5, 22_500]])
+})
+
+test('a near-miss when lower is better, on the raw score, with an exact gap', () => {
+  const [tickets, solved, rating] = sampleScenario.measures
+  const lower = { ...tickets, baseline: 120, goal: 80 }
+  const scenario = { ...withA({ threshold: 93 }), measures: [lower, solved, rating] }
+  const sam = named(compare(scenario, start).people, 'Sam Okafor')
+  assert.deepEqual(sam.nearMisses[0], { plan: 0, points: 50_000, wouldPayCents: 50_000 })
+  assert.ok(sam.rules[0].type === 'threshold')
+  assert.equal(sam.rules[0].shortBy, 2)
+
+  // 4.6 − 4.5 is not 0.1 in floating point.
+  const rated = named(
+    compare(withA({ measureId: 'rating', threshold: 4.53 }), start).people,
+    'Luis Ortega',
+  )
+  assert.ok(rated.rules[0].type === 'threshold')
+  assert.equal(rated.rules[0].shortBy, 0.03)
+  // A threshold at the baseline: a result far below it is not near, though both score 0.
+  const far = withA({ threshold: 80 })
+  far.results = far.results.map((r) =>
+    r.performerId === 'alex' && r.measureId === 'tickets' ? { ...r, value: 40 } : r,
+  )
+  assert.deepEqual(named(compare(far, start).people, 'Alex Kim').nearMisses, [])
+})
+
+test('only Noor Hassan is a high scorer who loses, and a tie at the cut-off counts for all', () => {
+  assert.deepEqual(flagged(sampleScenario), ['Noor Hassan'])
+  // Three of ten is the top quarter. Mei's results made equal to Luis's, third and fourth tie.
+  const tied = withA({ threshold: 100 })
+  tied.results = tied.results.map((r) =>
+    r.performerId === 'mei'
+      ? { ...r, value: { tickets: 108, solved: 79, rating: 4.5 }[r.measureId] as number }
+      : r,
+  )
+  assert.deepEqual(flagged(tied).sort(), ['Luis Ortega', 'Mei Tan', 'Noor Hassan', 'Priya Nair'])
+})
+
+test('each person carries the results and how each plan came to its amount', () => {
+  const jordan = named(sample().people, 'Jordan Blake')
+  assert.deepEqual(
+    jordan.scores.map((s) => [s.measure.id, s.value, s.score, s.belowBaseline]),
+    [
+      ['tickets', 122, 1_050_000, false],
+      ['solved', 58, 0, true],
+      ['rating', 3.9, 0, true],
+    ],
+  )
+  const [a, b] = jordan.rules
+  assert.ok(a.type === 'threshold')
+  assert.deepEqual([a.reached, a.result.measure.id, a.shortBy], [true, 'tickets', 0])
+  assert.deepEqual(b, { type: 'scorecard', belowMinimum: true, atPlanCap: false })
+
+  const capped = named(compare(withB({ capPercent: 80 }), start).people, 'Priya Nair')
+  assert.deepEqual(capped.rules[1], { type: 'scorecard', belowMinimum: false, atPlanCap: true })
+
+  // The pair the other way round: the loser's second plan is the threshold one.
+  const reversed = compare({ ...sampleScenario, comparePlanIds: ['plan-b', 'plan-a'] }, start)
+  const priya = named(reversed.people, 'Priya Nair')
+  assert.equal(priya.difference, -44_000)
+  assert.deepEqual(
+    priya.rules.map((rule) => rule.type),
+    ['scorecard', 'threshold'],
+  )
+  assert.deepEqual(nearMisses({ ...sampleScenario, comparePlanIds: ['plan-b', 'plan-a'] })[0], [
+    'Sam Okafor',
+    0,
+    5,
+    22_500,
+  ])
+})
+
+test('at goal and at most follow each plan rule, with the weights in use', () => {
+  const goal = (scenario: Scenario) => compare(scenario, start).atGoalCosts
+  assert.deepEqual(goal(withA({ threshold: 130 })), [0, 500_000])
+  assert.deepEqual(goal(withB({ minScore: 110, capPercent: 120 })), [500_000, 0])
+  assert.deepEqual(goal(withB({ capPercent: 80 })), [500_000, 400_000])
+  assert.deepEqual(compare(withA({ threshold: 130 }), start).maxCosts, [500_000, 600_000])
+
+  // Caps of 150, 120 and 120 make 132% the most anyone can total, under a plan cap of 200.
+  const [tickets, ...others] = sampleScenario.measures
+  const scenario = {
+    ...withB({ capPercent: 200 }),
+    measures: [{ ...tickets, cap: 150 }, ...others],
+  }
+  assert.deepEqual(compare(scenario, start).maxCosts, [500_000, 660_000])
+  assert.deepEqual(compare(scenario, [1000, 0, 0]).maxCosts, [500_000, 750_000])
+})
+
+test('a plan warns when it pays only on measures that count volume, with the weights in use', () => {
+  assert.deepEqual(sample().volumeOnly, [true, false])
+  assert.deepEqual(compare(sampleScenario, [1000, 0, 0]).volumeOnly, [true, true])
+  assert.deepEqual(compare(sampleScenario, [0, 1000, 0]).volumeOnly, [true, false])
+  assert.deepEqual(compare(withA({ measureId: 'rating' }), start).volumeOnly, [false, false])
+})
+
+test('actual payouts have no rule: no at-goal or maximum cost and no warning', () => {
+  const last: Plan = {
+    id: 'last',
+    name: 'Last quarter',
+    type: 'actual',
+    payoutsCents: Object.fromEntries(sampleScenario.performers.map((p) => [p.id, 30_000])),
+  }
+  const scenario: Scenario = {
+    ...sampleScenario,
+    plans: [last, planB],
+    comparePlanIds: ['last', 'plan-b'],
+  }
+  const { atGoalCosts, maxCosts, volumeOnly, people } = compare(scenario, start)
+  assert.deepEqual(atGoalCosts, [null, 500_000])
+  assert.deepEqual(maxCosts, [null, 600_000])
+  assert.deepEqual(volumeOnly, [false, false])
+  assert.deepEqual(named(people, 'Jordan Blake').rules[0], { type: 'actual' })
+  assert.deepEqual(named(people, 'Jordan Blake').nearMisses, [])
+})
+
+test('someone Incomplete is in none of the three costs', () => {
+  const results = sampleScenario.results.filter((r) => r.performerId !== 'tom')
+  const { costs, atGoalCosts, maxCosts } = compare({ ...sampleScenario, results }, start)
+  assert.deepEqual(costs, [200_000, 237_250])
+  assert.deepEqual(atGoalCosts, [450_000, 450_000])
+  assert.deepEqual(maxCosts, [450_000, 540_000])
+})
+
+test('nobody gaining or losing leaves no largest gain or loss', () => {
+  const same = compare({ ...sampleScenario, comparePlanIds: ['plan-a', 'plan-a'] }, start)
+  assert.deepEqual(same.counts, { gain: 0, lose: 0, same: 10 })
+  assert.deepEqual([same.largestGain, same.largestLoss], [null, null])
+  assert.deepEqual(flagged({ ...sampleScenario, comparePlanIds: ['plan-a', 'plan-a'] }), [])
 })
