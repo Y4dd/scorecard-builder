@@ -40,8 +40,12 @@ const chartRows = (page: Page) =>
       const name = person.querySelector('text')?.textContent
       const difference = person.querySelector('.difference')?.textContent
       const zeros = [...person.querySelectorAll('.zero')].map((text) => text.textContent)
-      const bars = [...person.querySelectorAll('rect')].map((bar) => width(bar) / dollar)
-      return { name, bars, zeros, difference }
+      const rects = [...person.querySelectorAll('rect')]
+      const bars = rects.map((bar) => width(bar) / dollar)
+      // Whose place the "$0" takes: Plan A's bar is the upper one.
+      const down = (el: Element | null) => Number(el?.getAttribute('y'))
+      const zeroPlan = down(person.querySelector('.zero')) > down(rects[1]) ? 1 : 0
+      return { name, bars, zeros, zeroPlan, difference }
     })
   })
 
@@ -60,11 +64,13 @@ async function expectFigures(page: Page, expected: string[][]) {
   expect(chart.map((row) => [row.name, row.difference])).toEqual(
     expected.slice(0, -1).map((row) => [row[0], row[4]]),
   )
-  for (const [i, { name, bars, zeros }] of chart.entries()) {
+  for (const [i, { name, bars, zeros, zeroPlan }] of chart.entries()) {
     // A payout of nothing has no bar, so the chart says so.
-    const unpaid = expected[i].slice(2, 4).filter((paid) => paid === '$0.00')
+    const paid = expected[i].slice(2, 4)
+    const unpaid = paid.filter((amount) => amount === '$0.00')
     const words = [[], ['$0'], ['$0 under both plans']]
     expect(zeros, name).toEqual(words[unpaid.length])
+    if (unpaid.length === 1) expect(zeroPlan, name).toBe(paid.indexOf('$0.00'))
     for (const plan of [0, 1]) {
       const paid = Number(expected[i][2 + plan].replace('$', ''))
       expect(Math.abs(bars[plan] - paid), `${name}, bar ${plan}`).toBeLessThan(5)
@@ -86,7 +92,7 @@ for (const [device, width, height] of [
       await expect(page.getByRole('note')).toBeVisible()
       await expect(page.locator('.rule')).toHaveText([
         'Plan A pays $500 when Tickets closed is 110 or more, and nothing below that.',
-        'Plan B pays the total score as a percentage of $500, up to 120%, and nothing below a score of 50.',
+        'Plan B pays a percentage of $500 equal to the total score, up to 120%, and nothing below a score of 50.',
       ])
       await page.emulateMedia({ media: 'print' })
       await expect(page.getByRole('note')).toBeVisible()
@@ -116,7 +122,7 @@ for (const [device, width, height] of [
 }
 
 test('a small laptop window opens on all ten people', async ({ page }) => {
-  // About what Chrome leaves of a 1366 by 768 screen.
+  // Assumed: what a browser leaves of a 1366 by 768 screen.
   await page.setViewportSize({ width: 1366, height: 650 })
   await page.goto('/')
   await expect(page.locator('.person')).toHaveCount(10)
@@ -125,7 +131,7 @@ test('a small laptop window opens on all ten people', async ({ page }) => {
 
 for (const theme of themes) {
   test(`${theme}: a phone shows results before the sliders`, async ({ page }) => {
-    // About what an iPhone's browser leaves of its 844 pixels.
+    // Assumed: what a phone's browser leaves of a screen 844 pixels high.
     await page.setViewportSize({ width: 390, height: 664 })
     await page.goto('/')
     await chooseTheme(page, theme)

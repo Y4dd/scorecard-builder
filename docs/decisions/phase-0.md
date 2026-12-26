@@ -340,15 +340,15 @@ One Impeccable audit of the Compare page in the Form theme closed the phase. It 
 **Checked,** in Playwright's Chromium: eight window sizes from 320 to 1440 pixels wide, text at 200%, wide text spacing, sliders by keyboard and mouse, a weight at 100%, the page without JavaScript, and a Letter printout. The skill's detector ran on the source. It reported only font sizes missing from `DESIGN.md`'s list (13px and 12px, which its text explains, and the print sizes).
 
 **Three fixes,** chosen for someone opening the page for the first time:
-1. **The page now says what each plan pays.** It compared "Plan A" with "Plan B" and described neither. The chart's key is now a sentence per plan, written from the scenario, and it prints too. The Weights hint says what a weight does.
+1. **The page now says what each plan pays.** It compared "Plan A" with "Plan B" and described neither. The chart's key is now a sentence per plan, written from the scenario, and it prints too.
 2. **On a phone, results come before the sliders.** The chart used to start near the bottom edge of the screen. The order in the code changed, so on paper the weights now sit between the chart and the table. The laptop layout is the same.
 3. **The chart labels what it left blank.** Two people with $0 under both plans had an empty row, which looked like missing data. A payout of nothing now reads "$0", and the figures on the right have the heading "Difference".
 
-The key pushes the chart down, so its rows went from 30 to 28 pixels to make room. It now ends 24 pixels lower on a laptop (at 665). All ten people still fit in a window of 1366 by 650, about what Chrome leaves on a small laptop, and a test holds that. The dollar scale below them needs 15 pixels more.
+The key pushes the chart down, so its rows went from 30 to 28 pixels to make room. It now ends 24 pixels lower on a laptop (at 665). All ten people still fit in a window of 1366 by 650, this project's assumption for a small laptop, and a test holds that. The dollar scale below them needs 15 pixels more.
 
 **Eleven findings went to [`../backlog.md`](../backlog.md).** Six belong to tasks in Phases 1 and 3, one must be done before the first release, and two hold a question for the user.
 
-**For later tasks:** `planRule` in `src/copy/compare.ts` words only the sample's two plans. It needs words for a measure where lower is better, bonuses that differ between people, a scorecard without a minimum, and actual payouts. Until then it would describe the first three wrongly and say nothing for the last.
+**For later tasks:** `planRule` in `src/copy/compare.ts` words only the sample's two plans. It needs words for a measure where lower is better, bonuses that differ between people, a scorecard without a minimum, and actual payouts. Until then it would describe the first three wrongly and say nothing for the last. With no people at all, it throws.
 
 **Not checked:** a real phone, real Safari, a screen reader, or Windows high-contrast mode on a real PC.
 
