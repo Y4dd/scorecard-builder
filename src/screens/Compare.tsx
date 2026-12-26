@@ -105,6 +105,9 @@ export function Compare({ scenario }: { scenario: Scenario }) {
       <PayoutChart scenario={shown} {...comparison} people={people} />
 
       <Weights
+        // Started again when names are hidden or shown, so its last message doesn't keep one, and isn't
+        // read out again with the other.
+        key={String(namesHidden)}
         measures={scenario.measures}
         weighting={weighting}
         comparison={comparison}

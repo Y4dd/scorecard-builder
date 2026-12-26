@@ -37,7 +37,9 @@ export function Weights({
   const pointer = useRef<'down' | 'up' | null>(null)
   // A key was pressed since the last move ended or a pointer came down.
   const keyed = useRef(false)
-  const [spoken, setSpoken] = useState('')
+  // What a screen reader is told about: the slider whose move just ended, or a reset. The words are put
+  // together below, once the figures have followed.
+  const [ended, setEnded] = useState<number | 'reset' | null>(null)
 
   // shortcut: a slider that starts on a tenth can't be put back there by hand, only by Reset, let it
   // stop there too if people miss it
@@ -49,7 +51,7 @@ export function Weights({
     const next = moveWeight(from, index, units)
     const rest = dragged ? undefined : window.setTimeout(letGo, KEYS_REST_MS)
     move.current = { index, next, rest }
-    setSpoken('')
+    setEnded(null)
     onMove(next, false)
   }
 
@@ -59,7 +61,7 @@ export function Weights({
     const { index, next, rest } = move.current
     clearTimeout(rest)
     move.current = null
-    setSpoken(weightsCopy.moved(measures, next.weights, index))
+    setEnded(index)
     onMove(next, true)
   }
 
@@ -115,7 +117,7 @@ export function Weights({
   function reset() {
     letGo()
     const weights = measures.map((measure) => measure.weightTenths)
-    setSpoken(weightsCopy.wasReset(measures, weights))
+    setEnded('reset')
     onMove({ weights }, true)
   }
 
@@ -185,7 +187,9 @@ export function Weights({
         ))}
       </p>
       <p class="unseen screen-only" role="status">
-        {spoken}
+        {ended === 'reset' && weightsCopy.wasReset(measures, weighting.weights)}
+        {typeof ended === 'number' &&
+          weightsCopy.moved(measures, weighting.weights, ended, biggest)}
       </p>
     </section>
   )

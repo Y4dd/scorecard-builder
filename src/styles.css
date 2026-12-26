@@ -441,6 +441,11 @@ td {
     appearance: auto;
   }
 
+  /* Without this, Firefox shows only the handle. */
+  .weight input::-moz-range-track {
+    border: 1px solid;
+  }
+
   .bar-0 {
     fill: Canvas;
     stroke: CanvasText;

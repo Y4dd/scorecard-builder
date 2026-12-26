@@ -2,6 +2,8 @@ import type { biggestChange } from '../logic/compare.ts'
 import type { Measure } from '../types.ts'
 import { change, weight } from './compare.ts'
 
+type Biggest = ReturnType<typeof biggestChange>
+
 const listed = (measures: readonly Measure[], weights: readonly number[], except?: number) =>
   measures
     .map(({ name }, i) => `${name} ${weight(weights[i])}`)
@@ -15,12 +17,19 @@ export const weightsCopy = {
   hint: 'Move a weight and the others adjust.',
   place: 'The biggest change shows here.',
   biggest: 'Biggest change from the start:',
-  changed: ({ performer, from, to }: NonNullable<ReturnType<typeof biggestChange>>) =>
+  changed: ({ performer, from, to }: NonNullable<Biggest>) =>
     `${performer.name}: ${change(from)} to ${change(to)}`,
   reset: 'Reset',
   // Only read out by a screen reader, once per move.
-  moved: (measures: readonly Measure[], weights: readonly number[], index: number) =>
-    `${measures[index].name} ${weight(weights[index])}. The others are now: ${listed(measures, weights, index)}.`,
+  moved: (
+    measures: readonly Measure[],
+    weights: readonly number[],
+    index: number,
+    biggest: Biggest,
+  ): string =>
+    `${measures[index].name} ${weight(weights[index])}. The others are now: ${listed(measures, weights, index)}.${
+      biggest ? ` ${weightsCopy.biggest} ${weightsCopy.changed(biggest)}.` : ''
+    }`,
   wasReset: (measures: readonly Measure[], weights: readonly number[]) =>
     `Weights reset: ${listed(measures, weights)}.`,
 }

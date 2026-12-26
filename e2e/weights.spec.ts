@@ -345,12 +345,51 @@ test('Reset brings the start back, even right after a key press', async ({ page 
   await slider(page, 0).fill('620')
   await expectMoved(page, 0, 62, 'sorted')
   expect((await told(page)).at(-1)).toBe(
-    'Tickets closed 62%. The others are now: Solved first time 19%, Customer rating 19%.',
+    `Tickets closed 62%. The others are now: Solved first time 19%, Customer rating 19%. ${await page.locator('.biggest').textContent()}.`,
   )
   await reset.press('Enter')
   await expectMoved(page, 0, 40, 'sorted')
   expect((await told(page)).at(-1)).toBe(
     'Weights reset: Tickets closed 40%, Solved first time 30%, Customer rating 30%.',
+  )
+})
+
+test('a screen reader hears once what a move led to, without a hidden name', async ({ page }) => {
+  await page.goto('/')
+  await listen(page)
+  // Figures from the hand-worked tables in compare.spec.ts.
+  const at50 = (name: string) =>
+    `Tickets closed 50%. The others are now: Solved first time 25%, Customer rating 25%. Biggest change from the start: ${name}: −$500.00 to −$237.50.`
+  const { x, y } = await handle(page, 0)
+  await page.mouse.move(x(40), y)
+  await page.mouse.down()
+  await page.mouse.move(x(50), y, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(() => told(page)).toEqual([at50('Jordan Blake')])
+  // By keyboard, the figures change well before the message. A second key shows it isn't one behind.
+  await slider(page, 0).press('ArrowLeft')
+  await slider(page, 0).press('ArrowRight')
+  await expect.poll(() => told(page)).toEqual([at50('Jordan Blake'), at50('Jordan Blake')])
+
+  const status = page.getByRole('status')
+  const place = sampleScenario.performers.findIndex(({ id }) => id === 'jordan')
+  for (const [act, name] of [
+    ['check', `Person ${place + 1}`],
+    ['uncheck', 'Jordan Blake'],
+  ] as const) {
+    await page.getByLabel(compareCopy.hideNames)[act]()
+    // The last message goes, and isn't read again with the other name.
+    await expect(status).toBeEmpty()
+    await page.waitForTimeout(1200)
+    await expect(status).toBeEmpty()
+    await moveSlider(page, 'Tickets closed', 41)
+    await moveSlider(page, 'Tickets closed', 50)
+    await expect(status).toHaveText(at50(name))
+  }
+  // Back at the start, nothing has changed.
+  await moveSlider(page, 'Tickets closed', 40)
+  await expect(status).toHaveText(
+    'Tickets closed 40%. The others are now: Solved first time 30%, Customer rating 30%.',
   )
 })
 

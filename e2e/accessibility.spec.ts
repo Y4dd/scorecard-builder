@@ -12,6 +12,40 @@ for (const theme of themes) {
   }
 }
 
+test('in high contrast, every slider still shows its track', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName === 'webkit', 'Playwright’s WebKit applies the rules but forces no colors')
+  // Pictures are read on a page of their own, because the app's policy may not let them in.
+  const reader = await context.newPage()
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ forcedColors: 'active', colorScheme })
+    await page.goto('./')
+    for (const slider of await page.getByRole('slider').all()) {
+      const picture = (await slider.screenshot()).toString('base64')
+      // From top to bottom, well to the right of the handle: how far the colors are apart, 0 to 255.
+      const spread = await reader.evaluate(async (picture) => {
+        const bytes = Uint8Array.from(atob(picture), (char) => char.charCodeAt(0))
+        const image = await createImageBitmap(new Blob([bytes]))
+        const { width, height } = image
+        const canvas = Object.assign(document.createElement('canvas'), {
+          width,
+          height,
+        }).getContext('2d')
+        if (!canvas) throw new Error('This browser can’t read a picture')
+        canvas.drawImage(image, 0, 0)
+        const x = Math.round(width * 0.8)
+        const { data } = canvas.getImageData(x, 0, 1, height)
+        const greens = data.filter((_, i) => i % 4 === 1)
+        return Math.max(...greens) - Math.min(...greens)
+      }, picture)
+      expect(spread, colorScheme).toBeGreaterThan(100)
+    }
+  }
+})
+
 test('an unlabelled control, pale text and colors the engine can’t read are all reported', async ({
   page,
 }) => {
