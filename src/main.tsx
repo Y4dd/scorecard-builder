@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { FileButtons } from './components/FileButtons.tsx'
 import { MakeMine } from './components/MakeMine.tsx'
 import { TeamLine } from './components/TeamLine.tsx'
+import { Explanations } from './components/Term.tsx'
 import { UnreadableNotice } from './components/UnreadableNotice.tsx'
 import { appName, footerCopy, navCopy } from './copy/app.ts'
 import { measuresCopy } from './copy/measures.ts'
@@ -190,6 +191,8 @@ function App({ saved }: { saved: Saved }) {
           {comparing ? footerCopy.sources : footerCopy.back}
         </a>
         <a href={footerCopy.feedbackUrl}>{footerCopy.feedback}</a>
+        {/* For every screen. Inside one, they would stay hidden with it. */}
+        <Explanations />
       </footer>
     </>
   )

@@ -9,7 +9,7 @@
   margin-bottom: 4px;
 }
 
-.field input {
+.field :is(input, select) {
   width: 100%;
 }
 
@@ -33,7 +33,7 @@
 }
 
 @media screen and (pointer: coarse) {
-  .field input {
+  .field :is(input, select) {
     min-height: 44px;
   }
 }

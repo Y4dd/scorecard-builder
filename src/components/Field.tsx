@@ -1,4 +1,4 @@
-import type { Ref, TargetedKeyboardEvent } from 'preact'
+import type { ComponentChildren, Ref, TargetedKeyboardEvent } from 'preact'
 import { useId, useState } from 'preact/hooks'
 import { numberKinds } from '../copy/fields.ts'
 import './field.css'
@@ -61,6 +61,48 @@ export function TextField({
         }}
       />
       {shown && <p id={`${id}-error`}>{shown}</p>}
+    </div>
+  )
+}
+
+/** A menu. While `value` is none of its options it is blank, and `error` says to choose. */
+export function SelectField({
+  label,
+  error,
+  field,
+  value,
+  options,
+  onChange,
+}: {
+  label: ComponentChildren
+  error?: string
+  field?: Ref<HTMLSelectElement>
+  value: string
+  options: readonly { value: string; label: string }[]
+  onChange: (value: string) => void
+}) {
+  const id = useId()
+  return (
+    <div class="field">
+      <label for={id}>{label}</label>
+      <select
+        ref={field}
+        id={id}
+        // Firefox could otherwise bring the last choice back on a reload, without saving it.
+        autocomplete="off"
+        value={value}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={error && `${id}-error`}
+        onChange={(event) => onChange(event.currentTarget.value)}
+      >
+        {!options.some((option) => option.value === value) && <option value={value} />}
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      {error && <p id={`${id}-error`}>{error}</p>}
     </div>
   )
 }

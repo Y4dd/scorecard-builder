@@ -105,12 +105,14 @@ One grid: name, role, bonus opportunity, a column per measure with its unit, and
 - **Only dollars.** "€500" is refused, not read as $500.
 - **Still missing:** an empty or a repeated name isn't refused yet. That uses P2-T1's name rule, and comes with the screen.
 
-### P2-T6: The Plans screen
+### P2-T6: The Plans screen [built 2026-12-26, manual check pending]
 **Depends on:** P2-T3. **Model:** Opus.
 
 A plan's rule, by its type: a bonus on one measure (measure, threshold, payout), a scorecard (cap, and a minimum that is off for new plans), or what was actually paid (its amounts are typed on the People screen, and it links there). Under each plan stands the sentence Compare uses for it, so the manager reads what they made. Add, rename and remove plans. Two menus pick which plan is compared with which, in place of which, and choosing the other menu's plan swaps them. A compared plan can't be removed until another is picked, and removing one with actual payouts says how many amounts go with it.
 
 **Acceptance.** Automated: the sample's two plans can be built from nothing and give the kickoff's figures; all three types can be compared in both orders without an error on Compare; without the minimum the sample's Plan B costs $3,145.00; a minimum above the cap is marked in place and not saved; keyboard and accessibility as in T3. Manual (the user): taste, can you describe your own team's bonus here, 4 minutes.
+
+**Built:** the two menus stand first and read as one sentence, "Compare this plan" and "with this one in its place", in the order of Compare's columns, each with its plan's square. Each plan is a row of fields under its kind, with `planRule`'s sentence below. A plan's kind is chosen when it is added, with a button per kind, and doesn't change afterwards, so no typed rule or amounts can go missing in a switch. To pay in another way, add a plan and choose it in the menu. A blank minimum is no minimum, so there is no switch for it. A new scorecard starts with a cap of 120%, like the sample's. With only two plans, the refusal to remove one leads to the Add buttons, because the menus have nothing else to offer yet. Plans that share a name for the moment, such as two new ones, get their place in the list with it, in the menus and for a screen reader. The explained terms now work on every screen: `<Explanations />` moved from Compare, which hid them with itself, to the footer in `src/main.tsx`, and must stay mounted only there. `SelectField` in `src/components/Field.tsx` is a menu in the look of the fields. The logic is in `src/logic/plans.ts`.
 
 ### P2-T7: Compare for any team, and Apply [built 2026-12-26, manual check pending]
 **Depends on:** P2-T1. **Model:** Opus.

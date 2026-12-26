@@ -1,1 +1,96 @@
 /* The Plans screen, inside main.plans. */
+.plans .intro {
+  max-width: 58ch;
+  margin-top: 8px;
+}
+
+.pair,
+.plan .fields,
+.adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.pair {
+  margin-top: 20px;
+}
+
+.plans .list {
+  margin-top: var(--gap);
+  border-top: var(--head-rule);
+}
+
+.plan {
+  display: grid;
+  gap: 12px;
+  padding: 16px 0 20px;
+  background: none;
+  border: 0;
+}
+
+.plan + .plan {
+  border-top: var(--row-rule);
+}
+
+/* A number needs less room than a name or a menu. */
+.plan .field {
+  flex: 1 1 8rem;
+}
+
+.pair .field,
+.plan .field:is(:first-of-type, :has(select)) {
+  flex: 1 1 17rem;
+}
+
+.plan > button {
+  align-self: start;
+  justify-self: end;
+}
+
+.amounts {
+  flex: 1 1 17rem;
+  max-width: 60ch;
+  font-size: var(--small);
+}
+
+.plan > .rule {
+  min-height: 1.45em;
+  margin-top: 0;
+  font-size: var(--text);
+}
+
+@media (pointer: coarse) {
+  .plan > button,
+  .adds button {
+    min-height: 44px;
+  }
+}
+
+/* In ems, which are the reader's own text size here: large text takes the narrower layout. */
+@media (min-width: 43em) {
+  .plan {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .plan > :is(h3, .rule) {
+    grid-column: 1 / -1;
+  }
+
+  /* As wide in every plan, so they line up. */
+  .plan .field {
+    flex: 0 1 9.5rem;
+  }
+
+  .pair .field,
+  .plan .field:is(:first-of-type, :has(select)) {
+    flex: 0 1 17rem;
+  }
+
+  /* On the line of the fields beside it, whose labels are above them. */
+  .plan > button,
+  .amounts {
+    margin-top: calc(1.45em + 4px);
+  }
+}

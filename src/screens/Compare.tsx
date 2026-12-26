@@ -5,7 +5,7 @@ import { OneLine } from '../components/OneLine.tsx'
 import { PayoutChart } from '../components/PayoutChart.tsx'
 import { PersonRows } from '../components/PersonRows.tsx'
 import { Swatch } from '../components/Swatch.tsx'
-import { Explained, Explanations, Term } from '../components/Term.tsx'
+import { Explained, Term } from '../components/Term.tsx'
 import { Weights } from '../components/Weights.tsx'
 import { change, compareCopy, largestLossReason, money, volumeWarning } from '../copy/compare.ts'
 import { workingCopy } from '../copy/working.ts'
@@ -273,7 +273,6 @@ export function Compare({
         </table>
       </div>
       <p class="hint marks">{compareCopy.marks}</p>
-      <Explanations />
     </>
   )
 }

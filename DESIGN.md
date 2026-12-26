@@ -185,6 +185,7 @@ The field's edge goes from 1px to 3px, and one or two short sentences stand unde
 On the sheet, no panel: a 2px rule above the first row and a 1px line between rows, as in a table. Everything in a row that belongs to one thing is one group, named after it.
 - **Add** is a button under the last row, "Add a measure". The new row gets the focus in its first field.
 - **Remove** is a button at the end of each row, and always asks (Question). Its words say what goes with it. Then the focus goes to the Add button, because the button that had it is gone.
+- **Where there are kinds,** such as plans, there is an Add button for each, side by side. A row's kind is its heading and doesn't change. What the row comes to stands under its fields as a sentence in the body size, with the plan's square if it is one of the two compared.
 - **Something that is still needed** can't be removed. The button stays, and the question is replaced by the reason, with a way to where it can be changed.
 
 ### Left out
@@ -203,7 +204,7 @@ A box that fills with ink, like Plan B's bar: 14px track with a 1.5px border, an
 Like the select: white, square, a 1px ink border, text at the small size, 36px high (44px on a touch screen). Reset is 28px high on the line of the panel's heading, so it adds no height. It is always available, because a button that turns itself off loses the keyboard's place.
 
 ### Select
-White, square, 36px high (44px on a touch screen), text at the small size.
+White, square, 36px high (44px on a touch screen), text at the small size. With a label and an error it is a field like the others (`SelectField` in `src/components/Field.tsx`). Until something is chosen it is blank and says "Choose a measure." Two things in it that have the same name get their place in the list with it: "New plan (4)".
 
 ### Checkbox
 A white 18px square with a 1.5px ink border and an ink tick, its label on the right at the small size. The whole label is the target: 24px high, 44px on a touch screen. High-contrast mode uses the browser's own.
@@ -212,7 +213,7 @@ A white 18px square with a 1.5px ink border and an ink tick, its label on the ri
 The color of the text around it, always underlined.
 
 ### Term
-A word a newcomer may not know, with a dotted underline in the text's own color. It is a button without a button's look, because the solid underline is for links and white is for fields. It opens one or two sentences under the word, or above it where there is no room: on the sheet's color with a 1px ink edge, at the small size, at most 38 characters wide. Nothing on the page moves, one is open at a time, and a click elsewhere or Escape closes it. On a touch screen the word takes a tap up to 12px above and below it, except in Plan B's sentence, where terms can sit on neighboring lines and each keeps to its own line. In print it is plain text. The words are in `src/copy/terms.ts`; a text marks its terms with `Explained` (`src/components/Term.tsx`).
+A word a newcomer may not know, with a dotted underline in the text's own color. It is a button without a button's look, because the solid underline is for links and white is for fields. It opens one or two sentences under the word, or above it where there is no room: on the sheet's color with a 1px ink edge, at the small size, at most 38 characters wide. Nothing on the page moves, one is open at a time, and a click elsewhere or Escape closes it. On a touch screen the word takes a tap up to 12px above and below it, except in Plan B's sentence, where terms can sit on neighboring lines and each keeps to its own line. In print it is plain text. It works on every screen, because the explanations are in the footer and not in one of them. The words are in `src/copy/terms.ts`; a text marks its terms with `Explained` (`src/components/Term.tsx`).
 
 ### Site icon
 The sign for the two plans: an empty square beside a filled one, Form Ink on white (`public/favicon.svg`).
