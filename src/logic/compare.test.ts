@@ -38,6 +38,19 @@ test('the chart scale covers the most either plan can pay one person', () => {
   assert.equal(compare(withB({ capPercent: 80 }), start).mostCents, 50_000)
 })
 
+test('the most the plans can cost stays the same at any weights, whatever the measures’ caps', () => {
+  const [tickets, ...others] = sampleScenario.measures
+  const scenario = {
+    ...withB({ capPercent: 200 }),
+    measures: [{ ...tickets, cap: 150 }, ...others.map((measure) => ({ ...measure, cap: 100 }))],
+  }
+  const at = (...weights: number[]) => compare(scenario, weights)
+  assert.deepEqual([at(1000, 0, 0).maxCosts[1], at(0, 500, 500).maxCosts[1]], [750_000, 500_000])
+  for (const weights of [[1000, 0, 0], [0, 500, 500], start]) {
+    assert.equal(at(...weights).mostCostCents, 750_000)
+  }
+})
+
 test('weights that favour one measure change the scorecard plan only', () => {
   const byName = new Map(rows(sampleScenario, [1000, 0, 0]).map((row) => [row[0], row]))
   assert.deepEqual(byName.get('Tom Walsh'), ['Tom Walsh', 120, 500, 600, 100]) // 125, capped at 120
@@ -77,8 +90,8 @@ test('someone with a missing result is left out of both plans and their costs', 
   const { people, leftOut, costs } = compare({ ...sampleScenario, results }, start)
   assert.equal(people.length, 9)
   assert.deepEqual(
-    leftOut.map((l) => [l.performer.name, l.reason]),
-    [['Tom Walsh', 'incomplete']],
+    leftOut.map((l) => [l.performer.name, l.missing.map(({ id }) => id), l.unpaid]),
+    [['Tom Walsh', ['rating'], []]],
   )
   assert.deepEqual(costs, [200_000, 237_250])
 })
@@ -96,11 +109,12 @@ test('a blank actual payout leaves the person out only when that plan is compare
   const plans = [a, b, paid]
   const against = compare({ ...sampleScenario, plans, comparePlanIds: ['last', b.id] }, start)
   assert.deepEqual(
-    against.leftOut.map((l) => [l.performer.name, l.reason]),
-    [['Tom Walsh', 'noActualPayout']],
+    against.leftOut.map((l) => [l.performer.name, l.missing, l.unpaid]),
+    [['Tom Walsh', [], [paid]]],
   )
   assert.deepEqual(against.costs, [630_000, 237_250])
   assert.equal(against.mostCents, 70_000) // above the scorecard's $600
+  assert.equal(against.mostCostCents, 630_000) // nine people, above the scorecard’s $5,400
   assert.equal(compare({ ...sampleScenario, plans }, start).people.length, 10)
 })
 

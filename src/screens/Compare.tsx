@@ -1,4 +1,7 @@
-import { useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { Apply } from '../components/Apply.tsx'
+import { LeftOut } from '../components/LeftOut.tsx'
+import { OneLine } from '../components/OneLine.tsx'
 import { PayoutChart } from '../components/PayoutChart.tsx'
 import { PersonRows } from '../components/PersonRows.tsx'
 import { Swatch } from '../components/Swatch.tsx'
@@ -69,10 +72,53 @@ export function Compare({
   const volumePlans = plans.filter((_, i) => comparison.volumeOnly[i]).map((plan) => plan.name)
 
   const period = compareCopy.period(scenario, !own)
-  // shortcut: doesn't list the people left out, since the sample has none, say who and why in P2
+  // The panel stays in view while the page scrolls, and where to stop it depends on how high it is.
+  const panel = useRef<HTMLElement>(null)
+  const nobody = people.length === 0
+  const held = sortedBy !== weighting
+  useLayoutEffect(() => {
+    const section = panel.current
+    // Not while a slider moves: a line under the sliders can wrap then, and the panel would stop higher.
+    if (!section || held) return
+    const size = new ResizeObserver(() =>
+      section.style.setProperty('--height', `${section.offsetHeight}px`),
+    )
+    size.observe(section)
+    return () => size.disconnect()
+  }, [nobody, held])
+
+  const notice = (
+    <p class="notice" role="note">
+      {compareCopy.notice}
+    </p>
+  )
+  const hideNames = (
+    <label class="hide-names screen-only">
+      <input
+        type="checkbox"
+        // Firefox would otherwise bring the last choice back on a reload, without its effect.
+        autocomplete="off"
+        checked={namesHidden}
+        onChange={(event) => onHideNames(event.currentTarget.checked)}
+      />
+      {compareCopy.hideNames}
+    </label>
+  )
+  if (nobody) {
+    return (
+      <>
+        <section class="nobody">
+          <h2>{scenario.name}</h2>
+          <LeftOut {...comparison} />
+        </section>
+        {comparison.leftOut.length > 0 && hideNames}
+        {notice}
+      </>
+    )
+  }
   return (
     <>
-      <section class="result">
+      <section class={own ? 'result own' : 'result'}>
         <h2>
           {scenario.name}
           {!own && <span class="hint">{compareCopy.invented}</span>}
@@ -81,81 +127,97 @@ export function Compare({
         <ul>
           <li>
             <strong>{compareCopy.gain(counts.gain)}</strong>
-            {largestGains.length > 0 && compareCopy.largestGain(largestGains)}
+            <OneLine
+              words={largestGains.length > 0 ? compareCopy.largestGain(largestGains) : undefined}
+            />
           </li>
           <li class="same">{compareCopy.same(counts.same)}</li>
           <li>
             <strong>{compareCopy.lose(counts.lose)}</strong>
-            {largestLosses.length > 0 && compareCopy.largestLoss(largestLosses)}
-            {reason && (
-              <p>
-                <Explained words={reason} />
-              </p>
-            )}
+            <OneLine
+              words={largestLosses.length > 0 ? compareCopy.largestLoss(largestLosses) : undefined}
+            />
+            {/* On paper, how many get the same stands at the end of this line. */}
+            <p class="why" data-same={compareCopy.same(counts.same)}>
+              <span>{reason && <Explained words={reason} />}</span>
+            </p>
           </li>
         </ul>
       </section>
 
-      <table class="costs" aria-label={compareCopy.cost}>
-        <thead>
-          <tr>
-            <th scope="col">{compareCopy.cost}</th>
-            <th scope="col">{compareCopy.replay(period)}</th>
-            <th scope="col">
-              <Explained words={compareCopy.atGoal} />
-            </th>
-            <th scope="col">{compareCopy.atMost}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {plans.map((plan, i) => (
-            <tr key={plan.id}>
-              <th scope="row">
-                <Swatch plan={i as 0 | 1} />
-                {plan.name}
+      <div class="money">
+        <table
+          class="costs"
+          aria-label={compareCopy.cost}
+          style={{ '--widest': money(comparison.mostCostCents).length }}
+        >
+          <thead>
+            <tr>
+              <th scope="col">{compareCopy.cost}</th>
+              <th scope="col">{compareCopy.replay(period)}</th>
+              <th scope="col">
+                <Explained words={compareCopy.atGoal} />
               </th>
-              {[costs[i], atGoalCosts[i], maxCosts[i]].map((cents, column) => (
-                <td key={column}>{cents === null ? compareCopy.noRule : money(cents)}</td>
-              ))}
+              <th scope="col">{compareCopy.atMost}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {plans.map((plan, i) => (
+              <tr key={plan.id}>
+                <th scope="row">
+                  <Swatch plan={i as 0 | 1} />
+                  {plan.name}
+                </th>
+                {[costs[i], atGoalCosts[i], maxCosts[i]].map((cents, column) => (
+                  <td key={column}>{cents === null ? compareCopy.noRule : money(cents)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {comparison.leftOut.length > 0 && <LeftOut {...comparison} />}
+      </div>
 
-      <p class="notice" role="note">
-        {compareCopy.notice}
-      </p>
+      {notice}
 
-      <label class="hide-names screen-only">
-        <input
-          type="checkbox"
-          // Firefox would otherwise bring the last choice back on a reload, without its effect.
-          autocomplete="off"
-          checked={namesHidden}
-          onChange={(event) => onHideNames(event.currentTarget.checked)}
-        />
-        {compareCopy.hideNames}
-      </label>
+      {hideNames}
 
       <PayoutChart scenario={shown} period={period} {...comparison} people={people} />
 
-      <Weights
-        // Started again when names are hidden or shown, so its last message doesn't keep one, and isn't
-        // read out again with the other. And with new weights to start from, so no move under way goes on.
-        key={`${namesHidden} ${from}`}
-        measures={scenario.measures}
-        weighting={weighting}
-        comparison={comparison}
-        biggest={biggestChange(compare(shown, start), comparison)}
-        onMove={(next, letGo) =>
-          // A move can end after the weights it started from are gone, and then it no longer counts.
-          setMoves((now) =>
-            now.from === from
-              ? { from, weighting: next, sortedBy: letGo ? next : now.sortedBy }
-              : now,
-          )
-        }
-      />
+      <section class="weights" ref={panel}>
+        <Weights
+          // Started again when names are hidden or shown, so its last message doesn't keep one, and isn't
+          // read out again with the other. And with new weights to start from, so no move under way goes on.
+          key={`${namesHidden} ${from}`}
+          measures={scenario.measures}
+          weighting={weighting}
+          comparison={comparison}
+          biggest={biggestChange(compare(shown, start), comparison)}
+          onMove={(next, letGo) =>
+            // A move can end after the weights it started from are gone, and then it no longer counts.
+            setMoves((now) =>
+              now.from === from
+                ? { from, weighting: next, sortedBy: letGo ? next : now.sortedBy }
+                : now,
+            )
+          }
+        />
+        {own && scenario.measures.length > 1 && (
+          <Apply
+            moved={weighting.weights.some((units, i) => units !== start[i])}
+            blocked={own.problems.length > 0}
+            onApply={() =>
+              own.onChange({
+                ...scenario,
+                measures: scenario.measures.map((measure, i) => ({
+                  ...measure,
+                  weightTenths: weighting.weights[i],
+                })),
+              })
+            }
+          />
+        )}
+      </section>
 
       {/* Below the sliders, because it can come and go as they move, and would push them around. */}
       {volumePlans.length > 0 && (
@@ -166,7 +228,7 @@ export function Compare({
       )}
 
       <div class="scrolls">
-        <table class={sortedBy === weighting ? 'payouts' : 'payouts held'}>
+        <table class={held ? 'payouts held' : 'payouts'}>
           <caption>
             {compareCopy.table(period)}
             <span class="hint">

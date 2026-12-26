@@ -1,5 +1,5 @@
 import { sampleScenario } from '../src/data/sampleScenario.ts'
-import type { Scenario } from '../src/types.ts'
+import type { ActualPlan, Measure, Scenario, ScorecardPlan } from '../src/types.ts'
 
 type Row = [name: string, ...results: (number | null)[]]
 
@@ -26,6 +26,74 @@ export function buildScenario(people: Row[], changes: Partial<Scenario> = {}): S
     ),
     ...changes,
   }
+}
+
+const measure = (id: string, name: string, baseline: number, goal: number): Measure => ({
+  ...sampleScenario.measures[0],
+  id,
+  name,
+  baseline,
+  goal,
+  countsVolume: false,
+})
+
+/** Five measures unlike the sample's: large, long-named, below zero, and two where lower is better. */
+export const fiveMeasures: Measure[] = [
+  { ...measure('revenue', 'Revenue from renewals', 100_000, 250_000), weightTenths: 300 },
+  { ...measure('wait', 'Minutes until the first answer', 60, 20), weightTenths: 250 },
+  { ...measure('promoters', 'Net promoter score', -10, 40), weightTenths: 200 },
+  { ...measure('mistakes', 'Mistakes found in the weekly check', 12, 2), weightTenths: 150 },
+  { ...measure('rating', 'Rating', 4, 4.6), weightTenths: 100 },
+]
+
+export const newScorecard: ScorecardPlan = {
+  id: 'scorecard',
+  name: 'New scorecard',
+  type: 'scorecard',
+  minScore: null,
+  capPercent: 120,
+}
+
+const NAMES = [
+  'Christopher Johnson-Whitfield',
+  'Maria Fernandez de la Cruz',
+  'Bo Li',
+  'Ana Souza',
+  'Mohammed Al-Rashid',
+  'Ingrid Nørgaard',
+  'Tom Walsh',
+  'Priyanka Venkataraman',
+  'Sam Okafor',
+  'Eva Lind',
+]
+
+/** A team of any size on `fiveMeasures`: what they were paid, against a scorecard without a minimum. */
+export function largeTeam(size: number): Scenario {
+  const people = Array.from({ length: size }, (_, i): Row => {
+    const name = NAMES[i % NAMES.length]
+    return [
+      i < NAMES.length ? name : `${name} ${i + 1}`,
+      90_000 + ((i * 47_300) % 190_000),
+      15 + ((i * 13) % 50),
+      -15 + ((i * 17) % 60),
+      (i * 5) % 14,
+      Number((3.9 + ((i * 3) % 9) / 10).toFixed(1)),
+    ]
+  })
+  const team = buildScenario(people, {
+    name: 'Renewals, north region',
+    period: 'July to September',
+    measures: fiveMeasures,
+  })
+  const performers = team.performers.map((one, i) => ({
+    ...one,
+    bonusOpportunityCents: 150_000 + (i % 3) * 25_000,
+  }))
+  const payoutsCents = Object.fromEntries(
+    performers.map(({ id }, i) => [id, 60_000 + ((i * 37_550) % 140_000)]),
+  )
+  const paid: ActualPlan = { id: 'paid', name: 'Paid last time', type: 'actual', payoutsCents }
+  return { ...team, performers, plans: [paid, newScorecard], comparePlanIds: ['paid', 'scorecard'] }
 }
 
 /** The sample team as a file, with what Plan A paid as the optional actual payout. */

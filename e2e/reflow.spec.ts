@@ -119,24 +119,35 @@ test('with large text, no line runs into another, and the page doesn’t scroll 
   }
 })
 
-test('the sliders stay in view only where all of them fit', async ({ page, browserName }) => {
+test('all the sliders can be in view while the page scrolls, at any text size', async ({
+  page,
+  browserName,
+}) => {
   test.skip(browserName !== 'chromium', 'only Chromium lets a test set the reader’s text size')
   const devtools = await page.context().newCDPSession(page)
   await page.setViewportSize({ width: 1366, height: 650 })
-  for (const [size, position] of [
-    [16, 'sticky'],
-    [24, 'sticky'],
-    [32, 'static'],
-  ] as const) {
+  for (const size of [16, 24, 32]) {
     await devtools.send('Page.setFontSizes', { fontSizes: { standard: size } })
     await page.goto('./')
     await fontsReady(page)
     const panel = page.locator('.weights')
-    await expect(panel, `at ${size}`).toHaveCSS('position', position)
-    // They stay 16 pixels under the window's top edge.
-    const height = (await panel.boundingBox())?.height ?? 0
-    expect(height + 16 <= 650, `at ${size}`).toBe(position === 'sticky')
-    // What the rule in src/styles.css counts on.
-    expect(height, `at ${size}`).toBeLessThanOrEqual(25 * size)
+    // Down to where the panel stops, but not to where the page's end takes it along.
+    const { height } = (await panel.boundingBox()) as { height: number }
+    await panel.evaluate(
+      (el, by) => window.scrollBy(0, el.getBoundingClientRect().top + by),
+      Math.max(0, height - 634),
+    )
+    await expect(panel.getByRole('button', { name: 'Reset' })).toBeVisible()
+    const stopped = async () => {
+      const { y = 0 } = (await panel.boundingBox()) ?? {}
+      return Math.round(y)
+    }
+    const top = Math.round(Math.min(16, 650 - height - 16))
+    await expect.poll(async () => Math.abs((await stopped()) - top), `at ${size}`).toBeLessThan(2)
+    // And there it stays, with its last line in the window.
+    await page.mouse.move(900, 300)
+    await page.mouse.wheel(0, 40)
+    await expect.poll(async () => Math.abs((await stopped()) - top), `at ${size}`).toBeLessThan(2)
+    expect(top + height, `at ${size}`).toBeLessThan(650)
   }
 })

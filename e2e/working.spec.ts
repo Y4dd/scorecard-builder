@@ -1,9 +1,9 @@
-// The working behind each payout, redone by hand. Nothing here uses the app's own logic: every figure
-// is read off the page, and the sums are done on whole numbers, as on paper.
+// The working behind each of the sample's payouts, redone by hand (byHand.ts).
 import { expect, type Page, test } from '@playwright/test'
 import { compareCopy } from '../src/copy/compare.ts'
 import { workingCopy } from '../src/copy/working.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
+import { openEveryone as openAll, redoByHand as redoPayouts } from './byHand.ts'
 import { accessibilityProblems, fontsReady, moveSlider, readPayouts } from './helpers.ts'
 
 const people = sampleScenario.performers.map(({ name }) => name)
@@ -11,106 +11,8 @@ const LOSE = ['Dana Reyes', 'Jordan Blake', 'Mei Tan', 'Noor Hassan', 'Tom Walsh
 
 const person = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
-async function openEveryone(page: Page) {
-  const buttons = page.locator('.payouts tbody th').getByRole('button')
-  await expect(buttons).toHaveCount(people.length)
-  for (const button of await buttons.all()) await button.click()
-  await expect(page.locator('.working')).toHaveCount(people.length)
-}
-
-/** What is written in one place of each opened person's working, a list per person, as in the table. */
-const read = (page: Page, selector: string) =>
-  page
-    .locator('.working')
-    .evaluateAll(
-      (rows, inside) =>
-        rows.map((row) => [...row.querySelectorAll(inside)].map((el) => el.textContent ?? '')),
-      selector,
-    )
-
-/** The figures in a text, as whole hundred-millionths. */
-const figures = (text: string) =>
-  (text.replaceAll(',', '').match(/−?\d+(\.\d+)?/g) ?? []).map((figure) => {
-    const [whole, fraction = ''] = figure.replace('−', '').split('.')
-    return BigInt(whole + fraction.padEnd(8, '0')) * (figure.startsWith('−') ? -1n : 1n)
-  })
-const ONE = 10n ** 8n
-
-const least = (a: bigint, b: bigint) => (a < b ? a : b)
-
-/** One figure divided by another, rounded to this many decimals, halves away from zero. */
-function divide(top: bigint, bottom: bigint, decimals: number) {
-  const step = 10n ** BigInt(8 - decimals)
-  const size = (n: bigint) => (n < 0n ? -n : n)
-  const [n, d] = [size(top) * ONE, size(bottom) * step]
-  const rounded = ((2n * n + d) / (2n * d)) * step
-  return top < 0n === bottom < 0n ? rounded : -rounded
-}
-
-/** Redoes everyone's three steps from the page alone, checking each figure that is shown. */
-async function redoByHand(page: Page) {
-  const weights = figures((await page.locator('.weight span').allTextContents()).join(' '))
-  expect(weights.reduce((sum, weight) => sum + weight)).toBe(100n * ONE)
-  const [[planA, threshold], [bonus, cap, minimum]] = (
-    await page.locator('.rule').allTextContents()
-  ).map(figures)
-  const rows = (await readPayouts(page)).slice(0, -1)
-  expect(rows.map(([name]) => name).sort()).toEqual([...people].sort())
-  const [measures, sums, totals, plans] = await Promise.all([
-    read(page, 'li:nth-child(1) .sum > :first-child'),
-    read(page, 'li:nth-child(1) .sum > :last-child'),
-    read(page, 'li:nth-child(2) p'),
-    read(page, 'li:nth-child(3) .sum > :last-child'),
-  ])
-
-  for (const [i, [name, shownTotal, ...shownPay]] of rows.entries()) {
-    const scores = measures[i].map((line, m) => {
-      const [result, baseline, goal] = figures(line)
-      const raw = divide((result - baseline) * 100n, goal - baseline, 4)
-      expect(figures(sums[i][m]).slice(0, 6), `${name}: ${line}`).toEqual([
-        result,
-        baseline,
-        goal,
-        baseline,
-        100n * ONE,
-        raw,
-      ])
-      const limits = sums[i][m].split(', ').slice(1).join(', ')
-      if (raw > 120n * ONE) {
-        expect(limits).toBe('capped at 120')
-        return 120n * ONE
-      }
-      expect(limits).toBe(result < baseline ? 'below the baseline, so 0' : '')
-      return result < baseline ? 0n : raw
-    })
-
-    const products = scores.map((score, m) => score * weights[m])
-    const total = divide(
-      products.reduce((sum, product) => sum + product),
-      100n * ONE * ONE,
-      4,
-    )
-    expect(totals[i], name).toHaveLength(1)
-    expect(figures(totals[i][0]), `${name}: ${totals[i][0]}`).toEqual([
-      ...scores.flatMap((score, m) => [score, weights[m]]),
-      total,
-    ])
-    expect(figures(shownTotal ?? '')).toEqual([total])
-
-    const [tickets] = figures(measures[i][0])
-    const pay = [
-      tickets >= threshold ? planA : 0n,
-      total < minimum ? 0n : divide(bonus * least(total, cap), 100n * ONE * ONE, 2),
-    ]
-    expect(shownPay.slice(0, 2).map((text) => figures(text ?? '')[0])).toEqual(pay)
-    // What each sum comes to is the last figure in it.
-    expect(plans[i].map((text) => figures(text).at(-1))).toEqual(pay)
-    expect(figures(plans[i][0])).toEqual([tickets, threshold, pay[0]])
-    expect(figures(plans[i][1])).toEqual(
-      total < minimum ? [total, minimum, 0n] : [bonus, total, pay[1]],
-    )
-  }
-}
+const openEveryone = (page: Page) => openAll(page, people.length)
+const redoByHand = (page: Page) => redoPayouts(page, people)
 
 // The second set leaves weights on tenths, and most totals with four decimals.
 const MOVES: [measure: string, percent: number][][] = [

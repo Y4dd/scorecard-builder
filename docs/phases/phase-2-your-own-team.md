@@ -112,7 +112,7 @@ A plan's rule, by its type: a bonus on one measure (measure, threshold, payout),
 
 **Acceptance.** Automated: the sample's two plans can be built from nothing and give the kickoff's figures; all three types can be compared in both orders without an error on Compare; without the minimum the sample's Plan B costs $3,145.00; a minimum above the cap is marked in place and not saved; keyboard and accessibility as in T3. Manual (the user): taste, can you describe your own team's bonus here, 4 minutes.
 
-### P2-T7: Compare for any team, and Apply
+### P2-T7: Compare for any team, and Apply [built 2026-12-26, manual check pending]
 **Depends on:** P2-T1. **Model:** Opus.
 
 Compare was built around the sample. Make every part of it hold for any valid scenario, and remove the `shortcut:` comments that say so (grep for "P2", "Phase 2" and "once a team can be entered"; at the end none is left, except those owned by T3's sources sentence).
@@ -123,6 +123,19 @@ Compare was built around the sample. Make every part of it hold for any valid sc
 - **Apply:** with an own team, a moved slider can be kept. Apply saves the weights as the team's own. Leaving the page or the screen without it changes nothing, and the page says that the weights aren't applied. The sample has no Apply.
 
 **Acceptance.** Automated: scenarios from `buildScenario` cover each case above, in three engines, with payouts redone by hand from the screen as in P1-T4; property-style unit tests compare and word a few hundred random valid scenarios without an error; the sample's screen and printout look as before; acceptance test 12 (a slider moved and the page left) leaves the stored text unchanged. Manual (the user): taste, are the sentences right for a team that isn't the sample, 3 minutes.
+
+**Built:**
+- **Left out:** one paragraph under the costs, grouped by what is missing, with a link to People. When nobody can be compared it replaces everything but the notice. A line of its own per reason read better but pushed the chart down.
+- **Words:** "N measures" counts the measures with a saved weight above 0, so the sentence doesn't change with the sliders. A minimum of 0 is worded as none, because no total is below it. Figures have thousands separators and negatives stand in brackets inside sums. `planRule` gives no words while something it needs is blank, which T6 can use for a half-typed plan. When the people level for the largest loss got there in different ways, the reason says "Not all for the same reason".
+- **A high total that loses** needs someone below it, unlike in P1-T2: in a team where everyone has the same total, nobody is marked.
+- **The chart's scale** is at most three round steps (1, 2, 2.5 or 5 and zeros) up to what the plans can pay with every measure at its cap, not only up to the plan's own cap, so a scorecard nobody can take to its cap doesn't leave the chart half empty.
+- **Nothing moves:** every line above the sliders keeps its height when empty, and a long name is cut short, never an amount. With text so large that the amounts alone don't fit, the lines wrap and keep room for two.
+- **The sliders' panel** stops once its last line is in the window, however many sliders there are. Its height is measured in the page, which replaces the limit of 25 lines and its two shortcuts. It isn't measured again until a slider is let go, because a line under the sliders can wrap in a move, and in a low window that would shift the slider under the pointer. One limit stays: at the very end of the page, in a window lower than the panel (about 520 pixels with five measures), the panel ends with the table, and shifts when somebody in it gets a line more or less. The slider still follows the pointer.
+- **The cost table's width** is worked out from the highest cap of any measure, like the chart's scale. With the weights in use it could change in a move when the measures' caps differ.
+- **Apply** passes the team as it is stored with only the weights changed, so hidden names are never saved. It has no button while the team has a change that can't be saved, because applying would drop that change. The sliders keep an unapplied move on the way to another screen and back, as T1 built it, and the page still says it isn't applied. The sample in between starts them again.
+- **One measure** has no slider, Reset or Apply: it always has all the weight.
+- **Paper:** an own team prints at 88%, so ten people with eight marks fit one page. The sample looks as before on screen and on paper: the same sizes and places, with some text moved by less than a pixel. Thirty people take three pages, and the first is then mostly empty, because the chart isn't cut.
+- **The hand calculation** of P1-T4 is now `e2e/byHand.ts`, for any team and pair of plans.
 
 ### P2-T8: Design round
 **Depends on:** P2-T2, P2-T5, P2-T6, P2-T7. **Model:** Opus.

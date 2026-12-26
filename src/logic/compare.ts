@@ -1,5 +1,12 @@
-import type { Performer, Plan, Scenario, ThresholdPlan } from '../types.ts'
-import { planPayout, reaches, scorecardPayout, thresholdPayout, underMinimum } from './payout.ts'
+import type { Measure, Performer, Plan, Scenario, ThresholdPlan } from '../types.ts'
+import {
+  actualPayout,
+  planPayout,
+  reaches,
+  scorecardPayout,
+  thresholdPayout,
+  underMinimum,
+} from './payout.ts'
 import { distance, payoutCents, rawScore, toScoreUnits, totalScore } from './rounding.ts'
 import { type ScoredResult, scorePerson } from './score.ts'
 
@@ -48,8 +55,10 @@ export interface PersonComparison {
 /** Someone who can't be compared. Their payouts are in neither plan's total. */
 export interface LeftOut {
   performer: Performer
-  /** Incomplete: a result is missing. Otherwise a compared plan has a blank actual payout for them. */
-  reason: 'incomplete' | 'noActualPayout'
+  /** The measures without a result for them. Each counts, also when neither plan pays on it. */
+  missing: Measure[]
+  /** The compared plans of actual payouts with no amount for them. */
+  unpaid: Plan[]
 }
 
 /** Both plans' payouts for everyone, largest gain first. Weights are in the order of the measures. */
@@ -61,14 +70,14 @@ export function compare(scenario: Scenario, weights: readonly number[]) {
   const leftOut: LeftOut[] = []
   for (const performer of performers) {
     const scored = scorePerson(measures, results, performer.id, weights)
-    if (scored.total === null) {
-      leftOut.push({ performer, reason: 'incomplete' })
-      continue
-    }
-    const before = planPayout(first, performer, scored)
-    const after = planPayout(second, performer, scored)
-    if (before === null || after === null) {
-      leftOut.push({ performer, reason: 'noActualPayout' })
+    const before = scored.total === null ? null : planPayout(first, performer, scored)
+    const after = scored.total === null ? null : planPayout(second, performer, scored)
+    if (scored.total === null || before === null || after === null) {
+      const missing = measures.filter((_, i) => scored.scores[i] === null)
+      const unpaid = [first, second].filter(
+        (plan) => plan.type === 'actual' && actualPayout(plan, performer) === null,
+      )
+      leftOut.push({ performer, missing, unpaid })
       continue
     }
     const one = applyRule(first, performer, scored.scores, scored.total)
@@ -124,7 +133,8 @@ export function compare(scenario: Scenario, weights: readonly number[]) {
     })
   const caps = measures.map((measure) => toScoreUnits(measure.cap))
   const best = totalScore(caps, weights)
-  const atMost = (plan: Plan) => costIf(plan, best, (threshold) => threshold.payoutCents)
+  const atMost = (plan: Plan, total = best) =>
+    costIf(plan, total, (threshold) => threshold.payoutCents)
 
   /** True when a plan pays on nothing but measures that count "how much". */
   const volumeOnly = (plan: Plan) =>
@@ -157,6 +167,11 @@ export function compare(scenario: Scenario, weights: readonly number[]) {
     volumeOnly: [volumeOnly(first), volumeOnly(second)] as const,
     /** The most either plan pays or paid one person: a chart scale that stays put as weights move. */
     mostCents: Math.max(0, ...most),
+    /** The most either plan costs or could cost with any weights, for a column that keeps its width. */
+    mostCostCents: Math.max(
+      ...[cost(0), cost(1)],
+      ...[first, second].map((plan) => atMost(plan, Math.max(...caps)) ?? 0),
+    ),
   }
 }
 

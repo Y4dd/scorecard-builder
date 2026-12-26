@@ -3,7 +3,14 @@ import { test } from 'node:test'
 import { sampleScenario } from '../data/sampleScenario.ts'
 import { compare } from '../logic/compare.ts'
 import type { Plan, Scenario, ScorecardPlan, ThresholdPlan } from '../types.ts'
-import { compareCopy, largestLossReason, nearMissMark, planRule } from './compare.ts'
+import {
+  compareCopy,
+  largestLossReason,
+  leftOutLines,
+  nearMissMark,
+  planRule,
+  scaleMoney,
+} from './compare.ts'
 import type { Words } from './terms.ts'
 import { weightsCopy } from './weights.ts'
 
@@ -113,7 +120,10 @@ test('why the largest loss is what it is, on one line', () => {
       ),
     })
   assert.equal(level(0, { minScore: 60 }), 'Not all for the same reason')
-  assert.equal(level(100_000, { minScore: null, capPercent: 0 }), 'Not all for the same reason')
+  assert.equal(
+    level(100_000, { minScore: null, capPercent: 0 }),
+    'Total scores over 0: 0% of each bonus',
+  )
 })
 
 const said = (words: Words) =>
@@ -150,6 +160,10 @@ test('each kind of plan says what it pays', () => {
   const nothing = Number.NaN
   assert.equal(rule({ ...planA, measureId: '' }), '')
   assert.equal(rule({ ...planA, name: ' ' }), '')
+  // Its measure is half typed: which way is better isn't known yet.
+  for (const change of [{ goal: nothing }, { baseline: nothing }, { goal: 80 }, { name: '' }]) {
+    assert.equal(rule(planA, { measures: [{ ...tickets, ...change }, ...others] }), '')
+  }
   assert.equal(rule({ ...planA, threshold: nothing }), '')
   assert.equal(rule({ ...planA, payoutCents: nothing }), '')
   assert.equal(rule({ ...planB, capPercent: nothing }), '')
@@ -189,8 +203,51 @@ test('the first sentence, for each kind of plan and a team’s own period', () =
 test('several level for the biggest change are counted, never one of them named', () => {
   const [one, two] = sampleScenario.performers
   const level = (...moves: [number, number][]) =>
-    weightsCopy.changed(moves.map(([from, to], i) => ({ performer: [one, two][i], from, to })))
+    weightsCopy
+      .changed(moves.map(([from, to], i) => ({ performer: [one, two][i], from, to })))
+      .join('')
   assert.equal(level([-50_000, -23_750]), 'Tom Walsh: −$500.00 to −$237.50')
   assert.equal(level([-50_000, -20_000], [0, 30_000]), '2 people, +$300.00 each')
   assert.equal(level([-50_000, -20_000], [0, -30_000]), '2 people, $300.00 each, up or down')
+})
+
+test('who is left out, by what is missing', () => {
+  const paid: Plan = {
+    id: 'c',
+    name: 'Paid',
+    type: 'actual',
+    payoutsCents: Object.fromEntries(
+      sampleScenario.performers.flatMap(({ id }) =>
+        id === 'eva' || id === 'tom' ? [] : [[id, 0]],
+      ),
+    ),
+  }
+  const gone = ['tom rating', 'mei rating', 'sam rating', 'sam solved', 'sam tickets']
+  const { leftOut } = compare(
+    {
+      ...sampleScenario,
+      results: sampleScenario.results.filter(
+        ({ performerId, measureId }) => !gone.includes(`${performerId} ${measureId}`),
+      ),
+      plans: [paid, ...sampleScenario.plans],
+      comparePlanIds: ['c', 'plan-b'],
+    },
+    weights,
+  )
+  assert.deepEqual(leftOutLines(leftOut), [
+    'No result for Customer rating, and no amount entered for Paid: Tom Walsh',
+    'No result for Customer rating: Mei Tan',
+    'No result for Tickets closed, Solved first time, and Customer rating: Sam Okafor',
+    'No amount entered for Paid: Eva Lind',
+  ])
+  assert.deepEqual(leftOutLines(leftOut.map((one) => ({ ...one, missing: [], unpaid: [paid] }))), [
+    'No amount entered for Paid: Tom Walsh, Mei Tan, Sam Okafor, and Eva Lind',
+  ])
+})
+
+test('large amounts are short along the chart’s scale', () => {
+  assert.equal(scaleMoney(20_000, 60_000), '$200')
+  assert.equal(scaleMoney(250, 750), '$2.50')
+  assert.equal(scaleMoney(1_250_000, 2_500_000), '$12.5K')
+  assert.equal(scaleMoney(0, 2_500_000), '$0')
 })

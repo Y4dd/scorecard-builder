@@ -4,6 +4,7 @@ import { weightsCopy } from '../copy/weights.ts'
 import type { biggestChange, Comparison } from '../logic/compare.ts'
 import { FULL_WEIGHT, moveWeight, type Weighting, wholePercent } from '../logic/weights.ts'
 import type { Measure } from '../types.ts'
+import { OneLine } from './OneLine.tsx'
 import { Swatch } from './Swatch.tsx'
 import { Term } from './Term.tsx'
 
@@ -121,59 +122,73 @@ export function Weights({
     onMove({ weights }, true)
   }
 
+  // One measure always has all the weight, so there is nothing to move.
+  const movable = measures.length > 1
   return (
-    <section class="weights">
+    <>
       <p class="biggest screen-only">
-        {biggest.length > 0 ? weightsCopy.biggest : weightsCopy.hint}{' '}
-        <span class="line">
-          {biggest.length > 0 ? weightsCopy.changed(biggest) : weightsCopy.place}
-        </span>
+        {movable ? (
+          <>
+            {biggest.length > 0 ? weightsCopy.biggest : weightsCopy.hint}{' '}
+            <OneLine
+              words={
+                biggest.length > 0 ? weightsCopy.changed(biggest) : ['', '', weightsCopy.place]
+              }
+            />
+          </>
+        ) : (
+          weightsCopy.only
+        )}
       </p>
       <fieldset aria-labelledby="weights">
         <div class="top">
           <h3 id="weights">
             <Term id="weight">{weightsCopy.heading}</Term>
           </h3>
-          <button type="button" class="screen-only" onClick={reset}>
-            {weightsCopy.reset}
-          </button>
+          {movable && (
+            <button type="button" class="screen-only" onClick={reset}>
+              {weightsCopy.reset}
+            </button>
+          )}
         </div>
         {measures.map(({ id, name }, i) => (
           <div class="weight" key={id}>
-            <label for={`weight-${id}`}>{name}</label>
-            <input
-              id={`weight-${id}`}
-              class="screen-only"
-              type="range"
-              min={0}
-              max={FULL_WEIGHT}
-              step={1}
-              value={weighting.weights[i]}
-              style={{ '--share': weighting.weights[i] / FULL_WEIGHT }}
-              aria-valuetext={weight(weighting.weights[i])}
-              // Firefox could otherwise bring the last position back on a reload, without its weight.
-              autocomplete="off"
-              onKeyDown={() => {
-                keyed.current = true
-                if (pointer.current === 'up') pointer.current = null
-              }}
-              // Another button opens a menu, and its end may not be reported.
-              // shortcut: a Ctrl+click on a Mac may do the same, and arrow keys then wait for the next
-              // click, leave it out too if anyone meets that
-              onPointerDown={(event) => {
-                if (event.button === 0) press(event)
-              }}
-              onInput={(event) => slide(i, event.currentTarget.valueAsNumber)}
-              // A browser ends a move at every key press, even during a drag. Re-sorting at each would
-              // shuffle the list. A pointer ends its own move.
-              onChange={() => {
-                if (!keyed.current && !pointer.current) letGo()
-              }}
-              // Pressing a slider takes the focus from the last one, and that is not the end of the press.
-              onBlur={() => {
-                if (!pointer.current) letGo()
-              }}
-            />
+            <label for={movable ? `weight-${id}` : undefined}>{name}</label>
+            {movable && (
+              <input
+                id={`weight-${id}`}
+                class="screen-only"
+                type="range"
+                min={0}
+                max={FULL_WEIGHT}
+                step={1}
+                value={weighting.weights[i]}
+                style={{ '--share': weighting.weights[i] / FULL_WEIGHT }}
+                aria-valuetext={weight(weighting.weights[i])}
+                // Firefox could otherwise bring the last position back on a reload, without its weight.
+                autocomplete="off"
+                onKeyDown={() => {
+                  keyed.current = true
+                  if (pointer.current === 'up') pointer.current = null
+                }}
+                // Another button opens a menu, and its end may not be reported.
+                // shortcut: a Ctrl+click on a Mac may do the same, and arrow keys then wait for the next
+                // click, leave it out too if anyone meets that
+                onPointerDown={(event) => {
+                  if (event.button === 0) press(event)
+                }}
+                onInput={(event) => slide(i, event.currentTarget.valueAsNumber)}
+                // A browser ends a move at every key press, even during a drag. Re-sorting at each would
+                // shuffle the list. A pointer ends its own move.
+                onChange={() => {
+                  if (!keyed.current && !pointer.current) letGo()
+                }}
+                // Pressing a slider takes the focus from the last one, and that is not the end of the press.
+                onBlur={() => {
+                  if (!pointer.current) letGo()
+                }}
+              />
+            )}
             <span>{weight(weighting.weights[i])}</span>
           </div>
         ))}
@@ -193,6 +208,6 @@ export function Weights({
         {typeof ended === 'number' &&
           weightsCopy.moved(measures, weighting.weights, ended, biggest)}
       </p>
-    </section>
+    </>
   )
 }

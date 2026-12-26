@@ -14,6 +14,7 @@ body {
   font: var(--text) / 1.45 var(--font);
   color: var(--ink);
   background: var(--ground);
+  overflow-wrap: break-word;
 }
 
 :focus-visible {
@@ -164,7 +165,8 @@ a {
 }
 
 /* How many gain and lose is the largest text on the page: it is what the page is for. */
-.result h2 {
+.result h2,
+.nobody h2 {
   font-size: var(--h3);
 }
 
@@ -182,6 +184,66 @@ a {
 
 .result li {
   margin-top: 4px;
+}
+
+@media screen {
+  /* As high with nothing in it, so that what comes and goes above the sliders never moves them. */
+  .one-line,
+  .why {
+    min-height: 1.45em;
+  }
+
+  /* A team's own figures can be longer than the sample's: room for the reason to take two lines. */
+  .own .why {
+    min-height: 2.9em;
+  }
+
+  /* Only the name gives way. The spaces around it stay. */
+  .one-line {
+    display: flex;
+    white-space: pre;
+  }
+
+  .one-line > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* With large text in a narrow place, the amounts alone can take more than a line. */
+  .result,
+  .weights {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 15em) {
+    .one-line {
+      display: block;
+      min-height: 2.9em;
+      white-space: normal;
+    }
+
+    .one-line > span {
+      white-space: normal;
+    }
+  }
+}
+
+/* Who isn't in the comparison, right under the costs they aren't in. Every line of it moves the chart
+   down, so only where there is no chart does each part start its own. */
+.left-out {
+  max-width: 75ch;
+  margin-top: 12px;
+  font-size: var(--small);
+}
+
+.left-out a {
+  white-space: nowrap;
+}
+
+.nobody .left-out :is(strong, span, a) {
+  display: block;
+  width: fit-content;
 }
 
 /* Beside the count who lose, or above it where there is no room. */
@@ -208,6 +270,14 @@ a {
   min-height: 24px;
   margin-top: 16px;
   font-size: var(--small);
+}
+
+/* With nobody to compare, all across the page, on a laptop and on paper. */
+.nobody,
+.nobody ~ :is(.hide-names, .notice) {
+  grid-row: auto;
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 
 /* A field like the others, so its edge stands out in every browser. */
@@ -293,14 +363,25 @@ fieldset {
   font-size: var(--small);
 }
 
-/* Always on a line of its own, so the sliders under it never move in the middle of a drag. */
-.line {
-  display: block;
+/* The team's own weights or not, and the button that makes them so. Under the panel, because it is only
+   there with an own team, and what it says can change as a slider moves. */
+.apply {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 10px;
+  font-size: var(--small);
+  line-height: 1.25;
 }
 
+.apply > button {
+  flex: none;
+}
+
+/* Room for the widest weight, so that a long name beside it doesn't wrap differently in a move. */
 .weight {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(5ch, auto);
   gap: 3px 8px;
   margin-top: 12px;
 }
@@ -419,6 +500,14 @@ td {
   text-anchor: middle;
 }
 
+/* Level with the other words in the row, and never into the bars or the next row, on paper too. */
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 28px;
+  white-space: nowrap;
+}
+
 .bar-0 {
   fill: var(--bar-a);
   stroke: var(--bar-a-edge);
@@ -487,6 +576,7 @@ td .swatch {
 /* A table too wide for the window scrolls by itself, not the whole page. Its box takes in the empty
    space at both sides, so less is cut off, and a focused name keeps its whole outline. */
 @media screen {
+  .money,
   .scrolls {
     padding-inline: 16px;
     margin-inline: -16px;
@@ -510,12 +600,6 @@ table {
   width: 100%;
   font-size: var(--small);
   border-collapse: collapse;
-}
-
-/* Equal columns, so the headings don't wrap differently as the figures change above the sliders. */
-.costs {
-  margin-top: 20px;
-  table-layout: fixed;
 }
 
 caption {
@@ -561,6 +645,19 @@ tfoot > tr > * {
 
 th:first-child {
   text-align: left;
+}
+
+/* Equal columns, so the headings don't wrap differently as the figures change above the sliders. Wide
+   enough for the longest amount there can be: --widest is its number of characters, and the commas and the
+   point are narrow ones. */
+.costs {
+  min-width: calc(4 * (var(--widest) * 0.9ch + 8px));
+  margin-top: 20px;
+  table-layout: fixed;
+}
+
+.costs td {
+  white-space: normal;
 }
 
 .costs tr + tr > *,
@@ -844,18 +941,13 @@ th:first-child {
     grid-column: 1;
     align-self: start;
     margin-top: -16px;
-  }
-}
-
-/* Only where all of them fit, or the last ones would stay out of reach until the page's end. An em here
-   is the reader's own text size, and the sliders are up to 25 high.
-   shortcut: a touch screen's are up to 58 pixels higher, so with large text the last can be cut off
-   there, ask for more height if anyone meets that
-   shortcut: 25 is for the sample's three sliders, work it out again once a team can have more (P2) */
-@media screen and (min-width: 900px) and (min-height: 26em) {
-  .weights {
+    /* In view while the page scrolls. Where they don't all fit in the window, they stop once the last one
+       is in it. --height is set in Compare.tsx.
+       shortcut: at the very end of the page, in a window lower than the panel, it ends with the table and
+       shifts when somebody there gets a line more or less in a move, hold the table's height if anyone
+       meets that */
     position: sticky;
-    top: 16px;
+    top: min(16px, calc(100vh - var(--height, 0px) - 16px));
   }
 }
 
@@ -903,7 +995,7 @@ th:first-child {
     grid-column: 1;
   }
 
-  .costs,
+  .money,
   .notice {
     grid-column: 2;
   }
@@ -915,21 +1007,29 @@ th:first-child {
     font-size: 15px;
   }
 
-  .result ul {
-    position: relative;
-  }
-
+  /* At the end of the reason's line instead, or under it where there is no room: the page is full. */
   .result .same {
-    float: none;
-    margin: 4px 0 0;
+    display: none;
   }
 
-  /* At the end of the reason's line, where there is one: the page is full. shortcut: a longer reason
-     than the sample's would print over it, check once a team can be entered (P2) */
-  .result .same:has(+ li p) {
-    position: absolute;
-    right: 0;
-    bottom: 0;
+  .why {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 12px;
+    justify-content: space-between;
+  }
+
+  .why::after {
+    content: attr(data-same);
+  }
+
+  /* An amount and its sign stay together. */
+  .one-line {
+    white-space: nowrap;
+  }
+
+  .one-line > span {
+    white-space: normal;
   }
 
   .result strong {
@@ -941,6 +1041,7 @@ th:first-child {
   .hint,
   .lead,
   .result ul,
+  .left-out,
   .notice,
   .rule,
   .volume,
@@ -964,7 +1065,9 @@ th:first-child {
     display: none;
   }
 
+  /* Only its text, or Chromium leaves it out of the table's heading on every page after the first. */
   .term {
+    display: contents;
     text-decoration: none;
   }
 
@@ -974,6 +1077,7 @@ th:first-child {
     max-width: none;
   }
 
+  .left-out,
   .notice {
     margin-top: 6px;
   }
@@ -999,6 +1103,26 @@ th:first-child {
   /* The signs already say it, and the page is full. */
   .payouts caption .hint {
     display: none;
+  }
+
+  /* An own team can have twice the sentences the sample has, and longer names. A little smaller, most fit
+     on one line, and so ten people on one page. */
+  main:has(.own) {
+    zoom: 0.88;
+  }
+
+  .own ~ .money .costs {
+    table-layout: auto;
+  }
+
+  /* A larger team takes more than one page. Nobody is cut in two, and the total comes once, at the end. */
+  figure,
+  .payouts tbody {
+    break-inside: avoid;
+  }
+
+  tfoot {
+    display: table-row-group;
   }
 
   caption {

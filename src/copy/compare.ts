@@ -1,5 +1,6 @@
 import {
   type Comparison,
+  type LeftOut,
   NEAR,
   type NearMiss,
   type PayRule,
@@ -19,6 +20,12 @@ const signedDollars = new Intl.NumberFormat('en-US', {
   currency: 'USD',
   signDisplay: 'exceptZero',
 })
+const compactDollars = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  notation: 'compact',
+  maximumSignificantDigits: 3,
+})
 
 export const money = (cents: number) => dollars.format(cents / 100)
 /** Without the cents when there are none. */
@@ -31,18 +38,23 @@ const figures = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 21 })
 // Plus 0, because a typed "-0" would keep its sign.
 export const figure = (value: number) => figures.format(value + 0).replace('-', '−')
 export const score = (units: number) => figure(units / SCORE_UNITS)
+/** Along the chart's scale, where a large amount has little room: $15K. */
+export const scaleMoney = (cents: number, mostCents: number) =>
+  mostCents < 1_000_000 ? shortMoney(cents) : compactDollars.format(cents / 100)
 export const weight = (units: number) => `${units / WEIGHT_UNITS}%`
 
 /** An actual payout is in the past: there is no rule that would pay it again. */
 export const pays = ({ type }: Plan) => (type === 'actual' ? 'paid' : 'pays')
 
-/** What a plan pays, in words. Nothing while its name, its measure or a figure is still missing. */
+/** What a plan pays, in words. Nothing while a name, a measure or a figure it needs is still missing. */
 export function planRule(plan: Plan, { measures, performers }: Scenario): Words {
   if (plan.name.trim() === '') return []
   const missingAny = (...typed: number[]) => !typed.every(Number.isFinite)
   if (plan.type === 'threshold') {
     const measure = measures.find(({ id }) => id === plan.measureId)
-    if (!measure || missingAny(plan.threshold, plan.payoutCents)) return []
+    if (!measure || measure.name.trim() === '') return []
+    const { baseline, goal } = measure
+    if (missingAny(plan.threshold, plan.payoutCents, baseline, goal) || baseline === goal) return []
     const [reaching, missing] = higherIsBetter(measure) ? ['more', 'below'] : ['less', 'above']
     return [
       `${plan.name} pays ${shortMoney(plan.payoutCents)} when ${measure.name} is ${figure(plan.threshold)} or ${reaching}, and nothing ${missing} that.`,
@@ -99,11 +111,32 @@ export const highScoreMark = (
 export const volumeWarning = (plans: readonly string[]) =>
   `${plans.join(' and ')} ${plans.length === 1 ? 'pays' : 'pay'} only for how much gets done, not how well. That can pull effort away from quality, though not always:`
 
-const largest = ([first, ...level]: readonly PersonComparison[]) => {
+/** A line of its own, in three parts. Where it is too long, the middle one, a name, is cut short. */
+export type NamedLine = readonly [before: string, name: string, after: string]
+
+const largest = (what: string, [first, ...level]: readonly PersonComparison[]): NamedLine => {
   const amount = change(first.difference)
   return level.length > 0
-    ? `${level.length + 1} people, ${amount} each`
-    : `${first.performer.name}, ${amount}`
+    ? [what, `${level.length + 1} people`, `, ${amount} each`]
+    : [what, first.performer.name, `, ${amount}`]
+}
+
+const list = new Intl.ListFormat('en-US')
+
+/** What is missing for people who are left out, with everyone it is missing for. */
+export function leftOutLines(leftOut: readonly LeftOut[]) {
+  const lines = new Map<string, string[]>()
+  for (const { performer, missing, unpaid } of leftOut) {
+    const names = (items: readonly { name: string }[]) => list.format(items.map(({ name }) => name))
+    const what = [
+      ...(missing.length > 0 ? [`no result for ${names(missing)}`] : []),
+      ...(unpaid.length > 0 ? [`no amount entered for ${names(unpaid)}`] : []),
+    ].join(', and ')
+    lines.set(what, [...(lines.get(what) ?? []), performer.name])
+  }
+  return [...lines].map(
+    ([what, names]) => `${what[0].toUpperCase()}${what.slice(1)}: ${list.format(names)}`,
+  )
 }
 
 /** What kind of plan it is, for someone who has never seen it. planRule says what it pays. */
@@ -136,8 +169,8 @@ export function largestLossReason(
   const rule = rules[1]
   const one = level.length === 0
   const way = outcome(rule)
-  const various: Words = ['Not all for the same reason']
-  if (level.some((person) => outcome(person.rules[1]) !== way)) return various
+  if (level.some((person) => outcome(person.rules[1]) !== way))
+    return ['Not all for the same reason']
 
   if (plan.type === 'actual') {
     return [one ? `Paid ${shortMoney(payouts[1])}, as entered` : 'Each was paid the amount entered']
@@ -159,7 +192,7 @@ export function largestLossReason(
       one ? `Result ${figure(rule.result.value)}: ${missing} pays $0` : `Results ${missing} pay $0`,
     ]
   }
-  if (plan.type !== 'scorecard') return various
+  if (plan.type !== 'scorecard') return null // never: the rule is the plan's own
 
   if (way === 'underMinimum') {
     const minimum = figure(plan.minScore ?? 0)
@@ -168,8 +201,8 @@ export function largestLossReason(
       : [['totalScore', 'Total scores'], ` under ${minimum} pay $0`]
   }
   const cents = performer.bonusOpportunityCents
-  if (level.some((person) => person.performer.bonusOpportunityCents !== cents)) return various
-  const bonus = shortMoney(cents)
+  const oneBonus = level.every((person) => person.performer.bonusOpportunityCents === cents)
+  const bonus = oneBonus ? shortMoney(cents) : 'each bonus'
   const cap = figure(plan.capPercent)
   if (level.every((person) => person.total === total)) {
     const percent = way === 'atCap' ? cap : score(total)
@@ -177,7 +210,7 @@ export function largestLossReason(
   }
   return way === 'atCap'
     ? [['totalScore', 'Total scores'], ` over ${cap}: ${cap}% of ${bonus}`]
-    : various
+    : ['Paid by each person’s ', ['totalScore', 'total score']]
 }
 
 export const compareCopy = {
@@ -198,8 +231,14 @@ export const compareCopy = {
   gain: (count: number) => (count === 1 ? '1 person gains' : `${count} people gain`),
   lose: (count: number) => (count === 1 ? '1 person loses' : `${count} people lose`),
   same: (count: number) => `${count} the same`,
-  largestGain: (people: readonly PersonComparison[]) => `Largest gain: ${largest(people)}`,
-  largestLoss: (people: readonly PersonComparison[]) => `Largest loss: ${largest(people)}`,
+  largestGain: (people: readonly PersonComparison[]) => largest('Largest gain: ', people),
+  largestLoss: (people: readonly PersonComparison[]) => largest('Largest loss: ', people),
+  leftOut: (count: number) =>
+    `${count === 1 ? '1 person is' : `${count} people are`} left out of both plans and their costs.`,
+  fillIn: 'Fill it in under People',
+  nobody: 'Nobody can be compared yet, because something is missing for everyone.',
+  noPeople: 'This team has no people yet.',
+  addPeople: 'Add them under People',
   hideNames: 'Hide names',
   numbered: (place: number) => `Person ${place}`,
   replay: (period: string) => `If ${period} repeated`,

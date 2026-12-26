@@ -85,7 +85,7 @@ const chartRows = (page: Page) =>
     const grid = [...chart.querySelectorAll('.grid')].map((line) => line.getBoundingClientRect().x)
     const dollar = (grid[grid.length - 1] - grid[0]) / 600
     return [...chart.querySelectorAll('.person')].map((person) => {
-      const name = person.querySelector('text')?.textContent
+      const name = person.querySelector('.name')?.textContent
       const difference = person.querySelector('.difference')?.textContent
       const zeros = [...person.querySelectorAll('.zero')].map((text) => text.textContent)
       const rects = [...person.querySelectorAll('rect')]
@@ -284,7 +284,8 @@ test('a phone shows the result first, and the chart before the sliders', async (
   await page.goto('/')
   await fontsReady(page)
   await expect(page.locator('.result')).toBeInViewport({ ratio: 1 })
-  await expect(page.locator('.costs')).toBeInViewport({ ratio: 1 })
+  // WebKit rounds the box around it down, by less than a pixel.
+  await expect(page.locator('.costs')).toBeInViewport({ ratio: 0.99 })
   const chart = await page.locator('.chart').boundingBox()
   const sliders = await page.locator('.weights').boundingBox()
   if (!chart || !sliders) throw new Error('The page has no chart or no sliders')

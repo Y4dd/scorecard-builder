@@ -137,12 +137,12 @@ It is for a laptop in an office by day, so it is light only.
 
 ## Layout
 
-- **Laptop (900px and wider):** at most 1040px of content. A 280px left column holds the result, then the sliders, which start just above the bars and stay in view while the right column scrolls, unless large text makes them taller than the window. On the right are the costs, the notice, the chart and the payout table. All ten people of the sample, the sliders and the total cost fit in a 1366 by 650 window, with 2px to spare: a new line in the left column has to replace another.
+- **Laptop (900px and wider):** at most 1040px of content. A 280px left column holds the result, then the sliders, which start just above the bars and stay in view while the right column scrolls. Where they are taller than the window, they stop once the last line under them is in it, and that place isn't worked out again while a slider moves. On the right are the costs, the notice, the chart and the payout table. All ten people of the sample, the sliders and the total cost fit in a 1366 by 650 window, with 2px to spare: a new line in the left column has to replace another.
 - **Narrower:** one column, in the order of the page's code: result, costs, notice, chart, sliders, table. The sliders sit right below the bars they change.
-- **Nothing above a slider changes height while it moves.** Text that can come and go with the weights, such as the volume warning, goes below the sliders.
+- **Nothing above a slider changes height while it moves.** Text that can come and go with the weights, such as the volume warning, goes below the sliders. What has to be above them keeps its height when it is empty: the largest gain, the largest loss and the biggest change have one line each, and the reason has two with an own team. Where such a line is too long, the name in it is cut short with an ellipsis, never the amount.
 - **Phone:** tables drop to 13px, and to 12px under 375px. The arrows beside the names hang in the page's margin. With wide text spacing, large text or the longest scores, the payout table scrolls sideways by itself, and its sentences stay in the window. The page doesn't.
 - **Spacing:** 28px above a section, 4px between a heading and its hint, 5px above and below a table row.
-- **Paper:** sheet color, header band and panels disappear, because browsers leave backgrounds out. Nothing may depend on one. Bars and squares are SVG, so they print. Controls are left out (`.screen-only`), and their values print as text. The result prints beside the costs and the notice, and the chart is drawn at 88%. The page is nearly full with ten people and five marks, so a new part must earn its space.
+- **Paper:** sheet color, header band and panels disappear, because browsers leave backgrounds out. Nothing may depend on one. Bars and squares are SVG, so they print. Controls are left out (`.screen-only`), and their values print as text. The result prints beside the costs and the notice, and the chart is drawn at 88%. The page is nearly full with ten people and five marks, so a new part must earn its space. An own team can have more and longer sentences, so everything prints at 88% and ten people still fit one page. A larger team takes more, with the table's headings on each and nobody cut in two.
 
 ## Elevation & Depth
 
@@ -187,8 +187,14 @@ On the sheet, no panel: a 2px rule above the first row and a 1px line between ro
 - **Remove** is a button at the end of each row, and always asks (Question). Its words say what goes with it. Then the focus goes to the Add button, because the button that had it is gone.
 - **Something that is still needed** can't be removed. The button stays, and the question is replaced by the reason, with a way to where it can be changed.
 
+### Left out
+Who can't be compared, right under the costs they aren't in: how many in bold, then what is missing and for whom, then a link to where it is filled in. It is one paragraph at the small size, because every line of it moves the chart down. When nobody can be compared, it takes the place of the whole comparison, with each part on its own line, and only "Hide names" and the notice stay.
+
+### Apply
+Only with an own team, under the total cost and outside the sliders' panel: a button and, beside it, whether the sliders' weights are the team's own. The words are always there. The button goes only while the team has a change that can't be saved, and the words then say so. With one measure there is no slider, no Reset and no Apply.
+
 ### Panel
-White, 1.5px ink border, 16px padding. Only for groups of controls. What the controls lead to sits on the sheet: the total cost is one small line right under the sliders' panel, each amount behind its plan's square, and it stays in view with them. Above the panel are two small lines: before a move, what to do; after one, whose pay it changed the most, from what to what, against the starting weights. They are always two lines, so the sliders never move.
+White, 1.5px ink border, 16px padding. Only for groups of controls. What the controls lead to sits on the sheet: the total cost is one small line right under the sliders' panel, each amount behind its plan's square, and it stays in view with them. Above the panel are two small lines: before a move, what to do; after one, whose pay it changed the most, from what to what, against the starting weights. They are always two lines, so the sliders never move. Several people level for it are counted, not named.
 
 ### Slider
 A box that fills with ink, like Plan B's bar: 14px track with a 1.5px border, and a white 14 by 28px handle with a 2px border. The handle turns pale blue under the pointer. The measure's name is above it on the left, its weight in bold on the right. It is 30px high, 44px on a touch screen, and moves by whole percents. High-contrast mode uses the browser's own slider, and draws the bars outlined and filled in its own two colors.
@@ -227,10 +233,10 @@ The last section, Licenses, links the notices file that the build writes.
 - **Mark:** a sentence under a person's figures, indented 16px, in the table's own size and color. It has no icon, color or bold, and says what was measured and what the rule is, never what the person is. What counts as a mark is explained once, in a hint below the table.
 - **A name is a button:** it opens that person's working. It looks like the text around it, with a small chevron before it that turns down when open, and an underline under the pointer. The whole of its cell can be pressed: 24px high or more, 44px on a touch screen. It isn't white, because it changes nothing.
 - **Working:** a row under the person's figures and marks, on the sheet, in the table's size. The reason for a loss comes first, then three numbered steps with bold headings, each result on the left and its sum on the right (under it on a phone). It doesn't print.
-- **Cost table:** the same table with equal columns, and no caption, because its first heading names it.
+- **Cost table:** the same table with equal columns, and no caption, because its first heading names it. It is always wide enough for the longest amount any weights can give, and scrolls sideways by itself where that is wider than the window.
 
 ### Chart
-Two 10px bars per person, 2px apart, on thin grid lines. Its key is a sentence per plan that says what the plan pays, with that plan's square hanging to the left. A payout of nothing has no bar, so the chart writes "$0" in its place. All text uses `currentColor`, because the accessibility engine doesn't check text inside an SVG.
+Two 10px bars per person, 2px apart, on thin grid lines. Its key is a sentence per plan that says what the plan pays, with that plan's square hanging to the left. A payout of nothing has no bar, so the chart writes "$0" in its place. The scale has two to four round steps ($0, $200, $400, $600), up to the first that covers the most either plan can pay, and is short from $10,000 on ($15K). It doesn't change as the sliders move. A name that would reach the bars ends in an ellipsis, because the table has all of it. All text uses `currentColor`, because the accessibility engine doesn't check text inside an SVG.
 
 ## Do's and Don'ts
 

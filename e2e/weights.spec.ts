@@ -34,7 +34,7 @@ async function expectMoved(page: Page, index: number, percent: number, list: 'so
     rows.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
   }
   await expect.poll(async () => (await readPayouts(page)).slice(0, -1)).toEqual(rows)
-  await expect(page.locator('.person > text:first-of-type')).toHaveText(rows.map((row) => row[0]))
+  await expect(page.locator('.person .name')).toHaveText(rows.map((row) => row[0]))
   await expect(page.locator('.cost')).toHaveText(
     `Total costPlan A ${money(costs[0])}Plan B ${money(costs[1])}`,
   )

@@ -1,5 +1,6 @@
-import { change, compareCopy, planRule, shortMoney } from '../copy/compare.ts'
+import { change, compareCopy, planRule, scaleMoney, shortMoney } from '../copy/compare.ts'
 import type { Comparison } from '../logic/compare.ts'
+import { scaleSteps } from '../logic/scale.ts'
 import type { Scenario } from '../types.ts'
 import { Swatch } from './Swatch.tsx'
 import { Explained } from './Term.tsx'
@@ -21,8 +22,6 @@ function zeros(payouts: readonly number[]): [label: string, y: number][] {
 }
 
 /** Two bars per person, in the order given. The table holds the same figures for screen readers. */
-// shortcut: a name longer than about 14 letters runs into the bars on a phone, wrap or shorten it once
-// people can be entered (P2)
 export function PayoutChart({
   scenario,
   period,
@@ -31,8 +30,8 @@ export function PayoutChart({
   mostCents,
 }: Comparison & { scenario: Scenario; period: string }) {
   const bottom = TOP + people.length * ROW
-  // shortcut: the scale is cut in thirds, which is round for the sample's $600; pick round steps in P2
-  const ticks = [0, 1 / 3, 2 / 3, 1]
+  const steps = scaleSteps(mostCents)
+  const end = steps[steps.length - 1] || 1 // nobody can be paid anything
   return (
     <figure>
       <figcaption>
@@ -54,26 +53,33 @@ export function PayoutChart({
         <text class="difference" x="100%" y={11}>
           {compareCopy.difference}
         </text>
-        {ticks.map((share) => (
-          <g key={share}>
-            <line class="grid" x1={across(share)} x2={across(share)} y1={TOP} y2={bottom} />
-            <text class="tick" x={across(share)} y={bottom + 15}>
-              {shortMoney(share * mostCents)}
+        {steps.map((cents) => (
+          <g key={cents}>
+            <line
+              class="grid"
+              x1={across(cents / end)}
+              x2={across(cents / end)}
+              y1={TOP}
+              y2={bottom}
+            />
+            <text class="tick" x={across(cents / end)} y={bottom + 15}>
+              {scaleMoney(cents, mostCents)}
             </text>
           </g>
         ))}
         {people.map(({ performer, payouts, difference }, row) => (
           <g key={performer.id} class="person">
-            <text x={0} y={TOP + row * ROW + 19}>
-              {performer.name}
-            </text>
+            {/* SVG text can't be cut short where the bars begin. */}
+            <foreignObject x={0} y={TOP + row * ROW} width={`${LEFT - 1}%`} height={ROW}>
+              <div class="name">{performer.name}</div>
+            </foreignObject>
             {payouts.map((cents, i) => (
               <rect
                 key={plans[i].id}
                 class={`bar-${i}`}
                 x={across(0)}
                 y={TOP + row * ROW + 4 + i * (BAR + 2)}
-                width={`${(WIDTH * cents) / (mostCents || 1)}%`}
+                width={`${(WIDTH * cents) / end}%`}
                 height={BAR}
               />
             ))}

@@ -11,6 +11,7 @@ import {
   compareCopy,
   highScoreMark,
   largestLossReason,
+  leftOutLines,
   money,
   nearMissMark,
   planRule,
@@ -169,7 +170,7 @@ test(`${TEAMS} made-up teams are compared and worded, before and after a move`, 
         compareCopy.table(period),
         ...all.plans.map((plan) => said(planRule(plan, team))),
         ...(volume.length > 0 ? [volumeWarning(volume)] : []),
-        biggest.length > 0 ? weightsCopy.changed(biggest) : '',
+        biggest.length > 0 ? weightsCopy.changed(biggest).join('') : '',
       ]
 
       assert.equal(people.length + leftOut.length, performers.length, of)
@@ -186,11 +187,21 @@ test(`${TEAMS} made-up teams are compared and worded, before and after a move`, 
 
       const why = said(largestLossReason(largestLosses, all.plans))
       assert.equal(why !== '', counts.lose > 0, of)
-      if (largestGains.length > 0) texts.push(compareCopy.largestGain(largestGains))
-      if (why) texts.push(compareCopy.largestLoss(largestLosses), why)
+      if (largestGains.length > 0) texts.push(compareCopy.largestGain(largestGains).join(''))
+      if (why) texts.push(compareCopy.largestLoss(largestLosses).join(''), why)
       count('several lose the most', largestLosses.length > 1)
       count('several change the most', biggest.length > 1)
-      for (const { reason } of leftOut) count(reason)
+      const lines = leftOutLines(leftOut)
+      texts.push(...lines)
+      for (const { performer, missing, unpaid } of leftOut) {
+        assert.ok(missing.length + unpaid.length > 0, of)
+        assert.ok(
+          lines.some((line) => line.includes(performer.name)),
+          of,
+        )
+        count('a result missing', missing.length > 0)
+        count('no actual payout', unpaid.length > 0)
+      }
 
       for (const person of people) {
         const reason = lossReason(person, all.plans, weights)
@@ -247,8 +258,8 @@ test(`${TEAMS} made-up teams are compared and worded, before and after a move`, 
     ...['higher', 'lower'].flatMap((way) =>
       ['short of the baseline', 'scored', 'capped'].map((one) => `${way} is better, ${one}`),
     ),
-    'incomplete',
-    'noActualPayout',
+    'a result missing',
+    'no actual payout',
     'nobody compared',
     'several lose the most',
     'several change the most',
