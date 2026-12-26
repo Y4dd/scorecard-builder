@@ -75,7 +75,7 @@ For every entry in `docs/evidence.md`, read the abstract at the source, and the 
 
 **Acceptance.** Automated: none. The reviewer opens at least five of the sources and compares them with the entries. Manual (the user): none.
 
-**Built:** `docs/evidence.md` now has one row per source with its own status, so P1-T6 can test against it: 29 checked (19 of them by abstract only) and 7 dropped. "Checked" means read at the publisher, a library, PubMed or the publisher's own Crossref record; a copy in a search index doesn't count. No rule lost its support; R5 is contested and its wording is limited to match. The scoring model is described as adapted from the objectives matrix, because the matrix scores current performance 3 out of 10 and this app scores the baseline 0. The checklist's feedback question changed to fit its source. Details are in `docs/decisions/phase-0.md`.
+**Built:** `docs/evidence.md` now has one row per source with its own status, so P1-T6 can test against it: 29 checked (18 of them by abstract only) and 7 dropped. "Checked" means read at the publisher, a library, PubMed or the publisher's own Crossref record; a copy in a search index doesn't count. No rule lost its support; R5 is contested and its wording is limited to match. The scoring model is described as adapted from the objective matrix, because the matrix, as the one source with its scale describes it, scores current performance 3 out of 10 and this app scores the baseline 0. The checklist's feedback question changed to fit its source. Details are in `docs/decisions/phase-0.md`.
 
 ---
 
