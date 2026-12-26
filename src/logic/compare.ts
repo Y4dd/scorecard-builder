@@ -1,7 +1,7 @@
 import type { Performer, Scenario } from '../types.ts'
-import { scorecardPayout, thresholdPayout } from './payout.ts'
-import { payoutCents, toScoreUnits, totalScore } from './rounding.ts'
-import { measureScore } from './score.ts'
+import { planPayout } from './payout.ts'
+import { payoutCents, toScoreUnits } from './rounding.ts'
+import { scorePerson } from './score.ts'
 
 export interface PersonComparison {
   performer: Performer
@@ -13,40 +13,50 @@ export interface PersonComparison {
   difference: number
 }
 
+/** Someone who can't be compared. Their payouts are in neither plan's total. */
+export interface LeftOut {
+  performer: Performer
+  /** Incomplete: a result is missing. Otherwise a compared plan has a blank actual payout for them. */
+  reason: 'incomplete' | 'noActualPayout'
+}
+
 /** Both plans' payouts for everyone, largest gain first. Weights are in the order of the measures. */
 export function compare(scenario: Scenario, weights: readonly number[]) {
   const { measures, performers, results, plans, comparePlanIds } = scenario
   const [first, second] = comparePlanIds.map((id) => found(plans.find((plan) => plan.id === id)))
 
-  const people = performers.map((performer): PersonComparison => {
-    // shortcut: a missing result throws, P1-T1 leaves Incomplete people out instead
-    const values = measures.map(
-      ({ id }) =>
-        found(results.find((r) => r.performerId === performer.id && r.measureId === id)).value,
-    )
-    const scores = values.map((value, i) => measureScore(value, measures[i]))
-    const total = totalScore(scores, weights)
-    const pays = (plan: typeof first) => {
-      if (plan.type === 'scorecard') return scorecardPayout(plan, performer, total)
-      const index = measures.findIndex((measure) => measure.id === plan.measureId)
-      return thresholdPayout(plan, found(measures[index]), values[index])
+  const people: PersonComparison[] = []
+  const leftOut: LeftOut[] = []
+  for (const performer of performers) {
+    const scored = scorePerson(measures, results, performer.id, weights)
+    if (scored.total === null) {
+      leftOut.push({ performer, reason: 'incomplete' })
+      continue
     }
-    const payouts: [number, number] = [pays(first), pays(second)]
-    return { performer, total, payouts, difference: payouts[1] - payouts[0] }
-  })
+    const before = planPayout(first, performer, scored)
+    const after = planPayout(second, performer, scored)
+    if (before === null || after === null) {
+      leftOut.push({ performer, reason: 'noActualPayout' })
+      continue
+    }
+    const difference = after - before
+    people.push({ performer, total: scored.total, payouts: [before, after], difference })
+  }
 
   const cost = (plan: 0 | 1) => people.reduce((sum, person) => sum + person.payouts[plan], 0)
-  const most = [first, second].flatMap((plan) =>
-    plan.type === 'threshold'
-      ? plan.payoutCents
-      : performers.map((p) => payoutCents(p.bonusOpportunityCents, toScoreUnits(plan.capPercent))),
-  )
+  const most = [first, second].flatMap((plan, i) => {
+    if (plan.type === 'threshold') return plan.payoutCents
+    if (plan.type === 'actual') return people.map((person) => person.payouts[i])
+    const cap = toScoreUnits(plan.capPercent)
+    return performers.map((p) => payoutCents(p.bonusOpportunityCents, cap))
+  })
   return {
     plans: [first, second] as const,
     people: people.sort((a, b) => b.difference - a.difference),
+    leftOut,
     costs: [cost(0), cost(1)] as const,
-    /** The most either plan can pay one person, so a chart's scale stays still while weights move. */
-    mostCents: Math.max(...most),
+    /** The most either plan pays or paid one person: a chart scale that stays put as weights move. */
+    mostCents: Math.max(0, ...most),
   }
 }
 

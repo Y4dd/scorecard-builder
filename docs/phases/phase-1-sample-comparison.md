@@ -27,12 +27,14 @@ Saving, data entry, CSV, editing plans or measures, and printing. The sliders' A
 
 **Order:** T1, then T2, then T3. T4, T5 and T6 build at once, since T3 leaves each its own file. Then T7, then T8. Check budget: 39 of 45 minutes.
 
-### P1-T1: Scores and payouts
+### P1-T1: Scores and payouts [done 2026-12-26]
 **Depends on:** P0-T1, P0-T4. **Model:** Sonnet.
 
 Extend the P0-T4 score and payout code into `src/logic/score.ts`, `payout.ts` and `validate.ts`, on the number model from P0-T1, for all three plan types. Rules: the specification's "Scoring and payout rules" as changed by `docs/decisions/kickoff.md`. That covers the derived direction, the 4-decimal total, the optional minimum, the cap rules, Incomplete people and blank actual payouts. A score also says whether the result was below baseline or capped.
 
 **Acceptance.** Automated: table-driven tests for every row of the kickoff sample, the specification's acceptance tests 1, 2, 4 to 9 and 11 with the reassigned names, the 120/60/4.2 case, a plan with no minimum, and each validation message. Manual (the user): none.
+
+**Built:** `scorePerson` gives each measure's score with whether it was below baseline or capped, and no total for an Incomplete person; below baseline is read from the result, because a result a hair under it rounds to a score of 0 either way. `compare()` lists Incomplete people and blank actual payouts in `leftOut` with the reason, which the screen doesn't show yet. `validate()` returns a code and what it is about, worded in `src/copy/validate.ts`. Besides the documented rules it refuses text that isn't a number, money that is negative or not whole cents, and a threshold with no measure, because each would stop or corrupt a comparison. The Measures screen's warnings are left to Phase 2. Nothing is saved yet, so the new plan type needs no migration.
 
 ### P1-T2: Comparing two plans
 **Depends on:** P1-T1. **Model:** Sonnet.

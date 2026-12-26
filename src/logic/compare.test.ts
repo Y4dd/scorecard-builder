@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sampleScenario } from '../data/sampleScenario.ts'
-import type { Scenario } from '../types.ts'
+import type { Plan, Scenario } from '../types.ts'
 import { compare } from './compare.ts'
 
 const start = sampleScenario.measures.map((measure) => measure.weightTenths)
@@ -65,4 +65,45 @@ test('a threshold pays someone exactly on it, whichever direction is better', ()
   assert.deepEqual(paidAt(112), higher)
   const lower = ['Priya Nair', 'Sam Okafor', 'Luis Ortega', 'Eva Lind', 'Alex Kim'] // Luis: 108
   assert.deepEqual(paidAt(108, { ...sampleScenario.measures[0], baseline: 120, goal: 80 }), lower)
+})
+
+test('someone with a missing result is left out of both plans and their costs', () => {
+  const results = sampleScenario.results.filter(
+    (r) => r.performerId !== 'tom' || r.measureId !== 'rating', // Plan A doesn't use the rating
+  )
+  const { people, leftOut, costs } = compare({ ...sampleScenario, results }, start)
+  assert.equal(people.length, 9)
+  assert.deepEqual(
+    leftOut.map((l) => [l.performer.name, l.reason]),
+    [['Tom Walsh', 'incomplete']],
+  )
+  assert.deepEqual(costs, [200_000, 237_250])
+})
+
+test('a blank actual payout leaves the person out only when that plan is compared', () => {
+  const [a, b] = sampleScenario.plans
+  const paid: Plan = {
+    id: 'last',
+    name: 'Last quarter',
+    type: 'actual',
+    payoutsCents: Object.fromEntries(
+      sampleScenario.performers.map((p) => [p.id, p.id === 'tom' ? null : 70_000]),
+    ),
+  }
+  const plans = [a, b, paid]
+  const against = compare({ ...sampleScenario, plans, comparePlanIds: ['last', b.id] }, start)
+  assert.deepEqual(
+    against.leftOut.map((l) => [l.performer.name, l.reason]),
+    [['Tom Walsh', 'noActualPayout']],
+  )
+  assert.deepEqual(against.costs, [630_000, 237_250])
+  assert.equal(against.mostCents, 70_000) // above the scorecard's $600
+  assert.equal(compare({ ...sampleScenario, plans }, start).people.length, 10)
+})
+
+test('with nobody to compare, the figures are zero', () => {
+  const paid: Plan = { id: 'last', name: 'Last quarter', type: 'actual', payoutsCents: {} }
+  const scenario: Scenario = { ...sampleScenario, plans: [paid], comparePlanIds: ['last', 'last'] }
+  const { people, costs, mostCents } = compare(scenario, start)
+  assert.deepEqual([people, costs, mostCents], [[], [0, 0], 0])
 })

@@ -27,6 +27,7 @@ export interface Performer {
   bonusOpportunityCents: number
 }
 
+/** A person without a row for a measure is missing that result. */
 export interface Result {
   performerId: string
   measureId: string
@@ -50,8 +51,16 @@ export interface ScorecardPlan {
   capPercent: number
 }
 
-// shortcut: no "actual payouts" plan yet, P1-T1 adds the type together with its payout code
-export type Plan = ThresholdPlan | ScorecardPlan
+/** What was really paid last period, typed in or imported. No rule to apply. */
+export interface ActualPlan {
+  id: string
+  name: string
+  type: 'actual'
+  /** By performer id. Null or absent means blank. */
+  payoutsCents: Record<string, number | null>
+}
+
+export type Plan = ThresholdPlan | ScorecardPlan | ActualPlan
 
 export interface Scenario {
   schemaVersion: number

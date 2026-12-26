@@ -24,6 +24,12 @@ test('a built scenario works in the app’s own code', () => {
   expect(costs).toEqual([20_000, 44_000])
 })
 
+test('a person built with a missing result is left out of the comparison', () => {
+  const { people, leftOut } = compare(buildScenario([['Ada Moss', 100, null, 4.7]]), weights)
+  expect(people).toEqual([])
+  expect(leftOut.map((l) => [l.performer.name, l.reason])).toEqual([['Ada Moss', 'incomplete']])
+})
+
 test('a result given as null is left out', () => {
   const { results } = buildScenario([['Ada Moss', 100, null, 4.7]])
   expect(results.map((result) => [result.measureId, result.value])).toEqual([
