@@ -5,6 +5,7 @@ import { Swatch } from '../components/Swatch.tsx'
 import { Term } from '../components/Term.tsx'
 import { Weights } from '../components/Weights.tsx'
 import { change, compareCopy, money, volumeWarning } from '../copy/compare.ts'
+import { workingCopy } from '../copy/working.ts'
 import { compare } from '../logic/compare.ts'
 import type { Weighting } from '../logic/weights.ts'
 import type { Scenario } from '../types.ts'
@@ -117,8 +118,8 @@ export function Compare({ scenario }: { scenario: Scenario }) {
       <table class={sortedBy === weighting ? 'payouts' : 'payouts held'}>
         <caption>
           {compareCopy.table}
-          <span class="hint" aria-hidden="true">
-            {compareCopy.swatches}
+          <span class="hint">
+            {workingCopy.hint} <span aria-hidden="true">{compareCopy.swatches}</span>
           </span>
         </caption>
         <thead>

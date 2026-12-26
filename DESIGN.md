@@ -177,6 +177,8 @@ The color of the text around it, always underlined.
 - The square after a difference is the bar of the plan that pays that person more (`src/components/Swatch.tsx`). The plus or minus sign always stays, so the square is hidden from screen readers.
 - Each person is a `tbody` of their own, so what belongs to them stays with their row.
 - **Mark:** a sentence under a person's figures, indented 16px, in the table's own size and color. It has no icon, color or bold, and says what was measured and what the rule is, never what the person is. What counts as a mark is explained once, in a hint below the table.
+- **A name is a button:** it opens that person's working. It looks like the text around it, with a small chevron before it that turns down when open, and an underline under the pointer. The whole of its cell can be pressed: 24px high or more, 44px on a touch screen. It isn't white, because it changes nothing.
+- **Working:** a row under the person's figures and marks, on the sheet, in the table's size. The reason for a loss comes first, then three numbered steps with bold headings, each result on the left and its sum on the right (under it on a phone). It doesn't print.
 - **Cost table:** the same table with equal columns, and no caption, because its first heading names it.
 
 ### Chart

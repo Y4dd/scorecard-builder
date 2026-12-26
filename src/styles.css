@@ -475,7 +475,110 @@ th:first-child {
   text-wrap: pretty;
 }
 
+/* The name opens the working. It is a name first, so it looks like the others in the table. */
+.payouts tbody th {
+  position: relative;
+}
+
+.payouts tbody th button {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  min-height: 0;
+  padding: 0;
+  font-size: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+/* All of the name's cell can be pressed. */
+.payouts tbody th button::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.payouts tbody th button:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media screen and (pointer: coarse) {
+  .payouts tbody th {
+    height: 44px;
+  }
+}
+
+.chevron {
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5px;
+}
+
+[aria-expanded="true"] .chevron {
+  transform: rotate(90deg);
+}
+
+.working td {
+  padding: 4px 4px 16px 18px;
+  text-align: left;
+  letter-spacing: normal;
+  white-space: normal;
+}
+
+.working td > div {
+  contain: inline-size;
+}
+
+.working strong {
+  font-weight: var(--strong);
+}
+
+.reason {
+  max-width: 75ch;
+  margin-bottom: 12px;
+}
+
+.reason strong {
+  display: block;
+}
+
+.working ol {
+  padding-left: 18px;
+  margin: 0;
+}
+
+.working li {
+  margin-bottom: 8px;
+}
+
+.sum {
+  display: grid;
+  grid-template-columns: 9fr 11fr;
+  column-gap: 16px;
+}
+
+.working .swatch {
+  margin: 0 4px 0 0;
+}
+
+.working .hint {
+  font-size: inherit;
+}
+
 @media (max-width: 480px) {
+  .sum {
+    display: block;
+    margin-top: 4px;
+  }
+
+  .sum > span {
+    display: block;
+  }
+
   table {
     font-size: 13px;
   }
@@ -485,7 +588,13 @@ th:first-child {
     padding-inline: 6px 0;
   }
 
-  th:first-child {
+  /* A row is as high as its button, and Timetable's would be under 24px. */
+  tbody th {
+    height: 24px;
+  }
+
+  th:first-child,
+  .working td {
     padding-left: 0;
   }
 }

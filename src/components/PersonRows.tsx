@@ -1,3 +1,4 @@
+import { useId, useState } from 'preact/hooks'
 import { change, highScoreMark, money, nearMissMark, score } from '../copy/compare.ts'
 import type { Comparison, PersonComparison } from '../logic/compare.ts'
 import { Swatch } from './Swatch.tsx'
@@ -24,10 +25,25 @@ export function PersonRows(props: PersonRowsProps) {
   const group = groups[Math.sign(difference) + 1]
   const marks = nearMisses.map((miss) => nearMissMark(miss, person, plans))
   if (highScorerWhoLoses) marks.push(highScoreMark(person, plans))
+  const [open, setOpen] = useState(false)
+  // Not the person's own id, which can come from their name, and names can be hidden.
+  const id = useId()
   return (
     <tbody class={group.name}>
       <tr>
-        <th scope="row">{performer.name}</th>
+        <th scope="row">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={open ? id : undefined}
+            onClick={() => setOpen(!open)}
+          >
+            <svg class="chevron screen-only" width="8" height="10" aria-hidden="true">
+              <path d="M2 1l4 4-4 4" />
+            </svg>
+            {performer.name}
+          </button>
+        </th>
         <td>{score(total)}</td>
         <td>{money(payouts[0])}</td>
         <td>{money(payouts[1])}</td>
@@ -43,7 +59,7 @@ export function PersonRows(props: PersonRowsProps) {
           </td>
         </tr>
       ))}
-      <Working {...props} />
+      {open && <Working {...props} id={id} />}
     </tbody>
   )
 }
