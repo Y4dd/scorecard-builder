@@ -3,6 +3,7 @@ import { SCORE_UNITS } from '../logic/rounding.ts'
 import { higherIsBetter } from '../logic/score.ts'
 import { WEIGHT_UNITS } from '../logic/weights.ts'
 import type { Plan, Scenario } from '../types.ts'
+import type { Words } from './terms.ts'
 
 // Every word on the Compare screen, and how its figures are written.
 
@@ -24,15 +25,26 @@ export const weight = (units: number) => `${units / WEIGHT_UNITS}%`
 /** What a plan pays, in words. */
 // shortcut: fits the sample, where higher is better, Plan B has a minimum, and there is at least one
 // person and one bonus for all. Word the other cases, and actual payouts, once a team can be entered (P2)
-export function planRule(plan: Plan, { measures, performers }: Scenario) {
+export function planRule(plan: Plan, { measures, performers }: Scenario): Words {
   if (plan.type === 'threshold') {
     const measure = measures.find(({ id }) => id === plan.measureId)
-    return `${plan.name} pays ${shortMoney(plan.payoutCents)} when ${measure?.name} is ${plan.threshold} or more, and nothing below that.`
+    return [
+      `${plan.name} pays ${shortMoney(plan.payoutCents)} when ${measure?.name} is ${plan.threshold} or more, and nothing below that.`,
+    ]
   }
   if (plan.type === 'scorecard') {
     const bonus = shortMoney(performers[0].bonusOpportunityCents)
-    return `${plan.name} pays a percentage of ${bonus} equal to the total score, up to ${plan.capPercent}%, and nothing below a score of ${plan.minScore}.`
+    return [
+      `${plan.name} pays the `,
+      ['totalScore', 'total score'],
+      ` as a percentage of ${bonus}, up to a ${plan.capPercent}% `,
+      ['cap', 'cap'],
+      ', and nothing below a ',
+      ['minimum', 'minimum'],
+      ` of ${plan.minScore}.`,
+    ]
   }
+  return []
 }
 
 // The marks state results and rules, never anything about the person.
@@ -83,7 +95,7 @@ export const compareCopy = {
   hideNames: 'Hide names',
   numbered: (place: number) => `Person ${place}`,
   replay: 'If last quarter repeated',
-  atGoal: 'If everyone is at goal',
+  atGoal: ['If everyone is at ', ['goal', 'goal']] satisfies Words,
   atMost: 'At most',
   noRule: 'No rule to apply',
   chart: 'Payout per person, if last quarter repeated',

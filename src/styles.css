@@ -94,6 +94,21 @@ main {
   margin: 0 auto;
 }
 
+/* Compare, while the sources are open. */
+main[hidden] {
+  display: none;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  max-width: 1072px;
+  padding: 0 16px 32px;
+  margin: 0 auto;
+  font-size: var(--small);
+}
+
 .hint {
   margin-top: 4px;
   font-size: var(--small);
@@ -109,6 +124,45 @@ main {
 a {
   color: inherit;
   text-underline-offset: 2px;
+}
+
+/* A word in a text that opens what it means. Dots, because it isn't a link and leads nowhere. */
+.term {
+  position: relative;
+  min-height: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  letter-spacing: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.explanation {
+  inset: auto 0 16px;
+  width: min(38ch, calc(100vw - 32px));
+  padding: 10px 12px;
+  margin: 0 auto;
+  font-size: var(--small);
+  color: var(--ink);
+  background: var(--ground);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+}
+
+/* Under its word, or above it where there is no room, and never off the side. A browser that can't do
+   this shows it at the bottom of the window. */
+@supports (position-area: bottom) {
+  .explanation {
+    inset: auto;
+    margin: 6px 16px;
+    position-area: bottom;
+    position-try-fallbacks: flip-block;
+  }
 }
 
 /* How many gain and lose is the largest text on the page: it is what the page is for. */
@@ -212,7 +266,7 @@ fieldset {
   justify-content: space-between;
 }
 
-.weights button {
+.top > button {
   min-height: 28px;
 }
 
@@ -299,8 +353,20 @@ td {
 }
 
 @media (pointer: coarse) {
+  /* Room for a finger around the word, without moving what is beside it. */
+  .term::after {
+    position: absolute;
+    inset: -12px -4px;
+    content: "";
+  }
+
+  /* Plan B's sentence can put one term right under another, so each keeps to its own line. */
+  .rule .term::after {
+    inset-block: 0;
+  }
+
   .weight input,
-  .weights button,
+  .top > button,
   select {
     height: 44px;
   }
@@ -380,6 +446,13 @@ td .swatch {
 
 .rule .swatch {
   margin: 0 6px 0 -18px;
+}
+
+/* Where the sentence takes more than one line, its dotted words need room between them to be pressed. */
+@media screen and (max-width: 899px) {
+  .rule {
+    line-height: 24px;
+  }
 }
 
 table {
@@ -569,6 +642,54 @@ th:first-child {
   font-size: inherit;
 }
 
+.sources h4 {
+  margin: 0;
+  font-weight: var(--strong);
+  line-height: 1.3;
+}
+
+.sources > p,
+.point > p {
+  max-width: 75ch;
+}
+
+.sources h2 {
+  margin: 12px 0;
+}
+
+.sources h2 ~ p {
+  margin-top: 8px;
+}
+
+.sources section {
+  padding-top: 20px;
+  margin-top: var(--gap);
+  border-top: var(--row-rule);
+}
+
+.sources h3 {
+  margin-bottom: 12px;
+}
+
+.point + .point {
+  margin-top: 20px;
+}
+
+.sources ul {
+  padding-left: 18px;
+  margin: 8px 0 0;
+}
+
+.sources li + li {
+  margin-top: 4px;
+}
+
+.citations {
+  margin-top: 4px;
+  font-size: var(--small);
+  color: var(--quiet);
+}
+
 @media (max-width: 480px) {
   .sum {
     display: block;
@@ -623,6 +744,16 @@ th:first-child {
 
   main > * {
     grid-column: 2;
+  }
+
+  main.sources {
+    display: block;
+  }
+
+  .sources section {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    column-gap: 40px;
   }
 
   .result {
@@ -753,6 +884,10 @@ th:first-child {
 
   .screen-only {
     display: none;
+  }
+
+  .term {
+    text-decoration: none;
   }
 
   .notice,

@@ -1,12 +1,11 @@
 import { lossReason, paySum, resultLine, scoreSum, totalSum, workingCopy } from '../copy/working.ts'
 import type { PersonRowsProps } from './PersonRows.tsx'
 import { Swatch } from './Swatch.tsx'
-import { Term } from './Term.tsx'
+import { Explained } from './Term.tsx'
 
 /** The steps behind one person's payouts, and the reason for a loss, as a row under theirs. */
 export function Working({ person, plans, weights, id }: PersonRowsProps & { id: string }) {
   const reason = lossReason(person, plans, weights)
-  const [before, baseline, after] = workingCopy.scoreStep
   return (
     <tr class="working screen-only" id={id}>
       <td colSpan={5}>
@@ -20,9 +19,7 @@ export function Working({ person, plans, weights, id }: PersonRowsProps & { id: 
           <ol>
             <li>
               <strong>
-                {before}
-                <Term id="baseline">{baseline}</Term>
-                {after}
+                <Explained words={workingCopy.scoreStep} />
               </strong>
               {person.scores.map((result) => (
                 <p key={result.measure.id} class="sum">

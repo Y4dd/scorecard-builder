@@ -2,6 +2,7 @@ import { change, compareCopy, planRule, shortMoney } from '../copy/compare.ts'
 import type { Comparison } from '../logic/compare.ts'
 import type { Scenario } from '../types.ts'
 import { Swatch } from './Swatch.tsx'
+import { Explained } from './Term.tsx'
 
 const ROW = 28
 const BAR = 10
@@ -38,7 +39,7 @@ export function PayoutChart({
         {plans.map((plan, i) => (
           <p key={plan.id} class="rule">
             <Swatch plan={i as 0 | 1} />
-            {planRule(plan, scenario)}
+            <Explained words={planRule(plan, scenario)} />
           </p>
         ))}
       </figcaption>

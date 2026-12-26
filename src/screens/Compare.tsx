@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks'
 import { PayoutChart } from '../components/PayoutChart.tsx'
 import { PersonRows } from '../components/PersonRows.tsx'
 import { Swatch } from '../components/Swatch.tsx'
-import { Term } from '../components/Term.tsx'
+import { Explained, Explanations, Term } from '../components/Term.tsx'
 import { Weights } from '../components/Weights.tsx'
 import { change, compareCopy, money, volumeWarning } from '../copy/compare.ts'
 import { workingCopy } from '../copy/working.ts'
@@ -60,7 +60,7 @@ export function Compare({ scenario }: { scenario: Scenario }) {
             <th scope="col">{compareCopy.cost}</th>
             <th scope="col">{compareCopy.replay}</th>
             <th scope="col">
-              <Term id="goal">{compareCopy.atGoal}</Term>
+              <Explained words={compareCopy.atGoal} />
             </th>
             <th scope="col">{compareCopy.atMost}</th>
           </tr>
@@ -159,6 +159,7 @@ export function Compare({ scenario }: { scenario: Scenario }) {
         </tfoot>
       </table>
       <p class="hint marks">{compareCopy.marks}</p>
+      <Explanations />
     </>
   )
 }

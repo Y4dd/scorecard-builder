@@ -2,6 +2,7 @@ import type { Comparison, PersonComparison } from '../logic/compare.ts'
 import { rawScore, toScoreUnits } from '../logic/rounding.ts'
 import { higherIsBetter, type ScoredResult } from '../logic/score.ts'
 import { money, score, weight } from './compare.ts'
+import type { Words } from './terms.ts'
 
 // The working behind a payout, and the reason for a loss. Both state results and rules, never anything
 // about the person. The sums show every figure that is used, as it is used, so they can be redone by hand
@@ -109,9 +110,12 @@ export function lossReason(person: PersonComparison, plans: Plans, weights: read
 }
 
 export const workingCopy = {
-  hint: 'Choose a name to see how the pay is worked out.',
-  // One sentence in three parts, because P1-T6 explains the word in the middle.
-  scoreStep: ['Score each result: 0 at the ', 'baseline', ', 100 at the goal'],
+  hint: 'Choose a name to see how the pay is worked out, or a dotted word to see what it means.',
+  scoreStep: [
+    'Score each result: 0 at the ',
+    ['baseline', 'baseline'],
+    ', 100 at the goal',
+  ] satisfies Words,
   totalStep: 'Multiply each score by its weight, and add them up',
   payStep: 'Apply each plan’s rule',
   rounding: 'Scores and the total are rounded to 4 decimals, and pay to the cent.',

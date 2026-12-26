@@ -21,7 +21,11 @@ test('every file loads, and nothing is asked of another address', async ({ page,
   await expect(page.getByRole('table').first()).toBeVisible()
   for (const slider of await page.getByRole('slider').all()) await slider.press('ArrowRight')
   for (const theme of themes) await chooseTheme(page, theme)
+  await page.locator('.term').first().click()
   await page.emulateMedia({ media: 'print' })
+  await page.emulateMedia({ media: 'screen' })
+  await page.goto('./#sources')
+  await expect(page.locator('main.sources')).toBeVisible()
   await page.waitForLoadState('networkidle')
 
   // The whole sub-path, not only the origin: the account's other Pages sites share the origin.

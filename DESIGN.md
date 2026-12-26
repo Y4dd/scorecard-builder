@@ -139,7 +139,7 @@ It is for a laptop in an office by day, so it is light only.
 
 ## Elevation & Depth
 
-Flat. No shadows and no layers: a panel is separated by its white fill and 1.5px ink border.
+Flat, with no shadows: a panel is separated by its white fill and 1.5px ink border. One thing lies over the page, a term's explanation, and its ink edge sets it apart.
 
 ## Shapes
 
@@ -170,6 +170,15 @@ A white 18px square with a 1.5px ink border and an ink tick, its label on the ri
 
 ### Link
 The color of the text around it, always underlined.
+
+### Term
+A word a newcomer may not know, with a dotted underline in the text's own color. It is a button without a button's look, because the solid underline is for links and white is for fields. It opens one or two sentences under the word, or above it where there is no room: on the sheet's color with a 1px ink edge, at the small size, at most 38 characters wide. Nothing on the page moves, one is open at a time, and a click elsewhere or Escape closes it. On a touch screen the word takes a tap up to 12px above and below it, except in Plan B's sentence, where terms can sit on neighboring lines and each keeps to its own line. In print it is plain text. The words are in `src/copy/terms.ts`; a text marks its terms with `Explained` (`src/components/Term.tsx`).
+
+### Footer
+Two links at the small size on the sheet, on every screen, not printed: the sources and the feedback address.
+
+### Sources page
+Running text on the sheet, at most 75 characters a line. On a laptop each section's heading is in the 280px left column and its text on the right, under a thin line. A point is a bold sentence, its text, then its support and sources at the small size in quiet ink.
 
 ### Table
 - Names left, figures right. A 2px rule under the headings and above the totals, 1px between rows.

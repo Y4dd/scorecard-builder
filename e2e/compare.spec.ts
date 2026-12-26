@@ -143,7 +143,7 @@ for (const [device, width, height] of [
       await expect(page.getByRole('note')).toBeVisible()
       await expect(page.locator('.rule')).toHaveText([
         'Plan A pays $500 when Tickets closed is 110 or more, and nothing below that.',
-        'Plan B pays a percentage of $500 equal to the total score, up to 120%, and nothing below a score of 50.',
+        'Plan B pays the total score as a percentage of $500, up to a 120% cap, and nothing below a minimum of 50.',
       ])
       await page.emulateMedia({ media: 'print' })
       await expect(page.getByRole('note')).toBeVisible()
@@ -208,13 +208,19 @@ for (const [device, width, height] of [
       browserName,
     }) => {
       await page.goto('/')
+      const term = (name: string) => page.locator('main').getByRole('button', { name, exact: true })
       const inOrder = [
         page.getByLabel(themeCopy.label),
+        term('goal'),
         page.getByLabel(compareCopy.hideNames),
+        term('total score'),
+        term('cap'),
+        term('minimum'),
+        term('Weights'),
         page.getByRole('button', { name: weightsCopy.reset }),
         ...(await page.getByRole('slider').all()),
         // Playwright's WebKit passes over links, with Tab and with Alt+Tab.
-        ...(browserName === 'webkit' ? [] : [page.getByRole('link')]),
+        ...(browserName === 'webkit' ? [] : [page.locator('.volume').getByRole('link')]),
       ]
       for (const control of inOrder) {
         await page.keyboard.press('Tab')
