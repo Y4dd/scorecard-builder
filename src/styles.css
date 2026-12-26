@@ -1,4 +1,4 @@
-/* The parts and where they go. How they look (type, color, spacing, sizes) is in themes/. */
+/* The parts and where they go. How they look (type, color, spacing, sizes) is in themes/form.css. */
 *,
 ::before,
 ::after {
@@ -12,7 +12,6 @@
 body {
   margin: 0;
   font: var(--text) / 1.45 var(--font);
-  font-stretch: var(--stretch);
   color: var(--ink);
   background: var(--ground);
 }
@@ -54,26 +53,20 @@ caption {
 
 header {
   display: flex;
-  gap: 8px 16px;
   align-items: center;
-  justify-content: space-between;
   padding: 10px max(16px, calc((100% - 1040px) / 2));
   color: var(--header-ink);
   background: var(--header);
-  border-bottom: var(--header-rule);
+}
+
+@media screen {
+  header {
+    min-height: 56px;
+  }
 }
 
 header :focus-visible {
   outline-color: var(--header-ink);
-}
-
-header div {
-  white-space: nowrap;
-}
-
-header label {
-  margin-right: 8px;
-  font-size: var(--small);
 }
 
 select,
@@ -190,7 +183,7 @@ a {
   margin-top: 4px;
 }
 
-/* Beside the count who lose, or above it in a theme whose numbers leave no room. */
+/* Beside the count who lose, or above it where there is no room. */
 .result .same {
   float: right;
   margin: 14px 0 0 8px;
@@ -400,6 +393,12 @@ td {
   }
 }
 
+@media screen and (pointer: coarse) {
+  header {
+    min-height: 64px;
+  }
+}
+
 .chart {
   display: block;
   margin-top: 8px;
@@ -566,12 +565,6 @@ th:first-child {
 .costs tr + tr > *,
 .payouts tbody + tbody > tr:first-child > * {
   border-top: var(--row-rule);
-}
-
-/* A person has a tbody of their own: the caption and the head come first, so theirs start odd. */
-.costs tr:nth-child(even),
-.payouts tbody:nth-child(even) {
-  background: var(--band);
 }
 
 /* Where the people who gain end, and where the people who lose begin. */
@@ -763,18 +756,12 @@ th:first-child {
   /* The arrows hang in the page's margin, or total scores with four decimals push the last amounts out of
      the window.
      shortcut: at 320 pixels in Form, the table still scrolls after most moves. The squares are then out of
-     the window, and with a score of 100 or more with four decimals, so is the amounts' last digit. That
-     digit goes in Plain too where text is drawn wider, as by Chromium on Linux. Make the page's margin
-     smaller there if anyone meets that */
+     the window, and with a score of 100 or more with four decimals, so is the amounts' last digit. Make
+     the page's margin smaller there if anyone meets that */
   .payouts tbody th button {
     gap: 4px;
     margin-left: -12px;
     outline-offset: 1px;
-  }
-
-  /* A row is as high as its button, and Timetable's would be under 24px. */
-  tbody th {
-    height: 24px;
   }
 
   th:first-child,
@@ -884,9 +871,7 @@ th:first-child {
   /* Browsers leave backgrounds out unless asked, so nothing on paper may depend on one. */
   body,
   header,
-  fieldset,
-  tr,
-  tbody {
+  fieldset {
     color: var(--ink);
     background: none;
   }

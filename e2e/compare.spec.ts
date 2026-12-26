@@ -1,10 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { expect, type Page, test } from '@playwright/test'
 import { compareCopy } from '../src/copy/compare.ts'
-import { themeCopy } from '../src/copy/theme.ts'
 import { weightsCopy } from '../src/copy/weights.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
-import { chooseTheme, moveSlider, readCosts, readMarks, readPayouts, themes } from './helpers.ts'
+import { fontsReady, moveSlider, readCosts, readMarks, readPayouts } from './helpers.ts'
 
 // Worked out outside the app: the table in docs/decisions/kickoff.md, then the same sums at 50/25/25.
 const AT_START = [
@@ -210,7 +209,6 @@ for (const [device, width, height] of [
       await page.goto('/')
       const term = (name: string) => page.locator('main').getByRole('button', { name, exact: true })
       const inOrder = [
-        page.getByLabel(themeCopy.label),
         page.locator('.result .term'),
         term('goal'),
         page.getByLabel(compareCopy.hideNames),
@@ -278,47 +276,43 @@ test('a plan that pays only for volume says so, with its study', async ({ page }
   expect(await sliders.first().boundingBox(), 'the sliders stay where they are').toEqual(before)
 })
 
-for (const theme of themes) {
-  test(`${theme}: a phone shows the result first, and the chart before the sliders`, async ({
-    page,
-  }) => {
-    // Assumed: what a phone's browser leaves of a screen 844 pixels high.
-    await page.setViewportSize({ width: 390, height: 664 })
-    await page.goto('/')
-    await chooseTheme(page, theme)
-    await expect(page.locator('.result')).toBeInViewport({ ratio: 1 })
-    await expect(page.locator('.costs')).toBeInViewport({ ratio: 1 })
-    const chart = await page.locator('.chart').boundingBox()
-    const sliders = await page.locator('.weights').boundingBox()
-    if (!chart || !sliders) throw new Error('The page has no chart or no sliders')
-    expect(sliders.y).toBeGreaterThan(chart.y + chart.height)
-  })
+test('a phone shows the result first, and the chart before the sliders', async ({ page }) => {
+  // Assumed: what a phone's browser leaves of a screen 844 pixels high.
+  await page.setViewportSize({ width: 390, height: 664 })
+  await page.goto('/')
+  await fontsReady(page)
+  await expect(page.locator('.result')).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.costs')).toBeInViewport({ ratio: 1 })
+  const chart = await page.locator('.chart').boundingBox()
+  const sliders = await page.locator('.weights').boundingBox()
+  if (!chart || !sliders) throw new Error('The page has no chart or no sliders')
+  expect(sliders.y).toBeGreaterThan(chart.y + chart.height)
+})
 
-  test(`${theme}: a slider move redraws every payout quickly`, async ({ page, browserName }) => {
-    await page.goto('/')
-    await chooseTheme(page, theme)
-    // Timed inside the page, from the slider's event to just after the next frame is drawn.
-    const times = await page.evaluate(async () => {
-      const slider = document.querySelector<HTMLInputElement>('input[type=range]')
-      const cost = document.querySelector('tfoot td:nth-child(4)')
-      if (!slider || !cost) throw new Error('The page has no slider or no total cost')
-      const taken: number[] = []
-      for (let i = 0; i < 30; i++) {
-        const before = cost.textContent
-        const start = performance.now()
-        slider.value = String(410 + i * 10)
-        slider.dispatchEvent(new Event('input', { bubbles: true }))
-        await new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
-        taken.push(performance.now() - start)
-        if (cost.textContent === before) throw new Error(`Move ${i} changed nothing`)
-      }
-      return taken.sort((a, b) => a - b)
-    })
-    const [median, slowest] = [times[15], times[29]]
-    console.log(
-      `${browserName}, ${theme}: slider move ${median.toFixed(1)} ms, slowest ${slowest.toFixed(1)} ms`,
-    )
-    // The target is 100 ms (docs/decisions/phase-0.md, P0-T4). The limit is loose so CI doesn't flake.
-    expect(median).toBeLessThan(500)
+test('a slider move redraws every payout quickly', async ({ page, browserName }) => {
+  await page.goto('/')
+  await fontsReady(page)
+  // Timed inside the page, from the slider's event to just after the next frame is drawn.
+  const times = await page.evaluate(async () => {
+    const slider = document.querySelector<HTMLInputElement>('input[type=range]')
+    const cost = document.querySelector('tfoot td:nth-child(4)')
+    if (!slider || !cost) throw new Error('The page has no slider or no total cost')
+    const taken: number[] = []
+    for (let i = 0; i < 30; i++) {
+      const before = cost.textContent
+      const start = performance.now()
+      slider.value = String(410 + i * 10)
+      slider.dispatchEvent(new Event('input', { bubbles: true }))
+      await new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
+      taken.push(performance.now() - start)
+      if (cost.textContent === before) throw new Error(`Move ${i} changed nothing`)
+    }
+    return taken.sort((a, b) => a - b)
   })
-}
+  const [median, slowest] = [times[15], times[29]]
+  console.log(
+    `${browserName}: slider move ${median.toFixed(1)} ms, slowest ${slowest.toFixed(1)} ms`,
+  )
+  // The target is 100 ms (docs/decisions/phase-0.md, P0-T4). The limit is loose so CI doesn't flake.
+  expect(median).toBeLessThan(500)
+})

@@ -1,15 +1,11 @@
 import { render } from 'preact'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { ThemeMenu } from './components/ThemeMenu.tsx'
 import { appName, footerCopy } from './copy/app.ts'
 import { sampleScenario } from './data/sampleScenario.ts'
 import { Compare } from './screens/Compare.tsx'
 import { Sources } from './screens/Sources.tsx'
 import './styles.css'
 import './themes/form.css'
-import './themes/plain.css'
-import './themes/timetable.css'
-import './themes/yearbook.css'
 
 const SOURCES = '#sources'
 
@@ -58,7 +54,6 @@ function App() {
         <h1 ref={top} tabIndex={-1}>
           {appName}
         </h1>
-        <ThemeMenu />
       </header>
       {/* Hidden, not removed, so coming back finds the sliders and the opened people as they were. */}
       <main hidden={atSources}>

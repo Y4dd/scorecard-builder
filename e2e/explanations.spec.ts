@@ -1,7 +1,7 @@
 // The words a newcomer may not know, and what opens when they are chosen.
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { termCopy } from '../src/copy/terms.ts'
-import { accessibilityProblems, chooseTheme, themes } from './helpers.ts'
+import { accessibilityProblems, fontsReady } from './helpers.ts'
 
 const TERMS = Object.entries(termCopy)
 const opened = (page: Page) => page.locator('.explanation:popover-open')
@@ -26,7 +26,7 @@ const places = (page: Page) =>
 test('the keyboard reaches every term, opens what it means and closes it', async ({ page }) => {
   await openPage(page)
   await expect(opened(page)).toHaveCount(0)
-  await page.getByRole('combobox').focus()
+  await page.getByRole('heading', { level: 1 }).focus()
   const reached = new Set<string>()
   // More presses than there are controls, so it ends when a term can't be reached.
   for (let i = 0; i < 40 && reached.size < TERMS.length; i++) {
@@ -123,23 +123,21 @@ test('an open explanation isn’t printed, and its word looks like the others on
   await expect(term(page, 'goal')).toHaveCSS('text-decoration-line', 'none')
 })
 
-for (const theme of themes) {
-  test(`${theme}: the engine finds nothing wrong with an explanation open`, async ({ page }) => {
-    await openPage(page)
-    await chooseTheme(page, theme)
-    await term(page, 'goal').click()
-    const colors = () =>
-      page.evaluate(() =>
-        [document.body, document.querySelector('.explanation') as Element].map(
-          (el) => getComputedStyle(el).backgroundColor,
-        ),
-      )
-    const [sheet, explanation] = await colors()
-    expect(explanation, 'white is only for what can be changed').toBe(sheet)
-    await expect(opened(page)).toHaveCSS('border-top-width', '1px')
-    expect(await accessibilityProblems(page)).toEqual([])
-  })
-}
+test('the engine finds nothing wrong with an explanation open', async ({ page }) => {
+  await openPage(page)
+  await fontsReady(page)
+  await term(page, 'goal').click()
+  const colors = () =>
+    page.evaluate(() =>
+      [document.body, document.querySelector('.explanation') as Element].map(
+        (el) => getComputedStyle(el).backgroundColor,
+      ),
+    )
+  const [sheet, explanation] = await colors()
+  expect(explanation, 'white is only for what can be changed').toBe(sheet)
+  await expect(opened(page)).toHaveCSS('border-top-width', '1px')
+  expect(await accessibilityProblems(page)).toEqual([])
+})
 
 test.describe('by touch', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 664 } })

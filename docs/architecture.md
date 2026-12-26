@@ -14,7 +14,7 @@ Versions are pinned exactly. "Checked" means the license was read from the libra
 | Chart | None: our own SVG plus the data table | Ten paired bars are simple. Recharts brings 41 packages and needs React. Proved in P0-T4 | - |
 | CSV | Papa Parse 5.7.2, @types/papaparse 5.5.3 | Handles quotes and delimiters. Column errors are our code | MIT, checked |
 | Saved-data and file validation | Valibot 1.6.0 | No dependencies; errors name the field | MIT, checked |
-| Font | Public Sans through @fontsource-variable/public-sans 5.3.1, self-hosted | No request to another origin. It belongs to the theme P0-T7 recommends. Until the user picks a theme, the other candidates' fonts are installed too: Inter 5.3.2, Archivo 5.3.1 and Source Serif 4 5.3.2, all from @fontsource-variable | OFL-1.1, checked |
+| Font | Public Sans through @fontsource-variable/public-sans 5.3.1, self-hosted | No request to another origin. It belongs to Form, the app's theme | OFL-1.1, checked |
 | Routing, storage, sliders, print | The platform: URL hash, localStorage, range inputs, print CSS | No library needed | - |
 | Unit tests | `node --test` on Node 26.8.1, @types/node 26.6.12 | Runs `.ts` files directly, but not `.tsx`, so screens are tested end to end | - |
 | End to end | @playwright/test 1.66.1 | Chromium, Firefox and WebKit. Playwright makes PDFs in Chromium and Edge only; the Firefox print test drives Firefox over WebDriver BiDi (P0-T4) | Apache-2.0, checked |
@@ -34,7 +34,7 @@ src/
   screens/     Compare (opens first), Measures, People and data, Plans, Scores, Summary, Sources
   components/  editable table, weight slider, payout chart, payout working
   styles.css   layout and parts, using the variables a theme sets
-  themes/      one file per theme: every color, font and size (one is left after the user's pick)
+  themes/      form.css: every color, font and size
 e2e/           Playwright specs, helpers and fixtures
 ```
 

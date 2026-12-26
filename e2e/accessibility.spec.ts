@@ -1,15 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { accessibilityProblems, chooseTheme, themes } from './helpers.ts'
+import { accessibilityProblems, fontsReady } from './helpers.ts'
 
-for (const theme of themes) {
-  for (const width of [1280, 375]) {
-    test(`${theme}: the engine finds nothing wrong at ${width} pixels wide`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 812 })
-      await page.goto('./')
-      await chooseTheme(page, theme)
-      expect(await accessibilityProblems(page)).toEqual([])
-    })
-  }
+for (const width of [1280, 375]) {
+  test(`the engine finds nothing wrong at ${width} pixels wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 })
+    await page.goto('./')
+    await fontsReady(page)
+    expect(await accessibilityProblems(page)).toEqual([])
+  })
 }
 
 test('in high contrast, every slider still shows its track', async ({

@@ -3,7 +3,6 @@
 
 :root {
   --font: "Public Sans Variable", system-ui, sans-serif;
-  --stretch: normal;
   --text: 1rem;
   --small: 0.875rem;
   --h1: 1.125rem;
@@ -22,7 +21,6 @@
 
   --header: #10243f;
   --header-ink: #fff;
-  --header-rule: 0;
 
   --panel: #fff;
   --panel-edge: 1.5px solid #10243f;
@@ -33,7 +31,6 @@
   --row-rule: 1px solid #9db4c8;
   --head-rule: 2px solid #10243f;
   --group-rule: 1.5px solid #10243f;
-  --band: transparent;
 
   --bar-a: #d9e8f3;
   --bar-a-edge: #10243f;

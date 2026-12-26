@@ -5,7 +5,7 @@ import { appName, footerCopy } from '../src/copy/app.ts'
 import { compareCopy } from '../src/copy/compare.ts'
 import { freeCopies, type SourceId, sources, sourcesCopy } from '../src/copy/sources.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
-import { accessibilityProblems, chooseTheme, moveSlider, readPayouts, themes } from './helpers.ts'
+import { accessibilityProblems, fontsReady, moveSlider, readPayouts } from './helpers.ts'
 
 const heading = (page: Page) => page.getByRole('heading', { name: sourcesCopy.title })
 const link = (page: Page, name: string) => page.locator('footer').getByRole('link', { name })
@@ -130,19 +130,15 @@ test('the feedback link carries nothing about the team', async ({ page, baseURL 
   expect(JSON.stringify(await request.allHeaders())).not.toMatch(new RegExp(names.join('|')))
 })
 
-for (const theme of themes) {
-  test(`${theme}: the sources page has nothing wrong and nothing off the side`, async ({
-    page,
-  }) => {
-    await page.goto('./#sources')
-    await chooseTheme(page, theme)
-    for (const width of [1280, 360]) {
-      await page.setViewportSize({ width, height: 812 })
-      const wide = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      )
-      expect(wide).toBe(0)
-      expect(await accessibilityProblems(page)).toEqual([])
-    }
-  })
-}
+test('the sources page has nothing wrong and nothing off the side', async ({ page }) => {
+  await page.goto('./#sources')
+  await fontsReady(page)
+  for (const width of [1280, 360]) {
+    await page.setViewportSize({ width, height: 812 })
+    const wide = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+    expect(wide).toBe(0)
+    expect(await accessibilityProblems(page)).toEqual([])
+  }
+})

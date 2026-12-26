@@ -7,7 +7,7 @@ import { weightsCopy } from '../src/copy/weights.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
 import { compare } from '../src/logic/compare.ts'
 import { moveWeight, WEIGHT_UNITS } from '../src/logic/weights.ts'
-import { chooseTheme, moveSlider, readPayouts, themes } from './helpers.ts'
+import { fontsReady, moveSlider, readPayouts } from './helpers.ts'
 
 const { measures } = sampleScenario
 const START = measures.map((measure) => measure.weightTenths)
@@ -463,39 +463,35 @@ test('the panel says what the weights changed the most, against the start', asyn
   await page.mouse.up()
 })
 
-for (const theme of themes) {
-  test(`${theme}: whatever the weights, the texts above the sliders never move them`, async ({
-    page,
-  }) => {
-    await page.goto('/')
-    await chooseTheme(page, theme)
-    for (const width of [1366, 700, 390, 340]) {
-      await page.setViewportSize({ width, height: 700 })
-      const places = await page.evaluate(async () => {
-        const sliders = [...document.querySelectorAll<HTMLInputElement>('input[type=range]')]
-        const reset = document.querySelector<HTMLButtonElement>('.top > button')
-        const seen = new Set<string>()
-        const look = async () => {
-          await new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
-          const tops = sliders.map((el) => Math.round(el.getBoundingClientRect().top + scrollY))
-          seen.add(tops.join())
-        }
-        await look()
-        for (const slider of sliders) {
-          for (let units = 0; units <= 1000; units += 70) {
-            slider.value = String(units)
-            slider.dispatchEvent(new Event('input', { bubbles: true }))
-            await look()
-          }
-          reset?.click()
+test('whatever the weights, the texts above the sliders never move them', async ({ page }) => {
+  await page.goto('/')
+  await fontsReady(page)
+  for (const width of [1366, 700, 390, 340]) {
+    await page.setViewportSize({ width, height: 700 })
+    const places = await page.evaluate(async () => {
+      const sliders = [...document.querySelectorAll<HTMLInputElement>('input[type=range]')]
+      const reset = document.querySelector<HTMLButtonElement>('.top > button')
+      const seen = new Set<string>()
+      const look = async () => {
+        await new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
+        const tops = sliders.map((el) => Math.round(el.getBoundingClientRect().top + scrollY))
+        seen.add(tops.join())
+      }
+      await look()
+      for (const slider of sliders) {
+        for (let units = 0; units <= 1000; units += 70) {
+          slider.value = String(units)
+          slider.dispatchEvent(new Event('input', { bubbles: true }))
           await look()
         }
-        return [...seen]
-      })
-      expect(places, `where the sliders were at ${width}`).toHaveLength(1)
-    }
-  })
-}
+        reset?.click()
+        await look()
+      }
+      return [...seen]
+    })
+    expect(places, `where the sliders were at ${width}`).toHaveLength(1)
+  }
+})
 
 test('a screen reader hears that the sliders are weights', async ({ page }) => {
   await page.goto('/')

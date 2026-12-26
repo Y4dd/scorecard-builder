@@ -75,7 +75,7 @@ components:
 
 # Design System: Scorecard Builder
 
-**Status (P0-T7, 2026-12-26):** written from **Form**, the recommended one of four candidates, so later tasks don't wait. The user's pick updates this file. Until then the other three are in `src/themes/`, and the Theme menu shows them.
+**Status (2026-12-26):** **Form** is the app's only theme. It was the recommended one of four candidates (P0-T7). The other three and their menu are in git at d5456ba.
 
 The app's values are in `src/themes/form.css`, and `src/styles.css` uses them. If this file and the CSS differ, the CSS is right: correct this file.
 
@@ -130,10 +130,10 @@ It is for a laptop in an office by day, so it is light only.
 
 ## Layout
 
-- **Laptop (900px and wider):** at most 1040px of content. A 280px left column holds the result, then the sliders, which start just above the bars and stay in view while the right column scrolls, unless large text makes them taller than the window. On the right are the costs, the notice, the chart and the payout table. In Form, all ten people of the sample, the sliders and the total cost fit in a 1366 by 650 window, with 2px to spare: a new line in the left column has to replace another.
+- **Laptop (900px and wider):** at most 1040px of content. A 280px left column holds the result, then the sliders, which start just above the bars and stay in view while the right column scrolls, unless large text makes them taller than the window. On the right are the costs, the notice, the chart and the payout table. All ten people of the sample, the sliders and the total cost fit in a 1366 by 650 window, with 2px to spare: a new line in the left column has to replace another.
 - **Narrower:** one column, in the order of the page's code: result, costs, notice, chart, sliders, table. The sliders sit right below the bars they change.
 - **Nothing above a slider changes height while it moves.** Text that can come and go with the weights, such as the volume warning, goes below the sliders.
-- **Phone:** tables drop to 13px, and to 12px under 375px. The arrows beside the names hang in the page's margin. With wide text spacing, large text or the longest scores, the payout table scrolls sideways by itself, and its sentences stay in the window. The page doesn't, apart from the Theme menu with the first two.
+- **Phone:** tables drop to 13px, and to 12px under 375px. The arrows beside the names hang in the page's margin. With wide text spacing, large text or the longest scores, the payout table scrolls sideways by itself, and its sentences stay in the window. The page doesn't.
 - **Spacing:** 28px above a section, 4px between a heading and its hint, 5px above and below a table row.
 - **Paper:** sheet color, header band and panels disappear, because browsers leave backgrounds out. Nothing may depend on one. Bars and squares are SVG, so they print. Controls are left out (`.screen-only`), and their values print as text. The result prints beside the costs and the notice, and the chart is drawn at 88%. The page is nearly full with ten people and five marks, so a new part must earn its space.
 
@@ -151,7 +151,7 @@ Square corners everywhere. Borders are ink, 1.5px or 2px. Lines inside data are 
 On the sheet, first on the page: the team, a sentence saying what kind of plan replaces which, then the count who gain and the count who lose as titles, each with its largest change under it at the small size. Several who are level are counted, never one of them named. Under the largest loss, one line says why. How many get the same stands small beside the count who lose, or above it where there is no room.
 
 ### Header
-Ink band across the page, the app's name on the left. Focus outlines inside it are white.
+Ink band across the page, the app's name on the left, 56px high (64px on a touch screen). Focus outlines inside it are white.
 
 ### Panel
 White, 1.5px ink border, 16px padding. Only for groups of controls. What the controls lead to sits on the sheet: the total cost is one small line right under the sliders' panel, each amount behind its plan's square, and it stays in view with them. Above the panel are two small lines: before a move, what to do; after one, whose pay it changed the most, from what to what, against the starting weights. They are always two lines, so the sliders never move.
@@ -173,6 +173,9 @@ The color of the text around it, always underlined.
 
 ### Term
 A word a newcomer may not know, with a dotted underline in the text's own color. It is a button without a button's look, because the solid underline is for links and white is for fields. It opens one or two sentences under the word, or above it where there is no room: on the sheet's color with a 1px ink edge, at the small size, at most 38 characters wide. Nothing on the page moves, one is open at a time, and a click elsewhere or Escape closes it. On a touch screen the word takes a tap up to 12px above and below it, except in Plan B's sentence, where terms can sit on neighboring lines and each keeps to its own line. In print it is plain text. The words are in `src/copy/terms.ts`; a text marks its terms with `Explained` (`src/components/Term.tsx`).
+
+### Site icon
+The sign for the two plans: an empty square beside a filled one, Form Ink on white (`public/favicon.svg`).
 
 ### Footer
 Two links at the small size on the sheet, on every screen, not printed: the sources and the feedback address.
@@ -200,7 +203,7 @@ Text fields, editable cells and errors. The first task that needs one designs it
 
 ### Do:
 - **Do** read every color, size and space from the variables in `src/themes/form.css`.
-- **Do** keep 4.5:1 contrast for text and 3:1 for bars, controls and focus outlines. `e2e/accessibility.spec.ts` and `e2e/themes.spec.ts` check them.
+- **Do** keep 4.5:1 contrast for text and 3:1 for bars, controls and focus outlines. `e2e/accessibility.spec.ts` and `e2e/contrast.spec.ts` check them.
 - **Do** say in words anything a mark or a color says.
 - **Do** check a new part on paper.
 

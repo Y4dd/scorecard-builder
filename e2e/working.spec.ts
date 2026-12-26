@@ -4,7 +4,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { compareCopy } from '../src/copy/compare.ts'
 import { workingCopy } from '../src/copy/working.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
-import { accessibilityProblems, chooseTheme, moveSlider, readPayouts, themes } from './helpers.ts'
+import { accessibilityProblems, fontsReady, moveSlider, readPayouts } from './helpers.ts'
 
 const people = sampleScenario.performers.map(({ name }) => name)
 const LOSE = ['Dana Reyes', 'Jordan Blake', 'Mei Tan', 'Noor Hassan', 'Tom Walsh']
@@ -272,41 +272,37 @@ test('an opened person changes nothing on paper', async ({ page }) => {
   await expect(page.locator('.working').first()).toBeHidden()
 })
 
-for (const theme of themes) {
-  test(`${theme}: with everyone open, the engine finds nothing wrong and nothing runs off the side`, async ({
-    page,
-  }) => {
-    await page.goto('./')
-    await chooseTheme(page, theme)
-    await openEveryone(page)
-    await moveSlider(page, 'Tickets closed', 52)
-    await moveSlider(page, 'Solved first time', 1)
-    for (const width of [1280, 900, 360]) {
-      await page.setViewportSize({ width, height: 812 })
-      const wide = await page.evaluate(() =>
-        [document.documentElement, ...document.querySelectorAll('.working *')]
-          .filter(
-            (el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).display !== 'inline',
-          )
-          .map((el) => el.outerHTML.slice(0, 200)),
-      )
-      expect(wide, `wider than its place at ${width}`).toEqual([])
-      if (width !== 900) expect(await accessibilityProblems(page)).toEqual([])
-    }
-    await page.getByLabel(compareCopy.hideNames).check()
-    expect(await accessibilityProblems(page), 'with names hidden').toEqual([])
-  })
-}
+test('with everyone open, the engine finds nothing wrong and nothing runs off the side', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await fontsReady(page)
+  await openEveryone(page)
+  await moveSlider(page, 'Tickets closed', 52)
+  await moveSlider(page, 'Solved first time', 1)
+  for (const width of [1280, 900, 360]) {
+    await page.setViewportSize({ width, height: 812 })
+    const wide = await page.evaluate(() =>
+      [document.documentElement, ...document.querySelectorAll('.working *')]
+        .filter(
+          (el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).display !== 'inline',
+        )
+        .map((el) => el.outerHTML.slice(0, 200)),
+    )
+    expect(wide, `wider than its place at ${width}`).toEqual([])
+    if (width !== 900) expect(await accessibilityProblems(page)).toEqual([])
+  }
+  await page.getByLabel(compareCopy.hideNames).check()
+  expect(await accessibilityProblems(page), 'with names hidden').toEqual([])
+})
 
 test.describe('on a touch screen', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 664 } })
   test('a name is tall enough for a finger', async ({ page }) => {
     await page.goto('./')
-    for (const theme of themes) {
-      await chooseTheme(page, theme)
-      for (const cell of await page.locator('.payouts tbody th').all()) {
-        expect((await cell.boundingBox())?.height).toBeGreaterThanOrEqual(44)
-      }
+    await fontsReady(page)
+    for (const cell of await page.locator('.payouts tbody th').all()) {
+      expect((await cell.boundingBox())?.height).toBeGreaterThanOrEqual(44)
     }
   })
 })
