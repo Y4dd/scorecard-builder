@@ -45,6 +45,8 @@ Decisions up to the end of Phase 0 are in [`docs/decisions/kickoff.md`](docs/dec
 - 2026-12-26: **Gains and losses never get a color of their own** (P0-T7). A square repeats the bar of the plan that pays that person more, and the sign always stays.
 - 2026-12-26: **The font is Public Sans, in place of Inter, if Form is picked** (P0-T7). `docs/architecture.md` has the new font row, plus `src/themes/` and `src/styles.css` in the code layout.
 - 2026-12-26: **People keep their places while a slider moves,** and the list re-sorts when it is let go, so one person can be followed. The user judges it in P1-T5's taste check.
+- 2026-12-26: **The volume warning sits below the sliders** (P1-T3), because it can come and go as they move, and nothing above a slider may change height.
+- 2026-12-26: **The printed page is nearly full** with ten people and five marks (P1-T3). Anything Phase 3 adds to it must replace something or be made smaller.
 
 ---
 
