@@ -1,0 +1,11 @@
+{
+  "name": "scorecard-builder",
+  "private": true,
+  "scripts": {
+    "status": "node scripts/status.mts",
+    "task": "node scripts/task.mts",
+    "test:scripts": "node --test scripts/status.test.mts scripts/task.test.mts",
+    "check": "npm run test:scripts",
+    "prepare": "git config core.hooksPath .githooks || true"
+  }
+}

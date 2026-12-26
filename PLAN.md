@@ -1,0 +1,55 @@
+# Scorecard Builder: Plan
+
+A manager whose team's bonus rests on one number sees who would gain, who would lose and what it costs under a weighted scorecard, using the team's own past results, before anyone's pay changes. A public demo with no server, under the MIT license.
+
+> **This file holds the phases, the decisions that reach beyond one task, and open questions.** Phase details and each task's own decisions live in `docs/phases/`; `npm run status` prints each phase's open tasks and the manual checks waiting. Phases are open to discussion: to change one, propose it to the user, then update the phase file and log the decision here. Keep this file under about 12 KB; older decisions move to `docs/decisions/phase-N.md` at each phase's end.
+
+---
+
+## The user
+Someone who runs a team, knows spreadsheets and is new to scorecards. HR leads and consultants are secondary users of the same screens. A first visit is 2 to 5 minutes: open the sample, move a slider, see pay change. After a month, success is a public demo that people try. The app tracks nothing, so that is judged by the managers' test in Phase 1 and by what comes in through the feedback link.
+
+### Priorities (ranked by the user)
+1. The demo shows who gains and loses on opening.
+2. Exact numbers, with the working shown.
+3. Live weight sliders.
+4. Enter or import your own team.
+5. A one-page printout.
+
+### Environment
+- One Windows 11 PC for development and hand checks (verified). No Mac, iPhone or Android device.
+- Current Chrome, Edge, Firefox and Safari. Real Safari on a macOS CI runner: to verify in P0-T3.
+- Desktop first; the comparison and sliders also work on a phone, tested by emulation.
+- Prints on one page, US Letter and A4: to verify in P0-T4.
+- GitHub Pages under a sub-path: to verify in P0-T5.
+
+---
+
+## Phases
+
+| Phase | Goal | Status |
+|---|---|---|
+| 0 | De-risk: exact numbers, the Compare page in print, the data rule and real Safari, the evidence; then the stack, checks, gated release, simulated input and theme | not started |
+| 1 | The sample comparison: who gains, who loses, why, and live sliders. First release and the managers' test (priorities 1 to 3) | not started |
+| 2 | Your own team: measures, people, CSV import, plans, saving and files (priority 4) | not started |
+| 3 | The Scores screen, the one-page printout and the full release (priority 5) | not started |
+
+Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3 days a week).
+
+---
+
+## Decisions log
+- 2026-12-25: **Kickoff.** The changes to the specification, the reassigned sample, the research and the license exceptions are in [`docs/decisions/kickoff.md`](docs/decisions/kickoff.md), which overrides the specification.
+- 2026-12-25: **Behavior science is a requirement.** The app follows [`docs/evidence.md`](docs/evidence.md) and states only findings marked "checked" there.
+- 2026-12-25: **Stack.** TypeScript, Vite 7, Preact, our own SVG chart; `node --test`, Playwright, Biome. All permissive; the one exception is Playwright's Firefox and WebKit test browsers, which never ship.
+- 2026-12-25: **Releases are gated.** Sessions push to `main` without asking; the live demo changes only on the user's yes.
+- 2026-12-26: **Plan approved,** with the public repository `Y4dd/scorecard-builder`.
+- 2026-12-26: **The public name is Y4dd,** in the MIT license and everywhere else in the repository.
+- 2026-12-26: **P0-T5 may publish one test page** to GitHub Pages, with invented people only. Every later release still needs its own yes.
+
+---
+
+## Open questions
+Every decision waiting on the user, one line each, deleted once answered: the question, the answer you recommend, and the tasks it blocks.
+
+- **Where should the feedback link go?** *A short form you own, such as Google Forms, because most managers have no GitHub account. Until then, GitHub issues.* Blocks: P1-T8.

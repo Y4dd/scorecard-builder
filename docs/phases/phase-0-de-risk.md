@@ -1,0 +1,79 @@
+# Phase 0: De-risk
+
+**Status:** see `PLAN.md`. **Depends on:** nothing. **Read first:** `CLAUDE.md`, [`../architecture.md`](../architecture.md), [`../decisions/kickoff.md`](../decisions/kickoff.md)
+
+## Goal
+Settle the facts the whole plan rests on, then set up everything later tasks need: checks, a gated release, simulated input, checked evidence and one look for every screen.
+
+## In scope
+Four questions to settle (numbers, the Compare page, real Safari, the live address with the data rule), the evidence check, the stack, CI, the release workflow, the simulated input and the theme. Findings go in `docs/decisions/phase-0.md`, one section per task. A finding that breaks a later phase changes the plan before that phase starts.
+
+## Out of scope
+Features. The Compare page here is the thinnest slice that proves the stack: no reasons, explanations, saving or data entry.
+
+---
+
+## Tasks
+
+**Order:** T1, T2 and T8 build at once. Then T3 and T4. Then T5 and T6. Then T7, which shares `index.html` with T5. Check budget: 15 of 45 minutes (T7).
+
+### P0-T1: Spike: numbers that match a hand calculation
+**Depends on:** none. **Model:** Opus.
+
+The question: how must weights, scores and money be held so that every payout matches a hand calculation from the figures on screen, to the cent? Compare whole-number weight units with exact BigInt arithmetic over at least a million random cases. Decide the weight precision, how leftover units are shared after rescaling, how ties and half cents round, and what happens when one weight goes to 100 and back, or all the others are 0. Moving a slider away and back must return the starting weights. Decide too how many decimals the working shows for scores and totals: with 16.67 on screen, the first sample row works out by hand to $280.005, not $280.00. Keep what wins as `src/logic/weights.ts` and `src/logic/rounding.ts`.
+
+**Acceptance.** Automated: a seeded random test finds no payout that differs from the exact one, or from one recomputed from the figures as they will be shown; the 130 tickets, 62%, 4.1 row gives $280.00 both ways; the 120 tickets, 60%, 4.2 rating case totals exactly 50; rescaled weights always total 100 and are never negative or NaN. Manual (the user): none.
+
+### P0-T2: Stack and the real check
+**Depends on:** none. **Model:** Sonnet.
+
+Set up the pinned stack from `docs/architecture.md`, `dev`, `build` and `e2e` scripts, a `.gitignore` (include `local/`, `dist/` and test output), and the LICENSE file (MIT, copyright Y4dd). Replace the placeholder `check` with typecheck, lint, format check, unit tests and `test:scripts`. The unit tests cover `src/**/*.test.ts`. Pin the Node version for `mise`.
+
+**Acceptance.** Automated: `npm ci` on a clean clone sets the hooks path; `check` passes, and fails on a planted type error, lint error, format error and failing test; `build` writes `dist/`; one e2e test opens the built page in three engines; no installed package falls outside the license rule. Manual (the user): none.
+
+### P0-T3: CI, the gated release and real Safari
+**Depends on:** P0-T2. **Model:** Opus.
+
+A workflow that runs `check` and `e2e` in three engines on every push to `main`. A separate release workflow, started only by hand, that builds a commit whose CI passed and publishes it to GitHub Pages. No push may publish. Pin third-party actions to a commit. Then the spike: can a macOS CI runner drive real Safari through SafariDriver on the P0-T2 smoke page, and is it steady enough to run on every release?
+
+**Acceptance.** Automated: CI passes on `main`; the release workflow has no trigger other than a manual start, and refuses a commit without a passing CI run. The Safari finding is recorded with the time it takes and what it can't cover. Publishing itself is proved in P0-T5. Manual (the user): none.
+
+### P0-T4: Spike: the Compare page on screen and on paper
+**Depends on:** P0-T1, P0-T2. **Model:** Opus.
+
+The thinnest real slice: `src/types.ts`, `src/data/sampleScenario.ts` with the table in `docs/decisions/kickoff.md`, and a plain Compare page with ten people, an SVG chart sorted by difference, totals, a slider per weight and the "models, doesn't decide" notice, since P0-T5 publishes it. Its score and payout code goes in `src/logic/` and covers only the sample's two plans; P1-T1 extends it. The questions: does our own SVG do the job, or is a chart library needed? How long does a slider move take to update every payout? Does it print on one page, on Letter and A4, in Chrome, Edge and Firefox? Playwright makes PDFs only in Chromium, so find how Firefox can be automated, or record that it can't.
+
+**Acceptance.** Automated: the page shows the ten payouts and both totals from the kickoff table; the PDF page count is 1 on Letter and A4 in Chromium and Edge; the time a slider move takes is measured and recorded (target 100 ms on this PC), and the test allows a loose 500 ms so CI doesn't flake; the same page works at phone width. Manual (the user): none.
+
+### P0-T5: Spike: the live address and the data rule
+**Depends on:** P0-T3, P0-T4. **Model:** Opus.
+
+Publish the P0-T4 page to its Pages sub-path (the user approved this one page on 2026-12-26, see `PLAN.md`). Then settle two questions. Does it load from the sub-path with no missing files? Does the policy in `docs/architecture.md` block a planted fetch, beacon, image request and form post in all three engines, and in real Safari if P0-T3 showed that works, while file export still works?
+
+**Acceptance.** Automated: an e2e test plants each kind of request and fails if one gets out; another fails on any request to a different origin; both run in three engines against the build. Manual (the user): none.
+
+### P0-T6: The simulated input
+**Depends on:** P0-T4. **Model:** Opus.
+
+What `docs/architecture.md` describes under "The simulated input": a fixture scenario builder, CSV fixtures (one good, one for each rejection rule in the specification), and Playwright helpers that place a scenario before the page opens, move a slider, type in a cell, pick a file and read every payout. Add one helper that runs the accessibility engine on the current page.
+
+**Acceptance.** Automated: a test uses each helper that the P0-T4 page can already support; the CSV fixtures match the specification's format plus the `actual_payout` column; the accessibility helper reports a planted unlabelled control. Manual (the user): none.
+
+### P0-T7: The theme round
+**Depends on:** P0-T4, P0-T5. **Model:** Opus.
+
+With the `impeccable` skill, build 3 or 4 theme candidates on the P0-T4 page, selectable in the app. Each covers type, color, spacing, the table, the chart and the slider. Gains and losses must be distinguishable without color and must not read as good and bad, such as green and red. Write `DESIGN.md` from the candidate you recommend, so later tasks don't wait. The user's pick then updates it, and the others are removed.
+
+**Acceptance.** Automated: every candidate passes the accessibility engine, including contrast, at desktop and phone width. Manual (the user): taste, pick one theme in one sitting, 15 minutes.
+
+### P0-T8: Check the evidence
+**Depends on:** none. **Model:** Opus.
+
+For every entry in `docs/evidence.md`, read the abstract at the source, and the full paper where it is free. Correct the wording, dates and strength, then mark it "checked" or "dropped". Look for a stronger or newer source where an entry is weak, and settle the scoring model's origins and the item listed as unverified. The five design rules rest on wider psychology, management and economics studies, so search the OBM literature for support or disagreement on each, and use the user's course readings if they have shared any. Quote nothing at length. If a rule loses its support, say what that changes in the design.
+
+**Acceptance.** Automated: none. The reviewer opens at least five of the sources and compares them with the entries. Manual (the user): none.
+
+---
+
+## Open questions
+- None beyond those in `PLAN.md`.
