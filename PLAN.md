@@ -56,4 +56,5 @@ Decisions up to the end of Phase 0 are in [`docs/decisions/kickoff.md`](docs/dec
 Every decision waiting on the user, one line each, deleted once answered: the question, the answer you recommend, and the tasks it blocks.
 
 - **Which theme should the app use?** *Form, with darker lines behind the bars, because its two plans differ by shape and not only by color.* To compare all four: `docs/manual-tests/P0-T7.md`. Blocks: P1-T8, because the other themes and the menu come out before the first release.
+- **May Phase 2 start with saving (P2-T1) before the managers' test?** *Yes: saving a team doesn't depend on what that test shows. The other Phase 2 tasks still wait for it, as the phase file says.* Blocks: P2-T1.
 - **Where should the feedback link go?** *A short form you own, such as Google Forms, because most managers have no GitHub account. Until then, GitHub issues.* Blocks: P1-T8.
