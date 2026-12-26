@@ -35,8 +35,8 @@ for (const [paper, theme] of PAPERS.flatMap((paper) =>
 /** Weights that put the most marks on the sample, five, and give most totals four decimals. */
 async function fullestPage(page: Page, theme: string) {
   await chooseTheme(page, theme)
-  await page.getByRole('slider').nth(0).fill('485')
-  await page.getByRole('slider').nth(1).fill('0')
+  await page.getByRole('slider').nth(0).fill('520')
+  await page.getByRole('slider').nth(1).fill('10')
   await expect(page.locator('.mark')).toHaveCount(5)
 }
 

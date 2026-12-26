@@ -58,6 +58,12 @@ components:
     typography: "{typography.small}"
     rounded: "{rounded.none}"
     padding: "0 8px"
+  button:
+    backgroundColor: "{colors.field}"
+    textColor: "{colors.ink}"
+    typography: "{typography.small}"
+    rounded: "{rounded.none}"
+    padding: "0 8px"
   slider-track:
     backgroundColor: "{colors.field}"
     height: "14px"
@@ -148,10 +154,13 @@ On the sheet, first on the page: one line saying what is compared, then the coun
 Ink band across the page, the app's name on the left. Focus outlines inside it are white.
 
 ### Panel
-White, 1.5px ink border, 16px padding. Only for groups of controls.
+White, 1.5px ink border, 16px padding. Only for groups of controls. What the controls lead to sits on the sheet: the total cost is one small line right under the sliders' panel, each amount behind its plan's square, and it stays in view with them.
 
 ### Slider
-A box that fills with ink, like Plan B's bar: 14px track with a 1.5px border, and a white 14 by 28px handle with a 2px border. The handle turns pale blue under the pointer. The measure's name is above it on the left, its weight in bold on the right. On a touch screen the row is 44px high. High-contrast mode uses the browser's own slider, and draws the bars outlined and filled in its own two colors.
+A box that fills with ink, like Plan B's bar: 14px track with a 1.5px border, and a white 14 by 28px handle with a 2px border. The handle turns pale blue under the pointer. The measure's name is above it on the left, its weight in bold on the right. It is 30px high, 44px on a touch screen, and moves by whole percents. High-contrast mode uses the browser's own slider, and draws the bars outlined and filled in its own two colors.
+
+### Button
+Like the select: white, square, a 1px ink border, text at the small size, 36px high (44px on a touch screen). Reset is 28px high on the line of the panel's heading, so it adds no height. It is always available, because a button that turns itself off loses the keyboard's place.
 
 ### Select
 White, square, 36px high (44px on a touch screen), text at the small size.
@@ -164,7 +173,7 @@ The color of the text around it, always underlined.
 
 ### Table
 - Names left, figures right. A 2px rule under the headings and above the totals, 1px between rows.
-- An ink line separates the people who gain, those who stay the same and those who lose.
+- An ink line separates the people who gain, those who stay the same and those who lose. While a slider moves, people keep their places, so these lines look like the others until it is let go.
 - The square after a difference is the bar of the plan that pays that person more (`src/components/Swatch.tsx`). The plus or minus sign always stays, so the square is hidden from screen readers.
 - Each person is a `tbody` of their own, so what belongs to them stays with their row.
 - **Mark:** a sentence under a person's figures, indented 16px, in the table's own size and color. It has no icon, color or bold, and says what was measured and what the rule is, never what the person is. What counts as a mark is explained once, in a hint below the table.
@@ -174,7 +183,7 @@ The color of the text around it, always underlined.
 Two 10px bars per person, 2px apart, on thin grid lines. Its key is a sentence per plan that says what the plan pays, with that plan's square hanging to the left. A payout of nothing has no bar, so the chart writes "$0" in its place. All text uses `currentColor`, because the accessibility engine doesn't check text inside an SVG.
 
 ### Not designed yet
-Buttons, text fields, editable cells and errors. The first task that needs one designs it by the rules above and adds it here.
+Text fields, editable cells and errors. The first task that needs one designs it by the rules above and adds it here.
 
 ## Do's and Don'ts
 

@@ -13,8 +13,8 @@ export function Compare({ scenario }: { scenario: Scenario }) {
   const [weighting, setWeighting] = useState<Weighting>({
     weights: scenario.measures.map((measure) => measure.weightTenths),
   })
-  // The weights the list is sorted by. They can lag behind while a slider moves, so that people keep
-  // their places until it is let go (P1-T5).
+  // The weights the list is sorted by. They lag behind while a slider moves, so that people keep their
+  // places until it is let go.
   const [sortedBy, setSortedBy] = useState(weighting)
   const [namesHidden, setNamesHidden] = useState(false)
 
@@ -114,7 +114,7 @@ export function Compare({ scenario }: { scenario: Scenario }) {
         </p>
       )}
 
-      <table class="payouts">
+      <table class={sortedBy === weighting ? 'payouts' : 'payouts held'}>
         <caption>
           {compareCopy.table}
           <span class="hint" aria-hidden="true">

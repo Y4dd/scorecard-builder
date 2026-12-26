@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, type Page, test } from '@playwright/test'
 import { compareCopy } from '../src/copy/compare.ts'
 import { themeCopy } from '../src/copy/theme.ts'
+import { weightsCopy } from '../src/copy/weights.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
 import { chooseTheme, moveSlider, readCosts, readMarks, readPayouts, themes } from './helpers.ts'
 
@@ -164,7 +165,7 @@ for (const [device, width, height] of [
       expect(overflow).toBe(0)
 
       await slider.press('ArrowRight')
-      await expect(page.locator('.weight span')).toHaveText(['50.1%', '25%', '24.9%'])
+      await expect(page.locator('.weight span')).toHaveText(['51%', '24.5%', '24.5%'])
       await moveSlider(page, 'Tickets closed', 40)
       await expectFigures(page, AT_START, AROUND_AT_START)
     })
@@ -210,6 +211,7 @@ for (const [device, width, height] of [
       const inOrder = [
         page.getByLabel(themeCopy.label),
         page.getByLabel(compareCopy.hideNames),
+        page.getByRole('button', { name: weightsCopy.reset }),
         ...(await page.getByRole('slider').all()),
         // Playwright's WebKit passes over links, with Tab and with Alt+Tab.
         ...(browserName === 'webkit' ? [] : [page.getByRole('link')]),

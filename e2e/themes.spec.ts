@@ -91,8 +91,9 @@ for (const theme of themes) {
     await page.goto('./')
     await chooseTheme(page, theme)
     // Weights that give most totals four decimals, so the table is at its widest.
-    await moveSlider(page, 'Tickets closed', 51.7)
-    await expect(page.locator('.weight span').first()).toHaveText('51.7%')
+    await moveSlider(page, 'Tickets closed', 52)
+    await moveSlider(page, 'Solved first time', 1)
+    await expect(page.locator('.weight span').first()).toHaveText('67.7%')
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )

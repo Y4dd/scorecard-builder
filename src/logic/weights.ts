@@ -14,6 +14,17 @@ export interface Weighting {
 }
 
 /**
+ * The whole percent a slider goes to when it is moved from one number of units to another. The weight it
+ * starts from can be on a tenth, because moving another slider put it there. A move of one unit that
+ * isn't a drag is a press of an arrow key, and goes to the next whole percent.
+ */
+export function wholePercent(from: number, to: number, dragged: boolean): number {
+  if (!dragged && to === from + 1) return (Math.floor(from / WEIGHT_UNITS) + 1) * WEIGHT_UNITS
+  if (!dragged && to === from - 1) return (Math.ceil(from / WEIGHT_UNITS) - 1) * WEIGHT_UNITS
+  return Math.round(to / WEIGHT_UNITS) * WEIGHT_UNITS
+}
+
+/**
  * Moves one weight and rescales the others in proportion.
  * It works from the weights before this slider was first touched, not from the current ones, so
  * moving away and back, even through 100, returns exactly what was there.

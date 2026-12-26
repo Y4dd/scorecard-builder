@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { FULL_WEIGHT, moveWeight, type Weighting } from './weights.ts'
+import { FULL_WEIGHT, moveWeight, type Weighting, wholePercent } from './weights.ts'
 
 const sample: Weighting = { weights: [400, 300, 300] }
 
@@ -88,4 +88,22 @@ test('a value that is not a weight is refused, so NaN can never spread', () => {
   for (const units of [Number.NaN, -1, 1001, 27.5, Number.POSITIVE_INFINITY]) {
     assert.throws(() => moveWeight(sample, 0, units), RangeError)
   }
+})
+
+test('a slider goes to a whole percent: the next one by key, the nearest one otherwise', () => {
+  for (const [from, up, down] of [
+    [400, 410, 390],
+    [275, 280, 270],
+    [243, 250, 240],
+    [999, 1000, 990],
+    [1, 10, 0],
+  ]) {
+    assert.equal(wholePercent(from, from + 1, false), up, `up from ${from}`)
+    assert.equal(wholePercent(from, from - 1, false), down, `down from ${from}`)
+  }
+  // Page up, and a drag of one pixel or many.
+  assert.equal(wholePercent(275, 375, false), 380)
+  assert.equal(wholePercent(400, 401, true), 400)
+  assert.equal(wholePercent(275, 279, true), 280)
+  assert.equal(wholePercent(400, 996, true), 1000)
 })

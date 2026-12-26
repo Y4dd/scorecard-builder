@@ -76,7 +76,8 @@ header label {
   font-size: var(--small);
 }
 
-select {
+select,
+button {
   min-height: 36px;
   padding: 0 8px;
   font: inherit;
@@ -186,11 +187,43 @@ table,
   margin-top: 8px;
 }
 
-.weights {
+/* For screen readers only. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+fieldset {
+  min-width: 0;
   padding: var(--panel-padding);
+  margin: 0;
   background: var(--panel);
   border: var(--panel-edge);
   border-radius: var(--radius);
+}
+
+.weights .top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.weights button {
+  min-height: 28px;
+}
+
+/* On the page, not in the panel: white is only for what can be changed. */
+.cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: var(--small);
 }
 
 .weight {
@@ -210,6 +243,7 @@ table,
 }
 
 .weight span,
+.cost > span,
 td {
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -221,7 +255,7 @@ td {
   /* --share is the weight, 0 to 1, set in Weights.tsx. */
   --stop: calc(var(--thumb-width) / 2 + var(--share) * (100% - var(--thumb-width)));
   width: 100%;
-  height: 34px;
+  height: 30px;
   margin: 0;
   appearance: none;
   background:
@@ -266,6 +300,7 @@ td {
 
 @media (pointer: coarse) {
   .weight input,
+  .weights button,
   select {
     height: 44px;
   }
@@ -422,6 +457,11 @@ th:first-child {
   border-top: var(--group-rule);
 }
 
+/* While a slider moves, people can be out of order, and those lines would divide the wrong groups. */
+.held {
+  --group-rule: var(--row-rule);
+}
+
 .mark td {
   padding: 0 4px var(--row) 16px;
   text-align: left;
@@ -529,7 +569,7 @@ th:first-child {
   /* Browsers leave backgrounds out unless asked, so nothing on paper may depend on one. */
   body,
   header,
-  .weights,
+  fieldset,
   tr,
   tbody {
     color: var(--ink);
@@ -538,7 +578,7 @@ th:first-child {
 
   header,
   main,
-  .weights {
+  fieldset {
     max-width: none;
     padding: 0;
     border: 0;
@@ -623,7 +663,7 @@ th:first-child {
     margin-top: 8px;
   }
 
-  .weights h3,
+  .weights .top,
   .weight {
     display: inline-block;
     margin: 0 24px 0 0;

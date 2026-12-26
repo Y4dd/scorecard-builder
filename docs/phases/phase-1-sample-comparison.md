@@ -62,12 +62,14 @@ Opening a person shows the steps from result to score to total to payout, under 
 
 **Acceptance.** Automated: for all ten people, recomputing the payout from the figures shown on screen gives the payout shown, to the cent; all five people who lose have a reason; no reason contains a word from a list of judging words kept in the test. Manual (the user): taste, do the reasons sound fair and plain, 4 minutes.
 
-### P1-T5: Live weight sliders
+### P1-T5: Live weight sliders [built 2026-12-26, manual check pending]
 **Depends on:** P1-T3. **Model:** Opus.
 
 One slider per measure. Moving one rescales the others by the P0-T1 rule and updates every figure at once. People keep their places while it moves, and the list re-sorts when it is let go. The total cost stays visible beside the sliders, and Reset returns the sample's weights. Screen readers hear the moved weight and that the others changed, without a flood of announcements.
 
 **Acceptance.** Automated: moving each slider by mouse, keyboard and touch emulation updates every payout to what the logic gives; weights always total 100; away and back restores the start; Reset works; an update stays within the loose limit from P0-T4. Manual (the user): taste, do the sliders feel right, 3 minutes.
+
+**Built:** a slider moves by whole percents, by mouse, touch and keyboard, and the others still take tenths. An arrow key goes to the next whole percent, also from a tenth. The cost: a slider that another one left on a tenth, such as 27.5%, can't be put back there by hand once it has been moved. From then on, moving the first one back doesn't restore the start, and only Reset does. Moving a single slider away and back still restores it. People keep their places in the chart and the table until the slider is let go: when the button or finger lifts, wherever it is by then. By keyboard that is one second after the last key press, or on leaving the slider, because browsers end a move at every press and ten presses would shuffle the list ten times. The lines between those who gain, stay the same and lose look like ordinary lines until then. The page gives screen readers one message per finished move, with the moved weight and what the others are now, besides the value the slider itself reports. No real screen reader was tried. Reset is on the panel's heading line. The total cost is one line on the page under the panel, not in it, because white means "you can change this". The hint is shorter and each slider is 4 pixels less tall, so in Form all of it and all ten people fit in a 1366 by 650 window. A finger's drag is tested in Chromium only, since Playwright can only tap in the other two.
 
 ### P1-T6: Explanations and the sources page
 **Depends on:** P1-T3, P0-T8. **Model:** Opus.

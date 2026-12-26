@@ -23,11 +23,9 @@ export const placeScenario = (page: Page, baseURL: string, key: string, scenario
     ],
   })
 
-/** Moves a measure's slider to a percentage, such as 27.5. */
+/** Moves a measure's slider to a whole percentage and lets go. The app rounds any other. */
 export const moveSlider = (page: Page, measure: string, percent: number) =>
-  page
-    .getByRole('slider', { name: measure, exact: true })
-    .fill(String(Math.round(percent * WEIGHT_UNITS)))
+  page.getByRole('slider', { name: measure, exact: true }).fill(String(percent * WEIGHT_UNITS))
 
 /** The theme candidates. These two go once the user has picked one (P0-T7). */
 export const themes = Object.keys(themeCopy.names)
