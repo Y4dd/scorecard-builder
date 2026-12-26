@@ -37,7 +37,7 @@ try {
   try {
     await command('POST', `${session}/url`, { url: 'about:blank' })
     const blank = await command('GET', `${session}/screenshot`)
-    await command('POST', `${session}/url`, { url: 'http://127.0.0.1:4300/' })
+    await command('POST', `${session}/url`, { url: server.resolvedUrls?.local[0] })
     const app = await command('POST', `${session}/element`, {
       using: 'css selector',
       value: '#app',

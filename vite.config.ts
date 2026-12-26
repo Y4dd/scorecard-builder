@@ -1,0 +1,37 @@
+import { defineConfig } from 'vite'
+
+// The data rule (docs/architecture.md): the page may use its own files and send nothing anywhere.
+// It is a meta tag because GitHub Pages gives no control over headers. Everything not named falls
+// back to 'none', except form-action and base-uri, which have no fallback.
+const policy = [
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self'",
+  "font-src 'self'",
+  "form-action 'none'",
+  "base-uri 'none'",
+].join('; ')
+
+export default defineConfig({
+  // The path of the project's GitHub Pages address.
+  base: '/scorecard-builder/',
+  // A missing file is a 404 in `vite preview`, as on Pages, instead of the home page.
+  appType: 'mpa',
+  // Small files would be inlined as data: addresses, which the policy blocks.
+  build: { assetsInlineLimit: 0 },
+  plugins: [
+    {
+      name: 'data-rule',
+      // Not in development, where live reload needs a connection.
+      apply: 'build',
+      transformIndexHtml: () => [
+        {
+          tag: 'meta',
+          attrs: { 'http-equiv': 'Content-Security-Policy', content: policy },
+          injectTo: 'head-prepend',
+        },
+      ],
+    },
+  ],
+})

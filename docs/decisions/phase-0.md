@@ -200,3 +200,30 @@ Most of the time is waiting for the next frame. `e2e/compare.spec.ts` prints the
 - Totals show up to 4 decimals (88, 81.6667), because P0-T1 found that a total to one decimal beside a payout often gives a different payout.
 - Losses use a true minus sign (−$32.50), as the kickoff table does. Tests must look for that character, not a hyphen.
 - `slider.fill('500')` moves a slider in Playwright, in tenths of a percent.
+
+## P0-T5: The live address and the data rule (2026-12-26)
+
+**The policy holds.** Against the built page, a planted fetch, beacon, image request and form post are all stopped in Chromium, Firefox, WebKit and real Safari, and a file export still works in all four.
+
+### The build
+- `vite.config.ts` sets the sub-path, `/scorecard-builder/`, and adds the policy to the built page only. Development, tests, the Safari check and the release all read it, so every browser test runs under the same path as the live page.
+- The policy names `form-action` and `base-uri`, because neither falls back to `default-src 'none'` (MDN: [form-action](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/form-action), [base-uri](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/base-uri)). Without `form-action`, the planted form post got out in all three engines.
+- Small images and fonts are no longer inlined (`assetsInlineLimit: 0`), because the policy blocks the `data:` addresses Vite would use.
+- `vite preview` now answers a missing file with a 404. By default it answers with the home page, which would have hidden one.
+
+### The tests, in three engines on every push
+- `e2e/policy.spec.ts` plants the four requests and fails if one gets out. The same requests against the same page without its policy all arrive, which proves the test can fail. It also exports a file.
+- `e2e/requests.spec.ts` moves every slider, switches to print, and fails on a missing file, a browser error, or a request outside `/scorecard-builder/`. Checking the whole path matters, because the account's other Pages sites share the origin.
+- **Tried with planted faults,** each caught in all three engines: `connect-src` or `img-src` opened, `form-action` left out, an image outside the sub-path, and a script from another origin.
+
+### Real Safari
+Tried on three `macos-15` machines with Safari 27.2 ([run](https://github.com/Y4dd/scorecard-builder/actions/runs/51929877766)), against the build the release makes. With the policy none of the four requests got out, without it all four did, and an exported file arrived with its contents. This was a one-off script on a temporary branch. The release itself only checks that Safari opens and draws the page, because the policy is tested in three engines on every push.
+
+### What the policy doesn't stop
+- A link or a page change made by a script. `requests.spec.ts` sees one only if it happens while the test runs.
+- An image request to the site's own address, which could carry data in its URL to GitHub's servers. Nothing in the app does this.
+
+### For later tasks
+- **Checking the live address** after a release, in PowerShell: `$env:LIVE_URL='https://y4dd.github.io/scorecard-builder/'; npx playwright test e2e/requests.spec.ts`. Run only that file: the others are for the local build.
+- In a spec that must also run on the live address, open the page with `page.goto('./')`. `page.goto('/')` works only locally, where Vite redirects it.
+- Playwright's `bypassCSP` left a fetch and a beacon blocked in WebKit, and Chromium kept a page changed by `page.route` away from local servers. So the test serves the page without its policy itself.
