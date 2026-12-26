@@ -5,59 +5,104 @@
 ## Goal
 A manager enters or imports their own team and compares their current plan with a scorecard in under thirty minutes, without losing work. This serves priority 4.
 
+## Settled at the start (2026-12-26)
+- **Order:** the user's goal "finish the entire plan" starts this phase before the managers' test (P1-T8). If that test misses, its fix comes first.
+- **Saving is automatic.** There is no Save button. A change is saved as soon as the whole scenario is valid. Until then nothing is written, the last valid version stays saved, and the page says what is missing ("Not saved yet: the weights total 90%. They must total 100%."). Compare always shows the saved version.
+- **The sample is for looking.** While it shows, the page has one button to use your own team ("Make this mine") and no edit screens. Your own team gets the links Compare, Measures, People and Plans. The sample can be looked at again at any time, and that never touches saved work.
+- **"Make this mine" copies the sample,** its people included, as a filled-in example to replace. It no longer calls itself invented. An empty start would need rules for a scenario without measures, and the copy shows what goes where.
+- **IDs** come from `crypto.randomUUID()` in the screens, never from a name, so renaming breaks nothing.
+- **One owner per shared file, so tasks can build at once.** T1 finishes `src/logic/validate.ts` and its words for the whole phase. T3 designs the fields every screen uses. Each screen has its own component, copy and CSS file. Only one task at a time changes `src/types.ts`, and a change to the saved format needs a migration.
+- **Fits:** two to thirty people and one to five measures at a laptop's width, without the page scrolling sideways. On a phone the edit screens must be readable and must not break, no more.
+
 ## In scope
-Saving one working scenario, file export and import, and the Measures, People and data, and Plans screens.
+Saving one working scenario, file export and import, and the Measures, People and data, and Plans screens. The Compare screen for any team, not only the sample.
 
 ## Out of scope
-The Scores screen, printing, several saved scenarios, several periods, and team-level measures.
+The Scores screen, printing beyond keeping Compare's page working, several saved scenarios, several periods, and team-level measures.
 
 ---
 
 ## Tasks
 
-Outline only. The Main Agent writes the briefs when the phase starts, after the managers' test. If that test missed, its fix comes first and one task below moves to Phase 3.
-
-**Order:** T1 first, then T2 to T5, then T6 and T7, then T8. Check budget: to plan, 45 minutes at most.
+**Order:** T1 first. Then T2, T3 and T7 at once. Then T4 and T6 at once. T5 starts with its parser at any time, and its screen follows T4. T8 last. Check budget: 25 of 45 minutes.
 
 ### P2-T1: Saving one scenario safely
 **Depends on:** P1-T1. **Model:** Opus.
 
-To write at the phase's start. Must cover: a storage key prefixed for this project (all the account's Pages sites share one store), versioned migrations, full or blocked storage, unreadable data kept aside, two tabs open at once, and "Make this mine" from the sample. `validate()` doesn't catch a compared plan that no longer exists, or two results for one person and measure, so reading saved data must (P1-T1). From here on a scenario can have someone missing a result, so Compare must say who was left out and why (`compare().leftOut`), as the kickoff requires.
+Land it in two pushes, the store first.
+
+**The store** (`src/store/`, no screen code):
+- One localStorage key with the project's prefix, because all the account's Pages sites share one store. The value is the scenario as JSON.
+- Reading goes: JSON, migration by `schemaVersion`, Valibot for the shape, then `validate()`. The same function reads an imported file (T2). A version newer than the app knows is refused, not guessed at.
+- Data that can't be read is first copied unchanged to a second prefixed key with the time in it, and only then may anything be written. The page says so, and offers it as a download.
+- A save that fails (full, blocked, or no storage at all) shows an error that stays until a save works, and the app goes on in memory.
+- Two tabs: a tab never overwrites a version it hasn't seen. When another tab has saved, a tab with nothing unsaved shows the new version, and one with unsaved changes asks which to keep.
+
+**Validation, for the whole phase:** `validate()` also refuses a compared plan that doesn't exist, the same plan twice, two results for one person and measure, results for unknown people or measures, repeated ids, a negative minimum, and names that are empty or repeat (ignoring letter case and outer spaces) among measures, among people and among plans. A measure can't take a fixed CSV column's name (`name`, `role`, `bonus_opportunity`, `actual_payout`). A negative cap gives one message, not two. Every problem says which field it belongs to, so a screen can show it there.
+
+**The shell:** the header band holds the app's name and the links between screens, by hash as today, with the current one marked for everyone. "Make this mine" asks before it replaces a saved team. With an own team, one line under the header gives the team's name (editable), whether it is saved, "Look at the sample", and an empty place for T2's file buttons. The sample's first screen keeps its height: the header band doesn't grow. Leaving the page with something unsaved asks first. Mount an empty screen, copy file and CSS file for Measures, People and Plans, and empty components for T2's file buttons and T5's import, so nobody else edits `src/main.tsx`. Each screen gets the scenario and one function that takes the changed scenario. Compare stays mounted behind the others.
+
+**Acceptance.** Automated: every refusal above has a unit test; through the simulated input, a saved team survives a reload; full and blocked storage each show the error and lose nothing on screen; unreadable data and a newer version are kept byte for byte; two tabs never lose a save silently; viewing the sample leaves the stored text unchanged; "Make this mine" asks when a team is saved. Manual (the user): taste, are "Make this mine" and the saved line clear, 3 minutes.
 
 ### P2-T2: Export, import and the backup prompt
 **Depends on:** P2-T1. **Model:** Opus.
 
-To write at the phase's start. Must cover: the prompt that Safari's seven-day deletion calls for, and asking before an import replaces work. An imported file needs the same two checks as saved data (P2-T1).
+"Download a copy" writes the saved scenario as a JSON file named after the team and the date. "Open a file" reads one through T1's reading function, shows what is in it (team, people, measures, plans), and asks before it replaces a saved team. A file that can't be used changes nothing and says why, naming what is wrong in words a manager understands. Both also work when the browser's storage doesn't. Viewing the sample, "Open a file" is available too.
+
+The backup prompt: the line under the header says that the team is only in this browser, and when a copy was last downloaded or that it changed since. It says that Safari deletes it after seven days of use without a visit (source in `docs/decisions/kickoff.md`). It is a line, never a pop-up, and it doesn't come back at every change. The last download is kept under its own prefixed key, not in the scenario.
+
+**Acceptance.** Automated: a scenario exported and opened again is identical, in three engines; the file keeps the names while they are hidden; broken JSON, another program's JSON, a newer version and a scenario `validate()` refuses each change nothing and give a message; replacing asks first; exporting makes no network request. Manual (the user): none.
 
 ### P2-T3: The Measures screen and checklist
 **Depends on:** P2-T1. **Model:** Opus.
 
-To write at the phase's start. Must cover: weights totalling 100, the direction in words, baseline source and periods, the team's spread, the volume mark, and the checklist from `docs/evidence.md`.
+**First, the fields.** Design text fields, number and money cells, errors beside a field, adding and removing a row, and the question asked before something is deleted, with the `impeccable` skill and by `DESIGN.md`'s rules (white means yours, no red). Put them in `src/components/` and describe them in `DESIGN.md`, because T4 and T6 build on them. A number field keeps what was typed until it is a number, shows its error beside it, and is never silently rounded. Push this part as soon as it is approved.
+
+**Then the screen:** one row per measure with name, unit, baseline, goal, weight, cap and "counts volume". It states the direction in words ("Higher is better"), and the running total of weights with what is missing or over. For each measure it shows where the baseline came from and over how many periods, beside the team's lowest, middle and highest result and how many people are below the baseline. Adding a measure gives it 0%. Removing one says how many results go with it, and is refused, naming the plan, while a threshold plan uses it. Notes that don't block: fewer than two or more than five measures, and a weight above 0% and under 10%. They are labeled as this tool's conventions. The checklist asks the five questions in `docs/evidence.md`, "What the measure checklist asks", with their sources, and claims no more than that file allows. It is for reading, and stores nothing. Update the Sources page: its sentence that three rules aren't in the tool yet, and the checklist's sources.
+
+**Acceptance.** Automated: the sample's three measures can be typed in from nothing but one renamed row; weights totaling 90% aren't saved and the total is named; a goal equal to the baseline is marked at that measure; a lower-is-better measure says so and scores right on Compare; everything works by keyboard; the accessibility engine passes at desktop and phone width, with errors showing. Manual (the user): taste, is it clear what to fill in and do the fields look right, 6 minutes.
 
 ### P2-T4: The People and data screen
-**Depends on:** P2-T1. **Model:** Opus.
+**Depends on:** P2-T3. **Model:** Opus.
 
-To write at the phase's start. Must cover: the results grid, Incomplete people and actual payouts typed by hand.
+One grid: name, role, bonus opportunity, a column per measure with its unit, and a column per plan of actual payouts, if there is one. A blank result is allowed and marks the person Incomplete. A blank actual payout says that the person is left out of comparisons with that plan. The period's name is editable above the grid. Add a person, remove one (asks, and says what goes with them), and remove everyone (asks). Tab and Enter move through the grid as in a spreadsheet: Enter goes down a column. A result below its baseline is marked in words, since it scores 0. Nobody has to scroll to see whose row they are in.
+
+**Acceptance.** Automated: a person typed in from nothing shows the right payout on Compare; clearing a result marks them Incomplete, leaves them out of both totals and brings them back when it is filled in; a repeated name and "abc" in a number cell are marked in place and not saved; thirty people and five measures stay quick to type in, with a loose limit; keyboard and accessibility as in T3. Manual (the user): taste, does typing in five people feel like a spreadsheet, 5 minutes.
 
 ### P2-T5: CSV import with a preview
 **Depends on:** P2-T4. **Model:** Opus.
 
-To write at the phase's start. Must cover: nothing imported until every row is valid, spreadsheet row numbers, `actual_payout`, and files saved by real Excel and Google Sheets (accents, semicolons, "$500.00", "62%", line breaks in a cell).
+**First the parser,** `src/store/csv.ts`, which needs nothing from T4 and lands on its own: text and measures in, the new people and results or a list of problems out. Papa Parse splits the cells. The rules are the specification's "CSV import" as changed by `docs/decisions/kickoff.md`, with rows numbered as in the spreadsheet. `e2e/fixtures.ts` has a good file and one bad file per rule. All problems are listed at once, not only the first. It reads "$500.00", "1,250", "62%" and line breaks inside a cell. In a file with semicolons a comma is the decimal mark. Anything with two possible meanings is refused with a message, never guessed. Bytes are read as UTF-8, and as Windows-1252 when they aren't valid UTF-8, because plain "CSV" from Excel is.
+
+**Then the screen,** in the empty component T1 left on the People screen: pick a file, or paste cells copied from a spreadsheet (the parser reads tabs anyway). A preview shows the people as they will be read, who is Incomplete, and how many people will be replaced. Nothing changes until it is confirmed, and nothing can be confirmed while a row has a problem. An `actual_payout` column fills the plan of actual payouts, or adds one. A template with the right columns can be downloaded.
+
+**Acceptance.** Automated: every fixture; every bad file changes nothing and names the row and column; files saved by the real Excel on this PC (driven from PowerShell, in "CSV UTF-8" and plain "CSV", with accents, a line break in a cell and formatted money and percentages) are kept as fixtures and import right; so do Google Sheets' format and pasted cells; the sample's team comes out with the kickoff table's payouts. Manual (the user): taste, is the preview clear enough to trust, 4 minutes.
 
 ### P2-T6: The Plans screen
-**Depends on:** P2-T1. **Model:** Opus.
-
-To write at the phase's start. Must cover: three plan types, the optional minimum, and choosing the two to compare. `validate()` accepts a negative minimum, and gives two messages for a negative cap (P1-T1): settle both here.
-
-### P2-T7: Apply on the sliders
 **Depends on:** P2-T3. **Model:** Opus.
 
-To write at the phase's start. Must cover: weights saved only on Apply, and unchanged when the page is left without it.
+A plan's rule, by its type: a bonus on one measure (measure, threshold, payout), a scorecard (cap, and a minimum that is off for new plans), or what was actually paid (its amounts are typed on the People screen, and it links there). Under each plan stands the sentence Compare uses for it, so the manager reads what they made. Add, rename and remove plans. Two menus pick which plan is compared with which, in place of which, and choosing the other menu's plan swaps them. A compared plan can't be removed until another is picked, and removing one with actual payouts says how many amounts go with it.
 
-### P2-T8: Design round and release
+**Acceptance.** Automated: the sample's two plans can be built from nothing and give the kickoff's figures; all three types can be compared in both orders without an error on Compare; without the minimum the sample's Plan B costs $3,145.00; a minimum above the cap is marked in place and not saved; keyboard and accessibility as in T3. Manual (the user): taste, can you describe your own team's bonus here, 4 minutes.
+
+### P2-T7: Compare for any team, and Apply
+**Depends on:** P2-T1. **Model:** Opus.
+
+Compare was built around the sample. Make every part of it hold for any valid scenario, and remove the `shortcut:` comments that say so (grep for "P2", "Phase 2" and "once a team can be entered"; at the end none is left, except those owned by T3's sources sentence).
+- **Who is left out,** and why, near the result: a missing result, or a blank actual payout. If nobody can be compared, say what is missing and link to it, in place of an empty chart.
+- **Words** for every pair of plan types, a threshold where lower is better, no minimum, different bonuses per person, one or no measure in a scorecard, and the largest loss in each case. "All invented" only on the sample. "Last quarter" only on the sample too: an own team's period is named as typed.
+- **Room:** round steps on the chart's scale for any amount, long names in the chart and above the sliders, one to five sliders in view, two to thirty people. Nothing above a slider moves while it does. On paper a longer reason doesn't print over anything, and a team of ten still fits one page. A larger team may take more.
+- **Several people level** for the biggest change are counted, as for the largest loss.
+- **Apply:** with an own team, a moved slider can be kept. Apply saves the weights as the team's own. Leaving the page or the screen without it changes nothing, and the page says that the weights aren't applied. The sample has no Apply.
+
+**Acceptance.** Automated: scenarios from `buildScenario` cover each case above, in three engines, with payouts redone by hand from the screen as in P1-T4; property-style unit tests compare and word a few hundred random valid scenarios without an error; the sample's screen and printout look as before; acceptance test 12 (a slider moved and the page left) leaves the stored text unchanged. Manual (the user): taste, are the sentences right for a team that isn't the sample, 3 minutes.
+
+### P2-T8: Design round
 **Depends on:** P2-T2, P2-T5, P2-T6, P2-T7. **Model:** Opus.
 
-To write at the phase's start.
+First prove the phase's goal by driving the app alone, as a manager would: from the sample to an own team of twelve, with other measures than the sample's, one of them lower-is-better, a CSV with a mistake in it, the current plan as actual payouts, a scorecard, a slider applied, a copy downloaded, and everything opened again in a clean browser. Write down every place where it isn't clear what to do next. Then one Impeccable audit of the whole app at desktop and phone width. Make at most three fixes, those that most help a first-time manager; the rest goes to `docs/backlog.md`.
+
+**Acceptance.** Automated: that whole path as one e2e test in three engines; the full suite and accessibility checks pass. Manual (the user): none.
 
 ---
 
