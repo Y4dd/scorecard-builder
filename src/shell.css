@@ -96,6 +96,11 @@
     flex-basis: 100%;
   }
 
+  /* So a short message leaves room for the link after it. */
+  .team > p {
+    flex-basis: auto;
+  }
+
   nav {
     margin-right: -4px;
   }

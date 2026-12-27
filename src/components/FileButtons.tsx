@@ -21,7 +21,7 @@ async function readFile(file: File): Promise<ReadResult | Refusal> {
 
 /**
  * Downloads a copy of the team, opens a file, and says where the team is kept. It is in the lines under
- * the header, and in the header while the sample shows.
+ * the header, or in the footer on a phone, and in the header while the sample shows.
  */
 export function FileButtons({
   saved,
@@ -55,7 +55,7 @@ export function FileButtons({
         <button
           type="button"
           onClick={() => {
-            // The last version without problems. While there are some, the line above says so.
+            // The last version without problems. While there are some, the line under the header says so.
             download(fileButtonsCopy.fileName(valid.name, new Date()), JSON.stringify(valid))
             store.noteCopy('downloaded')
           }}

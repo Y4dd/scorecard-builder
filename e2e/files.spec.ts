@@ -312,6 +312,52 @@ test('a version that waits for an answer about another tab’s is only on its pa
   await expect(reminder(other)).toContainText('This team is only in this browser')
 })
 
+test('on a phone the file buttons come last, but not while the team is only on the page', async ({
+  page,
+  baseURL,
+}, testInfo) => {
+  await start(page, baseURL)
+  const atTop = page.locator('.team .files')
+  const last = page.locator('footer .files')
+  await expect(atTop).toBeVisible()
+  await expect(last).toHaveCount(0)
+  await page.setViewportSize({ width: 375, height: 812 })
+  await expect(last).toBeVisible()
+  await expect(atTop).toHaveCount(0)
+  expect((await download(page, testInfo)).name).toContain('North desk')
+  await expect(last).toContainText('in the copy you downloaded')
+
+  // What can't be saved can still be kept as a file, so that comes right after the words about it.
+  await page.evaluate(() => {
+    const real = Storage.prototype.setItem
+    Object.assign(window, {
+      makeRoom: () => {
+        Storage.prototype.setItem = real
+      },
+    })
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError')
+    }
+  })
+  const name = page.getByLabel(teamCopy.name)
+  await name.fill('North desk 2')
+  await expect(page.getByRole('status').first()).toContainText(teamCopy.notSaved)
+  await expect(atTop).toContainText('This team is only on this page')
+  await expect(last).toHaveCount(0)
+  await expect(name).toBeFocused()
+  await page.evaluate('makeRoom()')
+  await name.fill('North desk 3')
+  await expect(last).toBeVisible()
+  // A slip waits to be put right, and the browser still has the last version.
+  await name.fill('')
+  await expect(page.getByRole('status').first()).toContainText(teamCopy.notYet)
+  await expect(last).toBeVisible()
+
+  await page.goto('./#sample')
+  await expect(page.locator('.files')).toHaveCount(1)
+  await expect(page.locator('header .files')).toBeVisible()
+})
+
 for (const width of [1366, 375, 320]) {
   test(`at ${width} pixels wide, nothing is wrong with the file buttons or off the side`, async ({
     page,
@@ -341,11 +387,11 @@ for (const width of [1366, 375, 320]) {
     if (width > 900) expect(await height()).toBe(before)
     await open(page, JSON.stringify(long))
     await check('the question')
-    // Only the lines under the header and the question in them, because on a phone the line beside Apply
-    // still runs off the side with large text.
+    // Only the lines under the header, the file buttons and their question, because on a phone the line
+    // beside Apply still runs off the side with large text.
     const past = () =>
-      page.locator('.team').evaluate((lines) => {
-        const ends = [...lines.querySelectorAll('*')].map((el) => el.getBoundingClientRect().right)
+      page.locator(':is(.team, .files) *').evaluateAll((parts) => {
+        const ends = parts.map((el) => el.getBoundingClientRect().right)
         return Math.max(...ends) - document.documentElement.clientWidth
       })
     await enlarge(page)

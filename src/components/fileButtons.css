@@ -1,4 +1,5 @@
-/* Downloading a copy and opening a file, in the lines under the header and in the header. */
+/* Downloading a copy and opening a file: in the lines under the header, or in the footer on a phone, and in
+   the header. */
 @media screen {
   .files {
     display: flex;
@@ -8,7 +9,7 @@
   }
 
   /* A row of its own, or the line above has no room for what isn't saved and why. */
-  .team .files {
+  :is(.team, footer) .files {
     flex: 1 0 100%;
     margin-top: 4px; /* clear of the name's focus outline */
   }

@@ -167,7 +167,7 @@ On a phone the links stand 8px apart instead of 24px, at the size of the tables 
 ### Lines under the header
 Only with an own team, on every screen, not printed. On the sheet at the small size. The first holds the team's name in a field, whether it is saved, and "Look at the sample". When it isn't saved, the line starts with "Not saved" in bold and says why, and a button that helps stands right after it. Two lines of it are no higher than the field, so on a laptop a message that comes and goes moves nothing below. A button that leaves with its message hands the focus to the words in the line, not to the field, which would open a phone's keyboard. There is no color, icon or pop-up.
 
-The second is about files: "Download a copy", "Open a file", and where the team is kept and when it was last in a file. It is always there, so it never interrupts, and it stays at two lines or fewer on a laptop.
+The second is about files: "Download a copy", "Open a file", and where the team is kept and when it was last in a file. It is always there, so it never interrupts, and it stays at two lines or fewer on a laptop. Below 480px it is in the footer, so that a screen starts higher. Only while the team can't be saved is it under the first line there too, because a file may be the one way to keep it.
 
 The third is there only while part of the team is still the sample's, on the screens that show a result (`src/components/Leftovers.tsx`). It stands right above that result: "Still the sample's" in bold, then the parts, each a link to where it is replaced, in the order to do that. The screens where a team is typed in don't have it, because there it would come and go above the field in use.
 
@@ -257,7 +257,7 @@ A word a newcomer may not know, with a dotted underline in the text's own color.
 The sign for the two plans: an empty square beside a filled one, Form Ink on white (`public/favicon.svg`).
 
 ### Footer
-Links at the small size on the sheet, on every screen, not printed: the sources, or the way back to the comparison, and the feedback address. On Measures and People, the first is the next screen to fill in, "Next: People". After the links stands "Nothing you enter leaves this device.", except where the header says it.
+Links at the small size on the sheet, on every screen, not printed: the sources, or the way back to the comparison, and the feedback address. On Measures and People, the first is the next screen to fill in, "Next: People". After the links stand, on a phone, the file buttons of an own team, and then "Nothing you enter leaves this device.", except where the header says it.
 
 ### Sources page
 Running text on the sheet, at most 75 characters a line. On a laptop each section's heading is in the 280px left column and its text on the right, under a thin line. A point is a bold sentence, its text, then its support and sources at the small size in quiet ink.

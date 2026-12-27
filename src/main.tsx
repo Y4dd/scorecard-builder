@@ -80,12 +80,16 @@ const scrollByHand = () => {
   history.scrollRestoration = 'manual'
 }
 
+/** As wide as a phone held upright, as in shell.css. */
+const phone = matchMedia('(max-width: 479px)')
+
 const warnBeforeLeaving = (event: BeforeUnloadEvent) => event.preventDefault()
 
 function App({ saved }: { saved: Saved }) {
   const { team, valid } = saved
   const [hash, setHash] = useState(location.hash)
   const [namesHidden, setNamesHidden] = useState(false)
+  const [onPhone, setOnPhone] = useState(phone.matches)
   const place = placeAt(hash, team !== null)
   const heading = useRef<HTMLHeadingElement>(null)
   const top = useRef<HTMLHeadingElement>(null)
@@ -120,6 +124,7 @@ function App({ saved }: { saved: Saved }) {
       }
       setHash(location.hash)
     })
+    phone.addEventListener('change', () => setOnPhone(phone.matches))
   }, [])
 
   const unsaved = isUnsaved(saved)
@@ -157,6 +162,9 @@ function App({ saved }: { saved: Saved }) {
     location.hash = 'compare'
   }
 
+  /** They leave a phone's first screen to what the person came for. Not while the team is only on this page:
+   * then a copy may be the one way to keep it. */
+  const filesLast = onPhone && !saved.failed && !saved.conflict
   const files = <FileButtons saved={saved} store={store} sample={onSample} onOpen={show} />
   const Screen = isEditor(place) ? editors[place] : null
   const compared = sampleShows ? sampleScenario : valid
@@ -209,7 +217,7 @@ function App({ saved }: { saved: Saved }) {
       ))}
       {!onSample && team && (
         <TeamLine team={team} saved={saved} store={store} field={name}>
-          {files}
+          {!filesLast && files}
           {/* Not where a team is typed in: there it would come and go above the field in use. */}
           {onlyShows && <Leftovers team={compared} />}
         </TeamLine>
@@ -286,6 +294,7 @@ function App({ saved }: { saved: Saved }) {
           {comparing ? footerCopy.sources : footerCopy.back}
         </a>
         <a href={footerCopy.feedbackUrl}>{footerCopy.feedback}</a>
+        {!onSample && team && filesLast && files}
         {!newcomer && <p>{privacy}</p>}
         {/* For every screen. Inside one, they would stay hidden with it. */}
         <Explanations />

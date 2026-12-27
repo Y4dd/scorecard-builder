@@ -17,7 +17,7 @@ export function TeamLine({
   store: Store
   /** For the field with the name. */
   field: Ref<HTMLInputElement>
-  /** The rows below: the file buttons, and what is still the sample's. */
+  /** The rows below: the file buttons, unless they are in the footer, and what is still the sample's. */
   children: ComponentChildren
 }) {
   const unsaved = conflict || failed ? teamCopy.notSaved : problems.length > 0 && teamCopy.notYet
