@@ -1,6 +1,7 @@
 import type { ActualPlan, Measure, Performer, Scenario } from '../types.ts'
 import { hasDirection } from './measures.ts'
 import { actualPayout } from './payout.ts'
+import { rawScore, toScoreUnits } from './rounding.ts'
 import { isBelowBaseline } from './score.ts'
 
 /** A new person. The name and the amount are still to be typed. */
@@ -76,17 +77,24 @@ export function countOf({ results, plans }: Scenario, performers: readonly Perfo
 export const actualPlans = ({ plans }: Scenario) =>
   plans.filter((plan): plan is ActualPlan => plan.type === 'actual')
 
+/** A result that would score more than this without its cap is more likely a slip than a result: 200 score
+ * points, twice as far from the baseline as the goal is. This tool's own convention (docs/evidence.md). */
+export const FAR = toScoreUnits(200)
+
 /** What the grid says about one person's figures. */
 export function remarksOn(scenario: Scenario, performer: Performer) {
   const missing: Measure[] = []
   const short: { measure: Measure; value: number }[] = []
+  const far: { measure: Measure; value: number }[] = []
   for (const measure of scenario.measures) {
     const value = resultOf(scenario, performer.id, measure.id)
     if (value === null) missing.push(measure)
-    // While one of the measure's figures is typed, there is no direction yet.
-    else if (hasDirection(measure) && isBelowBaseline(value, measure))
-      short.push({ measure, value })
+    // While the result or one of the measure's figures is typed, there is nothing to compare yet.
+    else if (Number.isFinite(value) && hasDirection(measure)) {
+      if (isBelowBaseline(value, measure)) short.push({ measure, value })
+      else if (rawScore(value, measure.baseline, measure.goal) > FAR) far.push({ measure, value })
+    }
   }
   const unpaid = actualPlans(scenario).filter((plan) => actualPayout(plan, performer) === null)
-  return { missing, short, unpaid }
+  return { missing, short, far, unpaid }
 }

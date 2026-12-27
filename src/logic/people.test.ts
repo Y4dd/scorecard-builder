@@ -85,7 +85,8 @@ test('people go with their results and payouts, and nothing else does', () => {
 test('what stands out in a row: no result, one that scores 0, and no amount', () => {
   const ids = (scenario: Scenario, id = 'jordan') => {
     const performer = scenario.performers.find((one) => one.id === id) as Performer
-    const { missing, short, unpaid } = remarksOn(scenario, performer)
+    const { missing, short, far, unpaid } = remarksOn(scenario, performer)
+    assert.deepEqual(far, [])
     return [missing, short.map(({ measure }) => measure), unpaid].map((all) =>
       all.map((one) => one.id),
     )
@@ -101,6 +102,33 @@ test('what stands out in a row: no result, one that scores 0, and no amount', ()
   ])
   // At the baseline it isn't short of it, although it scores 0 too.
   assert.deepEqual(ids(sampleScenario, 'alex'), [[], [], []])
+})
+
+test('a result far past the goal stands out, on either side, and not one just past the cap', () => {
+  const [tickets, solved, rating] = sampleScenario.measures
+  const far = (value: number, change: Partial<Measure> = {}) => {
+    const measures = [tickets, solved, { ...rating, ...change }]
+    const all = remarksOn(
+      withResult({ ...sampleScenario, measures }, 'priya', 'rating', value),
+      priya,
+    )
+    assert.deepEqual([all.missing, all.short], [[], []])
+    return all.far.map((one) => [one.measure.id, one.value])
+  }
+  // From 4 to 4.6, so 5.2 would score exactly 200, and floating point must not put it above.
+  assert.deepEqual(far(5.2), [])
+  assert.deepEqual(far(5.21), [['rating', 5.21]])
+  assert.deepEqual(far(72), [['rating', 72]])
+  // The measure's own cap doesn't matter.
+  assert.deepEqual(far(5.2, { cap: 500 }), [])
+  assert.deepEqual(far(72, { cap: 500 }), [['rating', 72]])
+  const lower = { baseline: 60, goal: 40 }
+  assert.deepEqual(far(20, lower), [])
+  assert.deepEqual(far(4.7, lower), [['rating', 4.7]])
+  // Not while a figure is typed.
+  assert.deepEqual(far(Number.NaN), [])
+  assert.deepEqual(far(72, { goal: Number.NaN }), [])
+  assert.deepEqual(far(72, { goal: 4 }), [])
 })
 
 test('nothing stands out in a figure that isn’t there yet', () => {

@@ -1,5 +1,6 @@
 import { NEAR } from '../logic/compare.ts'
 import { FEWEST_MEASURES, MOST_MEASURES, SMALL_WEIGHT } from '../logic/measures.ts'
+import { FAR } from '../logic/people.ts'
 import { footerCopy } from './app.ts'
 import { score, weight } from './compare.ts'
 
@@ -200,5 +201,6 @@ export const sourcesCopy = {
     'Scores rise in a straight line from the baseline, through 100 at the goal, to the cap.',
     `A near-miss is ${score(NEAR)} score points or less short of a threshold or a minimum.`,
     'A high total score is one in the top quarter of the team.',
+    `A result that would score more than ${score(FAR)} without its cap gets a question on the People screen, in case it is a slip.`,
   ],
 }

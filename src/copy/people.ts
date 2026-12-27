@@ -69,7 +69,7 @@ export const peopleCopy = {
     ),
 
   /** What stands under a row: sentences, and the measures or plans that each is about, by id. */
-  remarks: ({ missing, short, unpaid }: ReturnType<typeof remarksOn>) => [
+  remarks: ({ missing, short, far, unpaid }: ReturnType<typeof remarksOn>) => [
     ...(missing.length > 0
       ? [
           {
@@ -81,6 +81,10 @@ export const peopleCopy = {
     ...short.map(({ measure, value }) => ({
       about: [measure.id],
       text: `${peopleCopy.measure(measure)}: ${figure(value)} is ${higherIsBetter(measure) ? 'below' : 'above'} the baseline of ${figure(measure.baseline)}, so it scores 0.`,
+    })),
+    ...far.map(({ measure, value }) => ({
+      about: [measure.id],
+      text: `${peopleCopy.measure(measure)}: ${figure(value)} is far past the goal of ${figure(measure.goal)}. Is it the right number, in the right column?`,
     })),
     ...unpaid.map((plan) => ({
       about: [plan.id],

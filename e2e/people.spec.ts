@@ -111,7 +111,7 @@ test('a blank result makes someone Incomplete, and filled in again it brings the
   const label = `Mei Tan, ${solved.name}`
   const mei = page.locator('.people-grid tbody').nth(2)
   await typeInCell(page, label, '')
-  const [{ text }] = peopleCopy.remarks({ missing: [solved], short: [], unpaid: [] })
+  const [{ text }] = peopleCopy.remarks({ missing: [solved], short: [], far: [], unpaid: [] })
   expect(text).toContain('Incomplete')
   await expect(mei.locator('.mark')).toHaveText(text)
   await expect(cell(page, label)).toHaveAccessibleDescription(text)
@@ -184,7 +184,7 @@ test('an actual payout is kept to the cent, and a blank one says what it leads t
 }) => {
   await open(page, baseURL, withPaid)
   const field = cell(page, `Mei Tan, ${paid.name}`)
-  const [{ text }] = peopleCopy.remarks({ missing: [], short: [], unpaid: [paid] })
+  const [{ text }] = peopleCopy.remarks({ missing: [], short: [], far: [], unpaid: [paid] })
   await expect(field).toHaveAccessibleDescription(text)
   await expect(remarks(page)).toHaveCount(8)
   // $0 is an amount.
@@ -223,6 +223,23 @@ test('a result that scores 0 says so, on the right side, once it is left', async
   // At the baseline, it isn't below it.
   await typeInCell(page, label, '80')
   await expect(tom.locator('.mark')).toHaveText(above)
+})
+
+test('a result far past the goal gets a question about the figure, and is saved all the same', async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL)
+  const label = `Tom Walsh, ${rating.name}`
+  const tom = page.locator('.people-grid tbody').first()
+  await typeInCell(page, label, '5')
+  await expect(tom.locator('.mark')).toHaveCount(0)
+  await typeInCell(page, label, '72')
+  const question = `${rating.name}: 72 is far past the goal of 4.6. Is it the right number, in the right column?`
+  await expect(tom.locator('.mark')).toHaveText(question)
+  await expect(cell(page, label)).toHaveAccessibleDescription(question)
+  await expect(cell(page, label)).not.toHaveAttribute('aria-invalid')
+  await expect(state(page)).toHaveText(teamCopy.saved)
 })
 
 test('Enter goes down a column and Shift+Enter up, and what is typed there replaces the old', async ({

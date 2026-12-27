@@ -238,11 +238,10 @@ function Preview({ team, paidTo }: { team: Scenario; paidTo?: ActualPlan }) {
         </tr>
       </thead>
       {performers.map((performer) => {
-        const { missing, short, unpaid } = remarksOn(team, performer)
+        const on = remarksOn(team, performer)
         const remarks = peopleCopy.remarks({
-          missing,
-          short,
-          unpaid: unpaid.filter((plan) => plan === paidTo),
+          ...on,
+          unpaid: on.unpaid.filter((plan) => plan === paidTo),
         })
         const cents = paidTo ? actualPayout(paidTo, performer) : null
         return (

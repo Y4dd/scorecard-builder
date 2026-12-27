@@ -218,7 +218,11 @@ test('files that Excel saved are read, and whoever lacks a result is called Inco
     await pick(page, excel(file), file)
     await expect(asked(page)).toHaveAccessibleDescription(/Of the new 4, 1 is Incomplete\./)
     expect(await figures(page), file).toEqual(fromExcel)
-    const [, , siobhan, rene] = await preview(page)
+    const [zoe, , siobhan, rene] = await preview(page)
+    // The goal is 120.
+    expect(zoe[7]).toBe(
+      'Tickets closed: 1,130 is far past the goal of 120. Is it the right number, in the right column?',
+    )
     expect(siobhan[7]).toBe(
       'Incomplete, so left out of both plans: no result for Customer rating. No amount for Current bonus, so left out when that plan is compared.',
     )
