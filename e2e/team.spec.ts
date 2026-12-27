@@ -326,6 +326,62 @@ test.describe('two tabs', () => {
   }
 })
 
+test('a button that leaves with its message hands the focus on', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await open(page, baseURL)
+  await page.evaluate(
+    (key) => localStorage.setItem(`${key}2026-12-26T09:00:00.000Z`, '{'),
+    UNREADABLE_KEY,
+  )
+  await page.reload()
+  await button(page, teamCopy.delete).press('Enter')
+  await question(page).getByRole('button', { name: teamCopy.askDelete.yes }).press('Enter')
+  await expect(page.locator('.unreadable')).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+
+  await page.evaluate(() => {
+    const { setItem } = Storage.prototype
+    Object.assign(window, { makeRoom: () => Object.assign(Storage.prototype, { setItem }) })
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError')
+    }
+  })
+  await name(page).fill('South desk')
+  const retry = button(page, teamCopy.retry)
+  await retry.press('Enter')
+  // Still full, so the button stays and keeps the focus.
+  await expect(state(page)).toContainText(teamCopy.failed)
+  await expect(retry).toBeFocused()
+  await page.evaluate(() => (window as unknown as { makeRoom: () => void }).makeRoom())
+  await retry.press('Enter')
+  await expect(state(page)).toHaveText(teamCopy.saved)
+  await expect(state(page)).toBeFocused()
+
+  const other = await context.newPage()
+  await other.goto('./')
+  for (const choice of ['keepThis', 'takeOther'] as const) {
+    await name(page).fill('')
+    await name(other).fill(`Before ${choice}`)
+    await button(page, teamCopy[choice]).press('Enter')
+    await expect(state(page)).not.toContainText(teamCopy.conflict)
+    await expect(state(page)).toBeFocused()
+  }
+
+  // A version this page can't read leaves no team, and on the sources no other screen takes over.
+  await link(page, footerCopy.sources).press('Enter')
+  await name(page).fill('')
+  await other.evaluate(
+    ([key, text]) => localStorage.setItem(key, text),
+    [TEAM_KEY, JSON.stringify({ ...team('South desk'), schemaVersion: 99 })],
+  )
+  await button(page, teamCopy.takeOther).press('Enter')
+  await expect(line(page)).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+})
+
 test('each screen has an address, a marked link, a title and the focus', async ({
   page,
   baseURL,

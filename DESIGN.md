@@ -165,7 +165,7 @@ Ink band across the page, the app's name on the left, 56px high (64px on a touch
 On a phone the links stand 12px apart instead of 24px, so those of an own team take one line.
 
 ### Lines under the header
-Only with an own team, on every screen, not printed. On the sheet at the small size. The first holds the team's name in a field, whether it is saved, and "Look at the sample". When it isn't saved, the line starts with "Not saved" in bold and says why, and a button that helps stands right after it. Two lines of it are no higher than the field, so on a laptop a message that comes and goes moves nothing below. There is no color, icon or pop-up.
+Only with an own team, on every screen, not printed. On the sheet at the small size. The first holds the team's name in a field, whether it is saved, and "Look at the sample". When it isn't saved, the line starts with "Not saved" in bold and says why, and a button that helps stands right after it. Two lines of it are no higher than the field, so on a laptop a message that comes and goes moves nothing below. A button that leaves with its message hands the focus to the words in the line, not to the field, which would open a phone's keyboard. There is no color, icon or pop-up.
 
 The second is about files: "Download a copy", "Open a file", and where the team is kept and when it was last in a file. It is always there, so it never interrupts, and it stays at two lines or fewer on a laptop.
 
