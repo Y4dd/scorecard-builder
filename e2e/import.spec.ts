@@ -38,6 +38,13 @@ const paid: ActualPlan = {
   type: 'actual',
   payoutsCents: { 'person-1': 12_345, 'person-2': null },
 }
+const unpaid =
+  'Without amounts in an “actual_payout” column, everyone is left out of both plans until you type them.'
+/** The good file without its column of actual payouts. */
+const withoutPaid = goodCsv
+  .split('\n')
+  .map((line) => line.split(',').toSpliced(3, 1).join(','))
+  .join('\n')
 const excel = (file: string) => readFileSync(`e2e/excel/${file}`)
 
 const open = async (page: Page, baseURL: string | undefined, scenario = team) => {
@@ -345,17 +352,63 @@ test('actual payouts fill the plan there is, or add one that Plans can put in th
   expect((await storedTeam(page)).plans).toHaveLength(3)
 
   // Without the column, the amounts of the people who go are gone too.
-  const without = goodCsv
-    .split('\n')
-    .map((line) => line.split(',').toSpliced(3, 1).join(','))
-    .join('\n')
-  await pick(page, without)
+  await pick(page, withoutPaid)
   await expect(asked(page)).toHaveAccessibleDescription(
-    /with 30 results and 10 actual payouts, .* Paid last time has no actual payouts after that\.$/,
+    /with 30 results and 10 actual payouts, .* Paid last time has no actual payouts after that\. Without amounts/,
   )
+  await expect(asked(page).getByText(unpaid)).toBeVisible()
   await expect(asked(page).getByRole('columnheader', { name: words.paid })).toHaveCount(0)
   await expect(asked(page).getByText('No amount for')).toHaveCount(0)
   await page.keyboard.press('Escape')
+})
+
+test('a team that compares actual payouts is told in time that the column is missing', async ({
+  page,
+  baseURL,
+}) => {
+  const [threshold, scorecard] = team.plans
+  const comparing = {
+    ...team,
+    plans: [threshold, scorecard, paid],
+    comparePlanIds: ['paid', scorecard.id] as [string, string],
+  }
+  await open(page, baseURL, comparing)
+  // Before anything is copied, and then with what was read. Never twice.
+  await button(page, words.paste).click()
+  await expect(asked(page).getByText(unpaid)).toBeVisible()
+  const status = asked(page).getByRole('status')
+  await expect(status).toBeEmpty()
+  await field(page, words.cells).fill(withoutPaid.replaceAll(',', '\t'))
+  await expect(status).toContainText(unpaid)
+  await expect(asked(page).getByText(unpaid)).toHaveCount(1)
+  await field(page, words.cells).fill(goodCsv.replaceAll(',', '\t'))
+  await expect(status).toContainText('The actual payouts go into the plan Paid last time.')
+  await expect(asked(page).getByText(unpaid)).toHaveCount(0)
+
+  // It stops nothing, and the amounts can be typed afterwards.
+  await field(page, words.cells).fill(withoutPaid.replaceAll(',', '\t'))
+  await button(page, 'Replace everyone').click()
+  await expect(page.getByText(words.done(10))).toBeFocused()
+  await typeInCell(page, 'Priya Nair, Paid last time', '500')
+  await expect
+    .poll(async () => {
+      const { plans, performers } = await storedTeam(page)
+      const priya = performers.find(({ name }) => name === 'Priya Nair')?.id ?? ''
+      return (plans[2] as ActualPlan).payoutsCents[priya]
+    })
+    .toBe(50_000)
+
+  // The same team with that plan out of the comparison.
+  await placeScenario(page, baseURL as string, TEAM_KEY, {
+    ...comparing,
+    comparePlanIds: [threshold.id, scorecard.id],
+  })
+  await page.reload()
+  await button(page, words.paste).click()
+  await expect(asked(page).getByText('actual_payout')).toHaveCount(0)
+  await field(page, words.cells).fill(withoutPaid.replaceAll(',', '\t'))
+  await expect(status).toContainText('Paid last time has no actual payouts after that.')
+  await expect(asked(page).getByText('actual_payout')).toHaveCount(0)
 })
 
 test('a plan that an import adds can be compared from the link beside it', async ({

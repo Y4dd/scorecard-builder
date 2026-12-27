@@ -7,6 +7,10 @@ import { peopleCopy, resultsAndPayouts, ungrouped } from './people.ts'
 
 const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`
 
+/** For a team that compares a plan of actual payouts. A column with nothing in it counts as none. */
+const withoutPayouts =
+  'Without amounts in an “actual_payout” column, everyone is left out of both plans until you type them.'
+
 /** Every word about importing people from a spreadsheet, apart from what is wrong with a cell (csv.ts). */
 export const importCsvCopy = {
   label: 'Import from a spreadsheet',
@@ -21,9 +25,9 @@ export const importCsvCopy = {
 
   pasteTitle: 'Paste cells from a spreadsheet',
   /** With the names of this team's columns. A measure without a name has a message of its own. */
-  pasteText: (measures: readonly Measure[]) => {
+  pasteText: (measures: readonly Measure[], needsPayouts: boolean) => {
     const names = [...required, ...measures.map(({ name }) => name.trim())].filter(Boolean)
-    return `Copy everyone’s rows together with the row of column names above them. The names have to be ${list.format(names.map((name) => `“${name}”`))}.`
+    return `Copy everyone’s rows together with the row of column names above them. The names have to be ${list.format(names.map((name) => `“${name}”`))}.${needsPayouts ? ` ${withoutPayouts}` : ''}`
   },
   cells: 'The copied cells',
   close: 'Close',
@@ -49,6 +53,7 @@ export const importCsvCopy = {
     paidTo,
     isNew,
     emptied,
+    unpaid,
   }: {
     /** Its name, or null for pasted cells. */
     file: string | null
@@ -64,6 +69,8 @@ export const importCsvCopy = {
     isNew: boolean
     /** Plans that have amounts now and none afterwards. */
     emptied: readonly Plan[]
+    /** There are no amounts, and a compared plan pays them. */
+    unpaid: boolean
   }): QuestionWords => {
     const figures = resultsAndPayouts(goes)
     const sentences = [
@@ -79,6 +86,7 @@ export const importCsvCopy = {
         ),
       emptied.length > 0 &&
         `${list.format(emptied.map(peopleCopy.plan))} ${emptied.length === 1 ? 'has' : 'have'} no actual payouts after that.`,
+      unpaid && withoutPayouts,
     ]
     const added =
       file !== null

@@ -12,6 +12,7 @@ const nothing = {
   leaving: 0,
   goes: { results: 0, payouts: 0 },
   isNew: false,
+  unpaid: false,
   emptied: [],
 }
 
@@ -56,6 +57,21 @@ test('the question names what goes, one or many', () => {
   assert.equal(added.text, 'The actual payouts go into a new plan, Current bonus.')
   const abbreviated = ask({ ...nothing, paidTo: plan('Paid in Dec.') })
   assert.equal(abbreviated.text, 'The actual payouts go into the plan Paid in Dec.')
+})
+
+test('a team that compares actual payouts is told what happens without them', () => {
+  const sentence =
+    'Without amounts in an “actual_payout” column, everyone is left out of both plans until you type them.'
+  const { ask, pasteText } = importCsvCopy
+  assert.equal(ask({ ...nothing, unpaid: true }).text, sentence)
+  // After what it follows from.
+  assert.equal(
+    ask({ ...nothing, unpaid: true, emptied: [plan('April')] }).text,
+    `April has no actual payouts after that. ${sentence}`,
+  )
+  const columns = 'The names have to be “name”, “role”, and “bonus_opportunity”.'
+  assert.ok(pasteText([], true).endsWith(`${columns} ${sentence}`))
+  assert.ok(pasteText([], false).endsWith(columns))
 })
 
 test('a result is written so that a comma can’t be taken for a decimal mark', () => {

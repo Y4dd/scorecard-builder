@@ -83,6 +83,7 @@ export function ImportCsv({
   )
   const wrong = picked?.why ? [picked.why] : read?.wrong
   const next = read?.next
+  const comparesPaid = actualPlans(scenario).some(({ id }) => scenario.comparePlanIds.includes(id))
   const words = next
     ? importCsvCopy.ask({
         file,
@@ -95,6 +96,7 @@ export function ImportCsv({
         emptied: actualPlans(scenario).filter(
           (plan) => plan.id !== read.paidTo?.id && amountsIn(scenario, plan) > 0,
         ),
+        unpaid: comparesPaid && !read.paidTo,
       })
     : wrong && importCsvCopy.refuse(file, read?.count ?? 1)
 
@@ -185,7 +187,8 @@ export function ImportCsv({
         <Question
           words={{
             title: importCsvCopy.pasteTitle,
-            text: importCsvCopy.pasteText(scenario.measures),
+            // Once people are read, the question under the field says it, if it is so.
+            text: importCsvCopy.pasteText(scenario.measures, comparesPaid && !next),
             yes: next && words?.yes,
             no: next && words ? words.no : importCsvCopy.close,
           }}
