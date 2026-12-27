@@ -55,8 +55,11 @@ const stored = (page: Page) => page.evaluate((key) => localStorage.getItem(key),
 const storedTeam = async (page: Page): Promise<Scenario> => JSON.parse((await stored(page)) ?? '')
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const asked = (page: Page) => page.getByRole('dialog')
-const pick = (page: Page, content: string | Buffer, name = 'team.csv') =>
-  pickFile(button(page, words.file), name, content)
+/** Picks a file, and waits for the window about it: reading the file takes a moment. */
+const pick = async (page: Page, content: string | Buffer, name = 'team.csv') => {
+  await pickFile(button(page, words.file), name, content)
+  await expect(asked(page)).toBeVisible()
+}
 const paste = async (page: Page, text: string) => {
   await button(page, words.paste).click()
   await expect(page.getByLabel(words.cells)).toBeFocused()
