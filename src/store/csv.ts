@@ -257,22 +257,23 @@ export function paidPlan(scenario: Scenario): ActualPlan | undefined {
 
 /**
  * The team with a file's people in place of everybody. What they were paid goes into `paidPlan`, or
- * into a new plan with this id and name.
+ * into a new plan with this id and the first of these names that no other plan has.
  */
 export function withCsv(
   scenario: Scenario,
   { performers, results, payoutsCents }: CsvTeam,
-  added: { id: string; name: string },
+  added: { id: string; name: (n: number) => string },
 ): Scenario {
   const team = { ...withOnly(scenario, []), performers, results }
   if (!payoutsCents) return team
-  const plan = paidPlan(scenario)
-  if (plan) {
-    const plans = team.plans.map((one) => (one.id === plan.id ? { ...plan, payoutsCents } : one))
+  const old = paidPlan(scenario)
+  if (old) {
+    const plans = team.plans.map((one) => (one.id === old.id ? { ...old, payoutsCents } : one))
     return { ...team, plans }
   }
   const taken = team.plans.map(({ name }) => nameKey(name))
-  let { name } = added
-  for (let n = 2; taken.includes(nameKey(name)); n++) name = `${added.name} (${n})`
-  return { ...team, plans: [...team.plans, { id: added.id, name, type: 'actual', payoutsCents }] }
+  let n = 1
+  while (taken.includes(nameKey(added.name(n)))) n++
+  const plan: ActualPlan = { id: added.id, name: added.name(n), type: 'actual', payoutsCents }
+  return { ...team, plans: [...team.plans, plan] }
 }

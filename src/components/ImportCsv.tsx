@@ -11,12 +11,12 @@ import { amountsIn } from '../logic/plans.ts'
 import type { TeamProps } from '../screens/props.ts'
 import { csvTemplate, decodeCsv, paidPlan, readCsv, withCsv } from '../store/csv.ts'
 import { download } from '../store/download.ts'
-import type { ActualPlan, Scenario } from '../types.ts'
+import type { ActualPlan, Performer, Scenario } from '../types.ts'
 import { Question } from './Question.tsx'
 import './importCsv.css'
 
-/** Thousands of people. Far more would stop the page while they are read and drawn. */
-const MOST = 1024 * 1024
+/** Around two thousand people. Far more would stop the page while they are read and drawn. */
+const MOST = 100 * 1024
 
 /** A file, with `why` in place of its text when it can't be read. */
 interface Picked {
@@ -66,7 +66,9 @@ export function ImportCsv({
   const input = useRef<HTMLInputElement>(null)
   const said = useRef<HTMLParagraphElement>(null)
   const [picked, setPicked] = useState<Picked | null>(null)
-  const [done, setDone] = useState<{ read: number; paidTo?: ActualPlan } | null>(null)
+  const [done, setDone] = useState<{ people: Performer[]; paidTo?: ActualPlan } | null>(null)
+  // Not once they are gone again, such as when another tab's team takes the place of this one.
+  const stillHere = done?.people.some(({ id }) => scenario.performers.some((one) => one.id === id))
   const choose = () => input.current?.click()
 
   const file = picked?.name ?? null
@@ -99,7 +101,7 @@ export function ImportCsv({
     onCells(null)
     if (!yes) return
     if (!next) return choose()
-    setDone({ read: next.performers.length, paidTo: read.paidTo })
+    setDone({ people: next.performers, paidTo: read.paidTo })
     onChange(next)
     // The field that the cells were pasted in is gone.
     said.current?.focus()
@@ -109,7 +111,7 @@ export function ImportCsv({
     <section
       class="preview"
       aria-label={next ? importCsvCopy.preview : importCsvCopy.problems}
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls, and Safari has no other way for keys
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls, and nothing in it can take the focus
       tabIndex={0}
     >
       {next && <Preview team={next} paidTo={read.paidTo} />}
@@ -162,9 +164,9 @@ export function ImportCsv({
         />
       </div>
       <p>{importCsvCopy.excel}</p>
-      {done && (
+      {done && stillHere && (
         <p ref={said} tabIndex={-1}>
-          {importCsvCopy.done(done.read)}{' '}
+          {importCsvCopy.done(done.people.length)}{' '}
           {done.paidTo && !scenario.comparePlanIds.includes(done.paidTo.id) && (
             <>
               {importCsvCopy.notCompared(done.paidTo)} <a href="#plans">{importCsvCopy.toPlans}</a>

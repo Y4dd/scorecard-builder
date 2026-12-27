@@ -185,7 +185,7 @@ test('a file with a fault changes nothing, and says the row and the column', asy
   await pick(page, '')
   await expect(listed(page)).toHaveText([csvProblemText({ code: 'noHeader', row: 1 })])
   await page.keyboard.press('Escape')
-  await pick(page, Buffer.alloc(1024 * 1024 + 1, 'a'))
+  await pick(page, Buffer.alloc(100 * 1024 + 1, 'a'))
   await expect(listed(page)).toHaveText([words.tooLarge])
 })
 
@@ -374,6 +374,14 @@ test('everyone removed, an import adds people. A measure without a name has to g
   await expect(asked(page)).toHaveAccessibleDescription(/^The actual payouts go into a new plan/)
   await button(page, 'Add them').click()
   await expect(page.getByText(words.done(2))).toBeFocused()
+  // It stays while they are changed, and goes with the last of them.
+  await typeInCell(page, peopleCopy.nameField(1), 'Tom W.')
+  await button(page, `${peopleCopy.remove} Tom W.`).click()
+  await asked(page).getByRole('button', { name: 'Remove this person' }).click()
+  await expect(page.getByText(words.done(2))).toBeVisible()
+  await button(page, peopleCopy.removeAll).click()
+  await asked(page).getByRole('button', { name: 'Remove this person' }).click()
+  await expect(page.getByText(words.done(2))).toHaveCount(0)
 
   await page.getByRole('link', { name: 'Measures', exact: true }).click()
   await button(page, measuresCopy.add).click()

@@ -1,7 +1,7 @@
 import type { QuestionWords } from '../components/Question.tsx'
 import type { countOf } from '../logic/people.ts'
 import type { Plan } from '../types.ts'
-import { peopleCopy } from './people.ts'
+import { peopleCopy, resultsAndPayouts } from './people.ts'
 
 const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`
 const list = new Intl.ListFormat('en-US')
@@ -34,8 +34,8 @@ export const importCsvCopy = {
   /** Not "1,250", which is one and a quarter where a comma is the decimal mark. */
   result: (value: number | null) => (value === null ? '' : plain.format(value).replace('-', '−')),
 
-  /** What a new plan with the file's actual payouts is called. */
-  newPlan: 'Current bonus',
+  /** What a new plan with the file's actual payouts is called. `n` counts up from 1 while that is taken. */
+  newPlan: (n: number) => (n === 1 ? 'Current bonus' : `Current bonus (${n})`),
 
   ask: ({
     file,
@@ -62,14 +62,10 @@ export const importCsvCopy = {
     /** Plans that have amounts now and none afterwards. */
     emptied: readonly Plan[]
   }): QuestionWords => {
-    const { results, payouts } = goes
-    const parts = [
-      ...(results > 0 ? [results === 1 ? '1 result' : `${results} results`] : []),
-      ...(payouts > 0 ? [payouts === 1 ? '1 actual payout' : `${payouts} actual payouts`] : []),
-    ]
+    const figures = resultsAndPayouts(goes)
     const sentences = [
       leaving > 0 &&
-        `${leaving === 1 ? 'The person' : 'Everyone'} in this team goes${parts.length > 0 ? `, with ${list.format(parts)},` : ''} and can’t be brought back unless you have a copy.`,
+        `${leaving === 1 ? 'The person' : 'Everyone'} in this team goes${figures && `, with ${figures},`} and can’t be brought back unless you have a copy.`,
       incomplete > 0 &&
         (read === 1
           ? 'The new person is Incomplete.'
@@ -104,7 +100,8 @@ export const importCsvCopy = {
   }),
   unread:
     'The browser couldn’t read the file. It may have been moved, renamed or deleted, or be open in another program.',
-  tooLarge: 'This is far more than the people of one team.',
+  tooLarge:
+    'This is far more than the people of one team. If it is an Excel workbook, save it as “CSV UTF-8” first.',
   /** Before the reason that a measure's name can't be used. */
   measureFirst: (reason: string) =>
     `Each measure is a column, so its name comes first. ${reason} You can change it on the Measures screen.`,

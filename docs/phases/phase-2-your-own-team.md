@@ -142,7 +142,7 @@ One grid: name, role, bonus opportunity, a column per measure with its unit, and
 - **Names:** the later of two rows with the same name is refused and names the earlier one. An empty name is refused too, which also catches most rows with totals. A total row with a name is read as a person, and the preview shows it.
 - **A measure whose name is missing or used twice** has to be put right first, because the columns are found by those names. While a baseline or a goal is still blank, a number of 1 or less for a measure in % is refused, as in the parser's rule above.
 - **On a laptop the period is beside the import,** no longer under it, so the grid starts higher.
-- **Known limits:** with several plans of actual payouts nobody can choose which one is filled. A file over 1 MB is refused. The tests use neither the clipboard nor a real paste: they fill the field, and send the grid a made-up paste event.
+- **Known limits:** with several plans of actual payouts nobody can choose which one is filled. More than 100 KB, around two thousand people, is refused. The tests use neither the clipboard nor a real paste: they fill the field, and send the grid a made-up paste event.
 
 ### P2-T6: The Plans screen [built 2026-12-26, manual check pending]
 **Depends on:** P2-T3. **Model:** Opus.

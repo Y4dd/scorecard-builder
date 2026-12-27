@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { badCsvs, goodCsv } from '../../e2e/fixtures.ts'
 import { csvProblemText } from '../copy/csv.ts'
+import { importCsvCopy } from '../copy/importCsv.ts'
 import { sampleScenario } from '../data/sampleScenario.ts'
 import { compare } from '../logic/compare.ts'
 import { validate } from '../logic/validate.ts'
@@ -385,7 +386,7 @@ const withPlans = (plans: Plan[], comparePlanIds = sampleScenario.comparePlanIds
   plans: [...sampleScenario.plans, ...plans],
   comparePlanIds,
 })
-const added = { id: 'new', name: 'What was paid' }
+const added = { id: 'new', name: importCsvCopy.newPlan }
 /** What each plan of actual payouts holds: its id, its name, and the amounts by person. */
 const paidIn = ({ plans, performers }: Scenario) =>
   plans.flatMap((plan) =>
@@ -403,7 +404,7 @@ test('an import puts the file’s people in place of everybody, and the team can
     Array.from({ length: 10 }, (_, i) => `person-${i + 1}`),
   )
   assert.equal(next.results.length, 30)
-  assert.deepEqual(paidIn(next), [['new', 'What was paid', goodAmounts]])
+  assert.deepEqual(paidIn(next), [['new', 'Current bonus', goodAmounts]])
   // Everything else is as it was.
   const { performers, results, plans } = sampleScenario
   assert.deepEqual({ ...next, performers, results, plans }, sampleScenario)
@@ -452,11 +453,11 @@ test('what was paid goes into the compared plan of actual payouts, or the first,
   }
   // The names are taken already, in another letter case.
   const named = [
-    { ...a, name: 'what was PAID' },
-    { ...b, name: 'What was paid (2)' },
+    { ...a, name: 'current  BONUS' },
+    { ...b, name: 'Current bonus (2)' },
   ]
   const next = withCsv({ ...sampleScenario, plans: named }, team(goodCsv), added)
-  assert.deepEqual(paidIn(next), [['new', 'What was paid (3)', goodAmounts]])
+  assert.deepEqual(paidIn(next), [['new', 'Current bonus (3)', goodAmounts]])
   assert.deepEqual(validate(next), [])
 })
 

@@ -8,6 +8,13 @@ import { measuresCopy } from './measures.ts'
 const list = new Intl.ListFormat('en-US')
 const nameOf = ({ name }: { name: string }, unnamed: string) => name.trim() || unnamed
 
+/** What people have, as "30 results and 1 actual payout", or nothing when they have none. */
+export const resultsAndPayouts = ({ results, payouts }: ReturnType<typeof countOf>) =>
+  list.format([
+    ...(results > 0 ? [results === 1 ? '1 result' : `${results} results`] : []),
+    ...(payouts > 0 ? [payouts === 1 ? '1 actual payout' : `${payouts} actual payouts`] : []),
+  ])
+
 /** Every word on the People screen, apart from what is wrong with a field (src/copy/fields.ts). */
 export const peopleCopy = {
   title: 'People',
@@ -39,23 +46,17 @@ export const peopleCopy = {
   removeWhom: (performer: Performer, place: number) => ` ${nameOf(performer, `Person ${place}`)}`,
   removeAll: 'Remove everyone',
 
-  askRemove: (
-    leaving: readonly Performer[],
-    { results, payouts }: ReturnType<typeof countOf>,
-  ): QuestionWords => {
+  askRemove: (leaving: readonly Performer[], count: ReturnType<typeof countOf>): QuestionWords => {
     const one = leaving.length === 1
-    const parts = [
-      ...(results > 0 ? [results === 1 ? '1 result' : `${results} results`] : []),
-      ...(payouts > 0 ? [payouts === 1 ? '1 actual payout' : `${payouts} actual payouts`] : []),
-    ]
-    const go = results + payouts === 1 ? 'goes' : 'go'
+    const figures = resultsAndPayouts(count)
+    const go = count.results + count.payouts === 1 ? 'goes' : 'go'
     return {
       title: one
         ? `Remove ${nameOf(leaving[0], 'this person')}?`
         : `Remove all ${leaving.length} people?`,
       text:
-        parts.length > 0
-          ? `${list.format(parts)} ${go} with ${one ? 'this person' : 'them'} and can’t be brought back.`
+        figures !== ''
+          ? `${figures} ${go} with ${one ? 'this person' : 'them'} and can’t be brought back.`
           : `No results are entered for ${one ? 'this person' : 'them'} yet.`,
       yes: one ? 'Remove this person' : 'Remove everyone',
       no: one ? 'Keep this person' : 'Keep everyone',
