@@ -58,6 +58,25 @@ export function Compare({
     return () => size.disconnect()
   }, [nobody, held])
 
+  // Who is open and in the window stays where they are when the list sorts again, and the page scrolls
+  // instead. Only where the sliders stay in view beside the list, or they would leave the window.
+  const table = useRef<HTMLTableElement>(null)
+  const reading = useRef<{ person: Element; top: number } | null>(null)
+  function keepInPlace() {
+    reading.current = null
+    for (const person of table.current?.tBodies ?? []) {
+      const { top, bottom } = person.getBoundingClientRect()
+      const inWindow = bottom > 0 && top < window.innerHeight
+      if (person.querySelector('.working') && inWindow) reading.current ??= { person, top }
+    }
+  }
+  useLayoutEffect(() => {
+    if (!reading.current) return
+    const { person, top } = reading.current
+    reading.current = null
+    window.scrollBy(0, person.getBoundingClientRect().top - top)
+  }, [sortedBy])
+
   const notice = (
     <p class="notice" role="note">
       {compareCopy.notice}
@@ -127,7 +146,10 @@ export function Compare({
           weighting={weighting}
           comparison={comparison}
           biggest={biggestChange(compare(scenario, start), comparison)}
-          onMove={onMove}
+          onMove={(next, letGo) => {
+            if (letGo && wide) keepInPlace()
+            onMove(next, letGo)
+          }}
         />
         {own && scenario.measures.length > 1 && (
           <Apply
@@ -149,7 +171,7 @@ export function Compare({
       {!wide && around}
 
       <div class="scrolls">
-        <table class={held ? 'payouts held' : 'payouts'}>
+        <table class={held ? 'payouts held' : 'payouts'} ref={table}>
           <caption>
             {compareCopy.table(period)}
             <span class="hint">
