@@ -114,8 +114,9 @@ h2 .hint {
   font-weight: normal;
 }
 
+/* A `ch` is the width of a zero, and wider than most letters: 58 hold about 75 characters. */
 .notice {
-  max-width: 75ch;
+  max-width: 58ch;
   margin-top: 16px;
   font-size: var(--small);
 }
@@ -161,6 +162,11 @@ a {
     margin: 6px 16px;
     position-area: bottom;
     position-try-fallbacks: flip-block;
+  }
+
+  /* The other way round: on a phone the number it is about can be on the next line. */
+  #about-minimum {
+    position-area: top;
   }
 }
 
@@ -232,7 +238,7 @@ a {
 /* Who isn't in the comparison, right under the costs they aren't in. On a laptop every line of it moves
    the chart down, so only where there is no chart does each part start its own. */
 .left-out {
-  max-width: 75ch;
+  max-width: 58ch;
   margin-top: 12px;
   font-size: var(--small);
 }
@@ -315,12 +321,12 @@ table,
 }
 
 .volume {
-  max-width: 75ch;
+  max-width: 58ch;
   font-size: var(--small);
 }
 
 .marks {
-  max-width: 75ch;
+  max-width: 58ch;
   margin-top: 8px;
 }
 
@@ -635,6 +641,7 @@ caption {
 
 caption .hint {
   display: block;
+  max-width: 58ch;
   margin-top: 4px;
   font-weight: normal;
   line-height: 1.45;
@@ -784,7 +791,7 @@ th:first-child {
 }
 
 .reason {
-  max-width: 75ch;
+  max-width: 58ch;
   margin-bottom: 12px;
 }
 
@@ -823,7 +830,7 @@ th:first-child {
 
 .sources > p,
 .point > p {
-  max-width: 75ch;
+  max-width: 58ch;
 }
 
 .sources h2 {
@@ -884,9 +891,8 @@ th:first-child {
 
   /* The arrows hang in the page's margin, or total scores with four decimals push the last amounts out of
      the window.
-     shortcut: at 320 pixels in Form, the table still scrolls after most moves. The squares are then out of
-     the window, and with a score of 100 or more with four decimals, so is the amounts' last digit. Make
-     the page's margin smaller there if anyone meets that */
+     shortcut: at 320 pixels, a score of 100 or more with four decimals still pushes the amounts' last digit
+     out of the window, and the table scrolls. Make the page's margin smaller there if anyone meets that */
   .payouts tbody th button {
     gap: 4px;
     margin-left: -12px;
@@ -905,9 +911,9 @@ th:first-child {
     font-size: 12px;
   }
 
-  th,
-  td {
-    padding-left: 3px;
+  /* The sign before a difference says the same, and the amounts need the room to stand apart. */
+  .payouts :is(td > .swatch, .about-squares) {
+    display: none;
   }
 }
 

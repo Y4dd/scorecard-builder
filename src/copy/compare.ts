@@ -271,7 +271,7 @@ export const compareCopy = {
   atGoal: ['If everyone is at ', ['goal', 'goal']] satisfies Words,
   atMost: 'At most',
   noRule: 'No rule to apply',
-  chart: (period: string) => `Payout per person, if ${period} repeated`,
+  chart: 'Each person’s pay under both plans',
   table: (period: string) => `Payouts if ${period} repeated`,
   nothing: '$0 under both plans',
   volumeStudy: 'Hong et al., 2018',

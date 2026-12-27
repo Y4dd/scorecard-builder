@@ -57,9 +57,9 @@ test('on a phone, every amount is in view after a move', async ({ page }) => {
     for (const weights of widest) {
       await weigh(page, weights)
       expect(await sideways(page), `${width} wide, at ${weights}`).toBe(0)
-      // How far the amounts and the arrows are past the box that cuts them off. The squares after the
-      // amounts are left out: at 320 pixels, most moves push them out, and the sign says the same.
-      const [amounts, arrows] = await page.locator('.compare .scrolls').evaluate((box) => {
+      // How far the amounts and the arrows are past the box that cuts them off, and the least room between
+      // two figures in a row.
+      const [amounts, arrows, apart] = await page.locator('.compare .scrolls').evaluate((box) => {
         const { left, right } = box.getBoundingClientRect()
         const text = document.createRange()
         const ends = [...box.querySelectorAll('tr > :last-child:not([colspan])')].map((cell) => {
@@ -69,9 +69,17 @@ test('on a phone, every amount is in view after a move', async ({ page }) => {
         const starts = [...box.querySelectorAll('.chevron')].map(
           (arrow) => arrow.getBoundingClientRect().left,
         )
-        return [Math.max(...ends) - right, left - Math.min(...starts)]
+        const rooms = [...box.querySelectorAll('tbody tr:first-child, tfoot tr')].flatMap((row) => {
+          const figures = [...row.querySelectorAll('td')].map((cell) => {
+            text.selectNodeContents(cell)
+            return text.getBoundingClientRect()
+          })
+          return figures.slice(1).map((one, i) => one.left - figures[i].right)
+        })
+        return [Math.max(...ends) - right, left - Math.min(...starts), Math.min(...rooms)]
       })
       expect(arrows, `${width} wide`).toBeLessThanOrEqual(0)
+      expect(apart, `${width} wide, at ${weights}`).toBeGreaterThan(5)
       // The one limit left, where the table scrolls.
       const limited = width === 320 && weights[0] === 0
       const past = limited ? 7 : 0

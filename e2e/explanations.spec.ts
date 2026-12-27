@@ -114,6 +114,19 @@ async function box(locator: Locator) {
   return found
 }
 
+test('on a phone, what a minimum is doesn’t cover the number, which can be on the next line', async ({
+  page,
+}) => {
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 664 })
+    await page.goto('./')
+    const word = term(page, 'minimum')
+    await word.click()
+    const [about, { y }] = [await box(opened(page)), await box(word)]
+    expect(about.y + about.height, `${width} wide`).toBeLessThan(y)
+  }
+})
+
 test('an open explanation isn’t printed, and its word looks like the others on paper', async ({
   page,
   baseURL,

@@ -49,18 +49,17 @@ function Zeros({ payouts, top }: { payouts: readonly number[]; top: number }) {
 /** Two bars per person, in the order given. The table holds the same figures for screen readers. */
 export function PayoutChart({
   scenario,
-  period,
   plans,
   people,
   mostCents,
-}: Comparison & { scenario: Scenario; period: string }) {
+}: Comparison & { scenario: Scenario }) {
   const bottom = TOP + people.length * ROW
   const steps = scaleSteps(mostCents)
   const end = steps[steps.length - 1] || 1 // nobody can be paid anything
   return (
     <figure>
       <figcaption>
-        <h3>{compareCopy.chart(period)}</h3>
+        <h3>{compareCopy.chart}</h3>
         {plans.map((plan, i) => (
           <p key={plan.id} class="rule">
             <Swatch plan={i as 0 | 1} />
@@ -74,7 +73,7 @@ export function PayoutChart({
           width="100%"
           height={em(bottom + 20)}
           role="img"
-          aria-label={compareCopy.chart(period)}
+          aria-label={compareCopy.chart}
         >
           <text class="difference" x="100%" y={em(11)}>
             {compareCopy.difference}

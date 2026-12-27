@@ -160,7 +160,7 @@ for (const [where, width, height, name, scrolled, follows] of [
     expect(place + 1).toBe(name === 'Jordan Blake' ? 7 : 2)
     expect(Math.abs((await top(slider)) - sliderBefore), 'let go').toBeLessThan(2)
     if (follows) expect(Math.abs((await top(person(page, name))) - nameBefore)).toBeLessThan(2)
-    // On a phone she drops below the window: the sliders come first.
+    // On a phone, Priya Nair drops below the window: the sliders come first.
     if (width > 900) await expect(person(page, name)).toBeInViewport({ ratio: 1 })
   })
 }

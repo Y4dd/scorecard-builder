@@ -142,7 +142,7 @@ export function Compare({
 
       <HideNames {...names} />
 
-      <PayoutChart scenario={scenario} period={period} {...comparison} people={people} />
+      <PayoutChart scenario={scenario} {...comparison} people={people} />
 
       <section class="weights" ref={panel}>
         <Weights
@@ -182,7 +182,10 @@ export function Compare({
           <caption>
             {compareCopy.table(period)}
             <span class="hint">
-              {workingCopy.hint} <span aria-hidden="true">{compareCopy.swatches}</span>
+              {workingCopy.hint}{' '}
+              <span class="about-squares" aria-hidden="true">
+                {compareCopy.swatches}
+              </span>
             </span>
           </caption>
           <thead>
