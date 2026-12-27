@@ -79,6 +79,8 @@ export const actualPlans = ({ plans }: Scenario) =>
 
 /** A result that would score more than this without its cap is more likely a slip than a result: 200 score
  * points, twice as far from the baseline as the goal is. This tool's own convention (docs/evidence.md). */
+// shortcut: a real result can be past it where the baseline and the goal are close together, let the person
+// put the question away if that comes up
 export const FAR = toScoreUnits(200)
 
 /** What the grid says about one person's figures. */
