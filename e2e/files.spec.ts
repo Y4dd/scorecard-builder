@@ -58,8 +58,11 @@ const link = (page: Page, name: string) => page.getByRole('link', { name, exact:
 const title = (page: Page) => page.locator('.result h2')
 const question = (page: Page) => page.getByRole('dialog')
 const reminder = (page: Page) => page.locator('.files > p')
-const open = (page: Page, text: string, name = 'team.json') =>
-  pickFile(button(page, words.open), name, text)
+/** Picks a file, and waits for the window about it: reading the file takes a moment. */
+const open = async (page: Page, text: string, name = 'team.json') => {
+  await pickFile(button(page, words.open), name, text)
+  await expect(question(page)).toBeVisible()
+}
 
 /** Downloads a copy, and gives the file's name and text. */
 async function download(page: Page, testInfo: TestInfo) {

@@ -1008,6 +1008,7 @@ test.describe('on a touch screen', () => {
       expect(Math.max(0, ...(await heights('.term'))), screen).toBeLessThan(30)
     }
     await button(page, teamCopy.makeMine).click()
+    await expect(question(page)).toBeVisible() // or there would be no answers to measure
     for (const answer of await question(page).getByRole('button').all()) {
       expect((await answer.boundingBox())?.height).toBeGreaterThanOrEqual(44)
     }

@@ -408,6 +408,7 @@ test('a team that compares actual payouts is told in time that the column is mis
   })
   await page.reload()
   await button(page, words.paste).click()
+  await expect(asked(page)).toBeVisible()
   await expect(asked(page).getByText('actual_payout')).toHaveCount(0)
   await field(page, words.cells).fill(withoutPaid.replaceAll(',', '\t'))
   await expect(status).toContainText('Paid last time has no actual payouts after that.')
