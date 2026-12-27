@@ -104,7 +104,7 @@ export const importCsvCopy = {
   unread:
     'The browser couldn’t read the file. It may have been moved, renamed or deleted, or be open in another program.',
   tooLarge:
-    'This is far more than the people of one team. If it is an Excel workbook, save it as “CSV UTF-8” first.',
+    'This is far more than the people of one team. If it is an Excel workbook, save it as “CSV UTF-8” first. Blank rows count too, so if there are many below the last person, copy only the filled rows and paste those.',
   /** Before the reason that a measure's name can't be used. */
   measureFirst: (reason: string) =>
     `Each measure is a column, so its name comes first. ${reason} You can change it on the Measures screen.`,
