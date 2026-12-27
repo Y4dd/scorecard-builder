@@ -11,13 +11,36 @@ const TOP = 20
 // Positions across are percentages, so the chart fits any width while its text keeps its size.
 const LEFT = 30
 const WIDTH = 46
+const barTop = (plan: number) => 4 + plan * (BAR + 2)
 const across = (share: number) => `${LEFT + WIDTH * share}%`
 
-/** A payout of nothing has no bar, so it is written instead: the words, and how far down the row. */
-function zeros(payouts: readonly number[]): [label: string, y: number][] {
-  if (payouts.every((cents) => cents === 0)) return [[compareCopy.nothing, 19]]
-  return payouts.flatMap((cents, i) =>
-    cents === 0 ? [[shortMoney(cents), i === 0 ? 12 : 27]] : [],
+/** A payout of nothing has no bar. In its place are its plan's square and "$0", or words for both plans. */
+function Zeros({ payouts, top }: { payouts: readonly number[]; top: number }) {
+  if (payouts.every((cents) => cents === 0)) {
+    return (
+      <text class="zero" x={across(0)} dx={4} y={top + 19}>
+        {compareCopy.nothing}
+      </text>
+    )
+  }
+  const plan = payouts.indexOf(0)
+  if (plan < 0) return null
+  const y = top + barTop(plan)
+  // Without the square, it would read as the label of the other plan's bar, right beside it.
+  return (
+    <>
+      <rect
+        class={`square bar-${plan}`}
+        x={across(0)}
+        y={y}
+        width={BAR}
+        height={BAR}
+        transform="translate(5)"
+      />
+      <text class="zero" x={across(0)} dx={19} y={y + BAR - 1}>
+        {shortMoney(0)}
+      </text>
+    </>
   )
 }
 
@@ -78,16 +101,12 @@ export function PayoutChart({
                 key={plans[i].id}
                 class={`bar-${i}`}
                 x={across(0)}
-                y={TOP + row * ROW + 4 + i * (BAR + 2)}
+                y={TOP + row * ROW + barTop(i)}
                 width={`${(WIDTH * cents) / end}%`}
                 height={BAR}
               />
             ))}
-            {zeros(payouts).map(([label, y]) => (
-              <text key={y} class="zero" x={across(0)} dx={4} y={TOP + row * ROW + y}>
-                {label}
-              </text>
-            ))}
+            <Zeros payouts={payouts} top={TOP + row * ROW} />
             <text class="difference" x="100%" y={TOP + row * ROW + 19}>
               {change(difference)}
             </text>

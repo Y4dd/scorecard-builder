@@ -402,7 +402,9 @@ test('every bar is as long as its payout on the chart’s scale', async ({ page,
     const lines = [...chart.querySelectorAll('.grid')].map((line) => line.getBoundingClientRect().x)
     const dollar = (lines[3] - lines[0]) / 3000
     return [...chart.querySelectorAll('.person')].map((person) =>
-      [...person.querySelectorAll('rect')].map((bar) => bar.getBoundingClientRect().width / dollar),
+      [...person.querySelectorAll('rect:not(.square)')].map(
+        (bar) => bar.getBoundingClientRect().width / dollar,
+      ),
     )
   })
   const rows = (await readPayouts(page)).slice(0, -1)

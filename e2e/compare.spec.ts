@@ -89,12 +89,20 @@ const chartRows = (page: Page) =>
       const name = person.querySelector('.name')?.textContent
       const difference = person.querySelector('.difference')?.textContent
       const zeros = [...person.querySelectorAll('.zero')].map((text) => text.textContent)
-      const rects = [...person.querySelectorAll('rect')]
+      const rects = [...person.querySelectorAll('rect:not(.square)')]
       const bars = rects.map((bar) => width(bar) / dollar)
-      // Whose place the "$0" takes: Plan A's bar is the upper one.
-      const down = (el: Element | null) => Number(el?.getAttribute('y'))
-      const zeroPlan = down(person.querySelector('.zero')) > down(rects[1]) ? 1 : 0
-      return { name, bars, zeros, zeroPlan, difference }
+      // The square before a "$0" says whose it is, and stands where that plan's bar would.
+      const square = person.querySelector('.square')
+      const zeroPlan = rects.findIndex((bar) => bar.getAttribute('class') === square?.classList[1])
+      const inPlace = square?.getAttribute('y') === rects[zeroPlan]?.getAttribute('y')
+      return {
+        name,
+        bars,
+        zeros,
+        zeroPlan,
+        inPlace,
+        difference,
+      }
     })
   })
 
@@ -116,13 +124,14 @@ async function expectFigures(page: Page, expected: string[][], around: typeof AR
   expect(chart.map((row) => [row.name, row.difference])).toEqual(
     expected.slice(0, -1).map((row) => [row[0], row[4]]),
   )
-  for (const [i, { name, bars, zeros, zeroPlan }] of chart.entries()) {
+  for (const [i, { name, bars, zeros, zeroPlan, inPlace }] of chart.entries()) {
     // A payout of nothing has no bar, so the chart says so.
     const paid = expected[i].slice(2, 4)
     const unpaid = paid.filter((amount) => amount === '$0.00')
     const words = [[], ['$0'], ['$0 under both plans']]
     expect(zeros, name).toEqual(words[unpaid.length])
-    if (unpaid.length === 1) expect(zeroPlan, name).toBe(paid.indexOf('$0.00'))
+    expect(zeroPlan, name).toBe(unpaid.length === 1 ? paid.indexOf('$0.00') : -1)
+    expect(inPlace, name).toBe(true)
     for (const plan of [0, 1]) {
       const paid = Number(expected[i][2 + plan].replace('$', ''))
       expect(Math.abs(bars[plan] - paid), `${name}, bar ${plan}`).toBeLessThan(5)
