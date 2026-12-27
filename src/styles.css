@@ -1019,12 +1019,22 @@ th:first-child {
     align-self: start;
     margin-top: -16px;
     /* In view while the page scrolls. Where they don't all fit in the window, they stop once the last one
-       is in it. --height is set in Compare.tsx.
-       shortcut: at the very end of the page, in a window lower than the panel, it ends with the table and
-       shifts when somebody there gets a line more or less in a move, hold the table's height if anyone
-       meets that */
+       is in it. --panel-height is set in Compare.tsx. */
     position: sticky;
-    top: min(16px, calc(100vh - var(--height, 0px) - 16px));
+    top: min(16px, calc(100vh - var(--panel-height, 0px) - 16px));
+  }
+
+  /* Near the end of the page the sliders end with the table, and would go along when a line comes or goes
+     there. So while one moves, the page is as long as it was before. --page-height is set in Compare.tsx.
+     shortcut: with three lines more in one move, the last words are over the footer's until the slider is let
+     go, make room there if anyone meets that */
+  main:where(.compare):has(.held) {
+    align-content: start;
+    height: var(--page-height);
+
+    .weights {
+      height: var(--panel-height);
+    }
   }
 }
 

@@ -42,19 +42,23 @@ export function Compare({
   const volumePlans = plans.filter((_, i) => comparison.volumeOnly[i]).map((plan) => plan.name)
 
   const period = compareCopy.period(scenario, !own)
-  // The panel stays in view while the page scrolls, and where to stop it depends on how high it is.
+  // The panel stays in view while the page scrolls. Where it stops depends on its height and the page's.
   const panel = useRef<HTMLElement>(null)
   const nobody = people.length === 0
   const held = sortedBy !== weighting
   const wide = useWide()
   useLayoutEffect(() => {
     const section = panel.current
-    // Not while a slider moves: a line under the sliders can wrap then, and the panel would stop higher.
-    if (!section || held) return
-    const size = new ResizeObserver(() =>
-      section.style.setProperty('--height', `${section.offsetHeight}px`),
-    )
+    const page = section?.parentElement
+    // Not while a slider moves: a line can come or go then, under the sliders or in the table, and the panel
+    // would stop somewhere else.
+    if (!page || held) return
+    const size = new ResizeObserver(() => {
+      page.style.setProperty('--panel-height', `${section.getBoundingClientRect().height}px`)
+      page.style.setProperty('--page-height', `${page.getBoundingClientRect().height}px`)
+    })
     size.observe(section)
+    size.observe(page)
     return () => size.disconnect()
   }, [nobody, held])
 

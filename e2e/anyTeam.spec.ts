@@ -293,13 +293,11 @@ for (const [size, scenario] of [
 ] as const) {
   for (const [width, height] of [
     [1366, 650],
+    [1366, 600],
     [1366, 520],
     [900, 700],
     [390, 664],
   ]) {
-    // Two people's table is so short that the lowest window can only show the page's end. The panel ends
-    // with the table there, and goes along when somebody in it gets a line more.
-    if (height === 520 && scenario.performers.length === 2) continue
     test(`${size}, ${width} by ${height}: the sliders stay where they are while one moves`, async ({
       page,
       baseURL,
@@ -309,8 +307,9 @@ for (const [size, scenario] of [
       const sliders = page.getByRole('slider')
       await expect(sliders).toHaveCount(5)
       await expect(page.locator('.person')).toHaveCount(scenario.performers.length)
-      // In the lowest window, the page has moved on and the panel has stopped with its last line in view.
-      const low = height === 520
+      // In a low window, the page has moved on and the panel has stopped with its last line in view, or with
+      // the end of a short table, which can get a line more or less.
+      const low = height <= 600
       const slider = low ? sliders.last() : sliders.first()
       const shown = page.locator('.weight span').nth(low ? 4 : 0)
       if (low) await page.locator('.payouts').evaluate((table) => table.scrollIntoView())

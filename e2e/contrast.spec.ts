@@ -38,13 +38,13 @@ test('the contrast sum is right', () => {
 test('bars, chart text, sliders and focus stand out', async ({ page }) => {
   await page.goto('./')
   await fontsReady(page)
-  const { bars, chartText, pageText, token } = await page.evaluate(() => {
+  const { bars, chartText, pageText, panel, token } = await page.evaluate(() => {
     const style = (selector: string) => {
       const element = document.querySelector(selector)
       if (!element) throw new Error(`Nothing matches ${selector}`)
       return getComputedStyle(element)
     }
-    const names = 'ground panel focus fill track-edge thumb thumb-edge header header-ink edge'
+    const names = 'ground focus fill track-edge thumb thumb-edge header header-ink edge'
     const root = getComputedStyle(document.documentElement)
     return {
       bars: [0, 1].map((plan) => {
@@ -55,13 +55,12 @@ test('bars, chart text, sliders and focus stand out', async ({ page }) => {
         (text) => getComputedStyle(text).fill,
       ),
       pageText: style('body').color,
+      panel: style('.weights fieldset').backgroundColor,
       token: Object.fromEntries(
         names.split(' ').map((name) => [name, root.getPropertyValue(`--${name}`).trim()]),
       ),
     }
   })
-  const or = (color: string, behind: string) => (color === 'transparent' ? behind : color)
-  const panel = or(token.panel, token.ground)
   // The thumb's outer ring, or the thumb itself if the ring blends into the panel.
   const ring = token['thumb-edge'].match(/#\w+/)?.[0] ?? token.thumb
 
