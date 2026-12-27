@@ -34,6 +34,21 @@ typography:
     fontSize: "0.875rem"
     letterSpacing: "-0.035em"
     fontFeature: "tnum"
+  chart:
+    fontFamily: "Public Sans Variable, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 400
+    lineHeight: 1.45
+  fine:
+    fontFamily: "Public Sans Variable, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.45
+  paper-heading:
+    fontFamily: "Public Sans Variable, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 700
+    lineHeight: 1.2
 rounded:
   none: "0"
 spacing:
@@ -129,7 +144,10 @@ It is for a laptop in an office by day, so it is light only.
 - **Title** (700, 1.75rem): the screen's answer. On Compare that is how many people gain and how many lose, both at the same size.
 - **Heading** (700, 1.125rem): the scenario's name, each section, the table's caption and the app's name.
 - **Body** (400, 1rem): labels and running text, at most 75 characters a line.
-- **Small** (400, 0.875rem): tables, hints and the notice. Chart text is 13px, so it keeps its size at any width.
+- **Small** (400, 0.875rem): tables, hints and the notice.
+- **Chart** (400, 13px): the chart's text, in pixels so that it keeps its size at any width. Also tables and the header's links on a phone.
+- **Fine** (400, 12px): the same tables and links under 375px, and running text and tables on paper. Nothing is smaller.
+- **Paper heading** (700, 15px): headings on paper, where a screen that is edited prints as it is. The Summary has sizes of its own.
 - **Figure**: any column of money, scores or weights has digits of equal width (`tabular-nums`), set slightly closer because this font spaces them widely.
 
 ### Named Rules
@@ -165,7 +183,7 @@ Ink band across the page, the app's name on the left, 56px high (64px on a touch
 On a phone the links stand 8px apart instead of 24px, at the size of the tables there (13px, and 12px under 375px), so the six of an own team take one line from 360px.
 
 ### Lines under the header
-Only with an own team, on every screen, not printed. On the sheet at the small size. The first holds the team's name in a field, whether it is saved, and "Look at the sample". When it isn't saved, the line starts with "Not saved" in bold and says why, and a button that helps stands right after it. Two lines of it are no higher than the field, so on a laptop a message that comes and goes moves nothing below. A button that leaves with its message hands the focus to the words in the line, not to the field, which would open a phone's keyboard. There is no color, icon or pop-up.
+Only with an own team, on every screen, not printed. On the sheet at the small size. The first holds the team's name in a field as wide as the name, as far as the line has room, whether it is saved, and "Look at the sample". When it isn't saved, the line starts with "Not saved" in bold and says why, and a button that helps stands right after it. Two lines of it are no higher than the field, so on a laptop a message that comes and goes moves nothing below. A button that leaves with its message hands the focus to the words in the line, not to the field, which would open a phone's keyboard. There is no color, icon or pop-up.
 
 The second is about files: "Download a copy", "Open a file", and where the team is kept and when it was last in a file. It is always there, so it never interrupts, and it stays at two lines or fewer on a laptop. Below 480px it is in the footer, so that a screen starts higher. Only while the team can't be saved is it under the first line there too, because a file may be the one way to keep it.
 

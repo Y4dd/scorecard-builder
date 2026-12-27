@@ -44,6 +44,7 @@ export function TeamLine({
           // Firefox could otherwise bring the last text back on a reload, without saving it.
           autocomplete="off"
           value={team.name}
+          style={{ '--letters': team.name.length }}
           onInput={(event) => store.change({ ...team, name: event.currentTarget.value })}
         />
       </label>

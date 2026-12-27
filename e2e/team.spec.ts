@@ -610,6 +610,10 @@ for (const [width, isPhone] of [
     }
     await open(page, baseURL, 'The support team for the north and the south of the country')
     await check('saved')
+    if (!isPhone) {
+      const cut = await name(page).evaluate((field) => field.scrollWidth - field.clientWidth)
+      expect(cut, 'the name is whole').toBeLessThanOrEqual(0)
+    }
     for (const words of Object.values(navCopy.screens)) {
       await page.getByRole('navigation').getByRole('link', { name: words }).click()
       await check(words)
