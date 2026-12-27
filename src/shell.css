@@ -74,6 +74,7 @@
   /* A row of its own, right above the result it is about. */
   .team > .leftovers {
     flex-basis: 100%;
+    min-width: 0; /* or a long word in a plan's name would widen the page */
     margin-top: 8px;
   }
 
@@ -90,6 +91,11 @@
 /* On a phone of 360 pixels or more, the six links of an own team stay on one line. They are the size of the
    tables there. */
 @media screen and (max-width: 479px) {
+  /* Or it takes the place of one of the two buttons after it. */
+  header > div > p {
+    flex-basis: 100%;
+  }
+
   nav {
     margin-right: -4px;
   }

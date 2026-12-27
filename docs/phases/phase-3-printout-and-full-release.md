@@ -76,7 +76,7 @@ What a manager takes to the meeting: the team, its period and the day it was pri
 | 12 | A slider moved and the page left without Apply leaves the saved weights unchanged | `e2e/anyTeam.spec.ts`: "a slider moved and not applied leaves what is stored as it was" |
 
 **What differs from the kickoff table,** read row by row against the built app:
-- **The app never says "nothing you enter leaves this device".** The file's Research section says it does. An own team's screens say where it is saved, but no screen says that nothing is sent, and the sample, which a first visit sees, says nothing about data. The README now does. Adding it is a sentence in `src/copy/` and a line on the page.
+- **"Nothing you enter leaves this device"** was missing when this was read, and P2-T8 added it: in the header beside "Make this mine" before there is a team, and in the footer of every other screen (`e2e/team.spec.ts`, "every screen says once that nothing entered leaves the device").
 - **"Hide names" doesn't reach Measures, People or Plans.** They keep the names, on screen and if printed, as this phase settled at its start: they are for editing.
 
 Every other row is as the table has it, the sample's figures included.

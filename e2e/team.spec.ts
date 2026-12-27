@@ -2,7 +2,7 @@
 // src/store/saved.test.ts, this is what the page does with them in a real browser.
 import { readFile } from 'node:fs/promises'
 import { type BrowserContext, expect, type Page, test } from '@playwright/test'
-import { appName, footerCopy, navCopy } from '../src/copy/app.ts'
+import { appName, footerCopy, navCopy, privacy } from '../src/copy/app.ts'
 import { compareCopy } from '../src/copy/compare.ts'
 import { leftoversCopy } from '../src/copy/leftovers.ts'
 import { measuresCopy } from '../src/copy/measures.ts'
@@ -14,7 +14,13 @@ import { sampleScenario } from '../src/data/sampleScenario.ts'
 import { TEAM_KEY, UNREADABLE_KEY } from '../src/store/saved.ts'
 import type { Scenario } from '../src/types.ts'
 import { buildScenario } from './fixtures.ts'
-import { accessibilityProblems, moveSlider, placeScenario, readPayouts } from './helpers.ts'
+import {
+  accessibilityProblems,
+  fontsReady,
+  moveSlider,
+  placeScenario,
+  readPayouts,
+} from './helpers.ts'
 
 const team = (name: string): Scenario => ({ ...sampleScenario, name })
 const open = async (page: Page, baseURL: string | undefined, name = 'North desk') => {
@@ -644,4 +650,31 @@ test('what is still the sample’s is said on every screen that shows a result, 
   await link(page, compare).click()
   await expect(line(page).getByRole('link', { name: 'the measures' })).toHaveCount(0)
   await expect(line(page).getByRole('link', { name: 'Plan A' })).toBeVisible()
+})
+
+test('every screen says once that nothing entered leaves the device, first beside “Make this mine”', async ({
+  page,
+}) => {
+  const said = page.getByText(privacy, { exact: true })
+  const header = page.locator('header')
+  for (const width of [1024, 1366]) {
+    await page.setViewportSize({ width, height: 650 })
+    await page.goto('./')
+    await fontsReady(page)
+    await expect(header.getByText(privacy)).toBeVisible()
+    // Without a second row above the comparison.
+    expect((await header.boundingBox())?.height, `${width} wide`).toBe(56)
+  }
+  for (const screen of ['sample-scores', 'sample-summary', 'sources']) {
+    await page.goto(`./#${screen}`)
+    await expect(said).toHaveCount(1)
+    await expect(said).toBeVisible()
+  }
+  await page.goto('./#sample')
+  await button(page, teamCopy.makeMine).click()
+  for (const screen of ['sample', 'sources', ...Object.keys(navCopy.screens)]) {
+    await page.goto(`./#${screen}`)
+    await expect(page.locator('footer').getByText(privacy)).toBeVisible()
+    await expect(said).toHaveCount(1)
+  }
 })

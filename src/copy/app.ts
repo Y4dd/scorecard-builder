@@ -1,5 +1,8 @@
 export const appName = 'Scorecard Builder'
 
+/** On every screen. Never "no one can see you visited": GitHub logs visitors (docs/decisions/kickoff.md). */
+export const privacy = 'Nothing you enter leaves this device.'
+
 /** Put into the page as it is built (vite.config.ts), because it is read where no code runs. */
 export const pageCopy = {
   /** For search results and shared links. */

@@ -195,6 +195,7 @@ First prove the phase's goal by driving the app alone, as a manager would: from 
 - **Fix 2, "Next: People" and "Next: Plans":** the first link under Measures and People. Under Plans it is the comparison, which was there.
 - **Fix 3, the period in words:** Compare and Scores say "the third quarter of 2026", as the Summary did. The first heading of the cost table takes one line more on a laptop, and four lines on a phone.
 - **Two bugs:** a click on a button, a link or a checkbox keeps the text field in use until it has worked, in one place for every screen (`stayInField` in `src/main.tsx`), which replaces what People had for itself. The words beside "Apply these weights" go under it where large text leaves no room.
+- **Added on the Main Agent's request, from P3-T3's sweep:** "Nothing you enter leaves this device.", once on every screen: in the header before there is a team, beside the buttons that start one, and otherwise in the footer, so an own team gets no row above Compare.
 - **Audit:** at 1366, 1024, 375 and 320 pixels, at normal and double text size, nothing else scrolls sideways.
 
 ---

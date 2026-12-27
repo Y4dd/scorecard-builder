@@ -158,9 +158,9 @@ Square corners everywhere. Borders are ink, 1.5px or 2px. Lines inside data are 
 On the sheet, first on the page: the team, a sentence saying what kind of plan replaces which, then the count who gain and the count who lose as titles, each with its largest change under it at the small size. Several who are level are counted, never one of them named. Under the largest loss, one line says why. How many get the same stands small beside the count who lose, or above it where there is no room.
 
 ### Header
-Ink band across the page, the app's name on the left, 56px high (64px on a touch screen). Only on a phone it takes more than one line. Focus outlines inside it are white. On the right:
+Ink band across the page, the app's name on the left, 56px high (64px on a touch screen). On a phone it takes more than one line, and before there is a team a second one below 940px. Focus outlines inside it are white. On the right:
 - **With an own team,** the links between its screens at the small size, white and underlined. The open screen's link is a piece of the sheet: ink on pale blue, down to the band's lower edge, and the only one without an underline, so it shows without color too.
-- **On the sample,** the buttons "Open a file" and "Make this mine", a link back when there is a team, and the links to its screens that show and don't edit.
+- **On the sample,** before there is a team, "Nothing you enter leaves this device." at the small size, so it is read before the button that starts one. Then the buttons "Open a file" and "Make this mine", a link back when there is a team, and the links to its screens that show and don't edit.
 
 On a phone the links stand 8px apart instead of 24px, at the size of the tables there (13px, and 12px under 375px), so the six of an own team take one line from 360px.
 
@@ -257,7 +257,7 @@ A word a newcomer may not know, with a dotted underline in the text's own color.
 The sign for the two plans: an empty square beside a filled one, Form Ink on white (`public/favicon.svg`).
 
 ### Footer
-Links at the small size on the sheet, on every screen, not printed: the sources, or the way back to the comparison, and the feedback address. On Measures and People, the first is the next screen to fill in, "Next: People".
+Links at the small size on the sheet, on every screen, not printed: the sources, or the way back to the comparison, and the feedback address. On Measures and People, the first is the next screen to fill in, "Next: People". After the links stands "Nothing you enter leaves this device.", except where the header says it.
 
 ### Sources page
 Running text on the sheet, at most 75 characters a line. On a laptop each section's heading is in the 280px left column and its text on the right, under a thin line. A point is a bold sentence, its text, then its support and sources at the small size in quiet ink.

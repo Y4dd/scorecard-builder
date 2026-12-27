@@ -10,7 +10,7 @@ import { MakeMine } from './components/MakeMine.tsx'
 import { TeamLine } from './components/TeamLine.tsx'
 import { Explanations } from './components/Term.tsx'
 import { UnreadableNotice } from './components/UnreadableNotice.tsx'
-import { appName, footerCopy, navCopy } from './copy/app.ts'
+import { appName, footerCopy, navCopy, privacy } from './copy/app.ts'
 import { hideNames } from './copy/compare.ts'
 import { measuresCopy } from './copy/measures.ts'
 import { peopleCopy } from './copy/people.ts'
@@ -166,6 +166,8 @@ function App({ saved }: { saved: Saved }) {
   const moves = useMoves(compared, whose)
   const back = sampleShows ? '#sample' : '#compare'
   const next = nextOf[place]
+  /** About to decide whether to enter a team. The promise is then beside that button, not in the footer. */
+  const newcomer = onSample && !team
   return (
     <>
       <header class={onlyShows ? 'screen-only' : undefined}>
@@ -174,6 +176,7 @@ function App({ saved }: { saved: Saved }) {
         </h1>
         {onSample && (
           <div class="screen-only">
+            {newcomer && <p>{privacy}</p>}
             {team && <a href="#compare">{teamCopy.back}</a>}
             {files}
             <MakeMine
@@ -279,6 +282,7 @@ function App({ saved }: { saved: Saved }) {
           {comparing ? footerCopy.sources : footerCopy.back}
         </a>
         <a href={footerCopy.feedbackUrl}>{footerCopy.feedback}</a>
+        {!newcomer && <p>{privacy}</p>}
         {/* For every screen. Inside one, they would stay hidden with it. */}
         <Explanations />
       </footer>
@@ -286,8 +290,9 @@ function App({ saved }: { saved: Saved }) {
   )
 }
 
-/** A click on a button, a link or a checkbox leaves the field in use only once it has worked. Leaving one (Field.tsx) can
- * add or take away a line, and what is below would move from under the pointer in the middle of the click. */
+/** A click on a button, a link or a checkbox leaves the field in use only once it has worked. Leaving one
+ * (Field.tsx) can add or take away a line, and what is below would move from under the pointer in the middle
+ * of the click. */
 function stayInField(event: MouseEvent) {
   const typing = document.activeElement?.matches('.field input')
   if (typing && (event.target as Element).closest('button, a, .check')) event.preventDefault()
