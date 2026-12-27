@@ -365,6 +365,34 @@ test('an own team has its name once, and its sliders right under the result, how
   }
 })
 
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true })
+
+  test('“Hide names” is on the line of the chart’s heading, and its room for a finger moves nothing', async ({
+    page,
+  }) => {
+    await page.goto('./')
+    await fontsReady(page)
+    for (const width of [390, 760, 1000]) {
+      await page.setViewportSize({ width, height: 700 })
+      const places = () =>
+        page.locator('figure').evaluate((figure) => {
+          const heading = document.createRange()
+          heading.selectNodeContents(figure.querySelector('h3') as Element)
+          const [line] = heading.getClientRects() // on a phone it has two
+          const label = (document.querySelector('.hide-names') as Element).getBoundingClientRect()
+          const key = (figure.querySelector('.rule') as Element).getBoundingClientRect()
+          const off = (label.top + label.bottom - line.top - line.bottom) / 2
+          const gap = key.top - heading.getBoundingClientRect().bottom
+          return { finger: label.height, onLine: Math.abs(off) < 3, closeUnder: gap < 10 }
+        })
+      await expect
+        .poll(places, `${width} wide`)
+        .toEqual({ finger: 44, onLine: true, closeUnder: true })
+    }
+  })
+})
+
 test('on a phone, names that start alike can be told apart in the chart', async ({
   page,
   baseURL,
