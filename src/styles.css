@@ -734,7 +734,12 @@ th:first-child {
   content: "";
 }
 
-.name-button:hover {
+/* And the rest of the row, whose figures can still be selected. */
+.opens {
+  cursor: pointer;
+}
+
+.opens:hover .name-button {
   text-decoration: underline;
   text-underline-offset: 2px;
 }

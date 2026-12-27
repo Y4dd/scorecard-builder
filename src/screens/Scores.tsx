@@ -3,7 +3,7 @@ import { Fragment } from 'preact'
 import { useId, useState } from 'preact/hooks'
 import { HideNames, type NamesHidden } from '../components/HideNames.tsx'
 import { LeftOut } from '../components/LeftOut.tsx'
-import { NameButton } from '../components/NameButton.tsx'
+import { clickInRow, NameButton } from '../components/NameButton.tsx'
 import { Explained } from '../components/Term.tsx'
 import { Working } from '../components/Working.tsx'
 import { compareCopy, figure, score } from '../copy/compare.ts'
@@ -222,19 +222,15 @@ function PersonScores({
   const compared = people.find((one) => one.performer.id === performer.id)
   const { missing = [], unpaid = [] } =
     leftOut.find((one) => one.performer.id === performer.id) ?? {}
+  const toggle = () => setOpen(!open)
   return (
     <tbody>
-      <tr>
+      <tr {...(total !== null && { class: 'opens', onClick: clickInRow(toggle) })}>
         <th scope="row">
           {total === null ? (
             performer.name
           ) : (
-            <NameButton
-              name={performer.name}
-              open={open}
-              opens={id}
-              onClick={() => setOpen(!open)}
-            />
+            <NameButton name={performer.name} open={open} opens={id} onClick={toggle} />
           )}
         </th>
         {scores.map((scored, i) => (

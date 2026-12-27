@@ -193,6 +193,20 @@ test('opening a person shows the working from Compare', async ({ page }) => {
   await expect(screen(page).locator('.working')).toHaveCount(0)
 })
 
+test('a click on any figure in a row opens that person here too, but not who is Incomplete', async ({
+  page,
+  baseURL,
+}) => {
+  const [first] = sampleScenario.results
+  const results = sampleScenario.results.filter((one) => one !== first)
+  await open(page, baseURL, { ...sampleScenario, results })
+  const rows = screen(page).locator('tbody')
+  await rows.first().locator('td').last().click()
+  await expect(rows.first().locator('.working')).toBeVisible()
+  await rows.last().locator('td').nth(3).click()
+  await expect(page.locator('.working')).toHaveCount(1)
+})
+
 test('a reason for a loss points at nothing that only Compare shows', async ({ page, baseURL }) => {
   // The other way round, Luis loses on a near-miss, which has a mark on Compare and none here.
   await open(page, baseURL, { ...sampleScenario, comparePlanIds: ['plan-b', 'plan-a'] })

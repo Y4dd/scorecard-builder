@@ -146,6 +146,50 @@ test('the whole of the name’s cell opens a person, and so does the keyboard', 
   await expect(person(page, 'Dana Reyes')).toHaveAttribute('aria-expanded', 'true')
 })
 
+test('a click on any figure in the row opens the person, and the figures can still be selected', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await fontsReady(page)
+  const row = page.locator('.payouts tbody', { hasText: 'Mei Tan' }).locator('tr').first()
+  const cells = row.locator('td')
+  const button = person(page, 'Mei Tan')
+  await cells.nth(0).click()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await cells.nth(3).click()
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+
+  // A drag across the figures, to copy them.
+  const [from, to] = [await cells.nth(1).boundingBox(), await cells.nth(3).boundingBox()]
+  if (!from || !to) throw new Error('The figures are not on the page')
+  const y = from.y + from.height / 2
+  await page.mouse.move(from.x + 10, y)
+  await page.mouse.down()
+  await page.mouse.move(to.x + to.width - 4, y, { steps: 5 })
+  await page.mouse.up()
+  const selected = () => page.evaluate(() => getSelection()?.toString())
+  expect(await selected()).toMatch(/\$500\.00\s+\$387\.50\s+−\$112\.50/)
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  // The keyboard isn't held up by what is selected.
+  await button.focus()
+  await page.keyboard.press('Enter')
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+
+  // The first of two quick clicks counts, and the second only selects. A person leaves a moment between.
+  const x = to.x - to.width / 2
+  await page.mouse.click(x, y)
+  await page.waitForTimeout(100)
+  await page.mouse.down({ clickCount: 2 })
+  await page.mouse.up({ clickCount: 2 })
+  expect(await selected()).not.toBe('')
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+  // A click on what is selected still opens, and one in the working doesn't close it.
+  await cells.nth(2).click()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await page.locator('.working .reason').click()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+})
+
 test('with names hidden, an opened person’s name is nowhere on the page', async ({ page }) => {
   await page.goto('./')
   await openEveryone(page)

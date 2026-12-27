@@ -1,7 +1,7 @@
 import { useId, useState } from 'preact/hooks'
 import { change, highScoreMark, money, nearMissMark, score } from '../copy/compare.ts'
 import type { Comparison, PersonComparison } from '../logic/compare.ts'
-import { NameButton } from './NameButton.tsx'
+import { clickInRow, NameButton } from './NameButton.tsx'
 import { Swatch } from './Swatch.tsx'
 import { Working } from './Working.tsx'
 
@@ -29,11 +29,12 @@ export function PersonRows(props: PersonRowsProps) {
   const [open, setOpen] = useState(false)
   // Not the person's own id, which can come from their name, and names can be hidden.
   const id = useId()
+  const toggle = () => setOpen(!open)
   return (
     <tbody class={group.name}>
-      <tr>
+      <tr class="opens" onClick={clickInRow(toggle)}>
         <th scope="row">
-          <NameButton name={performer.name} open={open} opens={id} onClick={() => setOpen(!open)} />
+          <NameButton name={performer.name} open={open} opens={id} onClick={toggle} />
         </th>
         <td>{score(total)}</td>
         <td>{money(payouts[0])}</td>
