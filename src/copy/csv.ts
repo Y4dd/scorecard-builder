@@ -52,15 +52,15 @@ export function csvProblemLines(problems: readonly CsvProblem[]): string[] {
     else kinds.set(kind(problem), [problem])
   }
   return problems.flatMap((problem) => {
-    const [first, second, ...others] = kinds.get(kind(problem)) ?? []
-    if (others.length < 2) return [csvProblemText(problem)]
-    if (problem !== first) return []
+    const same = kinds.get(kind(problem)) ?? []
+    if (same.length < 4) return [csvProblemText(problem)]
+    if (problem !== same[0]) return []
     const { column } = problem
-    const rows = list.format(others.map(({ row }) => `${row}`))
+    const others = same.slice(2).map(({ row }) => `${row}`)
+    const rows = others.length > MOST_ROWS ? '' : ` (${list.format(others)})`
     return [
-      csvProblemText(first),
-      csvProblemText(second),
-      `${column ? `${column}: the` : 'The'} same problem in ${others.length} more rows${others.length > MOST_ROWS ? '' : ` (${rows})`}.`,
+      ...same.slice(0, 2).map(csvProblemText),
+      `${column ? `${column}: the` : 'The'} same problem in ${others.length} more rows${rows}.`,
     ]
   })
 }

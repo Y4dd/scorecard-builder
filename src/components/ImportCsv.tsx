@@ -119,8 +119,8 @@ export function ImportCsv({
       {next && <Preview team={next} paidTo={read.paidTo} />}
       {wrong && (
         <ul>
-          {wrong.map((one) => (
-            <li key={one}>{one}</li>
+          {wrong.map((one, i) => (
+            <li key={i}>{one}</li>
           ))}
         </ul>
       )}
