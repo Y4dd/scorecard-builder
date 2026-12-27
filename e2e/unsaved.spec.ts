@@ -177,6 +177,7 @@ for (const size of sizes) {
         await field.press('Tab')
         await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
         await expect(inSight(page)).toBeVisible()
+        let seen = 0
         for (const key of ['Tab', 'Shift+Tab']) {
           await page.getByLabel(teamCopy.name).focus()
           for (let i = 1; i <= 45; i++) {
@@ -184,8 +185,10 @@ for (const size of sizes) {
             // Past the last or the first, the focus is the browser's own.
             if (await page.evaluate(() => document.activeElement === document.body)) break
             await expectClear(page, `${key}, ${i} times`)
+            seen += await inSight(page).count()
           }
         }
+        expect(seen, 'reached while it was in sight').toBeGreaterThan(0)
       })
     }
   })
