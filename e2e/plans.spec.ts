@@ -375,11 +375,11 @@ test('a click right after typing works, though leaving the field adds a line abo
 }) => {
   await open(page, baseURL)
   // Without Tab, so the click is what would leave the field.
-  await field(page, planA.name, plansCopy.threshold).fill('abc')
+  await field(page, planA.name, plansCopy.threshold('tickets')).fill('abc')
   await button(page, plansCopy.add.scorecard).click()
   await expect(page.locator('.plan')).toHaveCount(3)
 
-  await field(page, planA.name, plansCopy.threshold).fill('110')
+  await field(page, planA.name, plansCopy.threshold('tickets')).fill('110')
   await field(page, planA.name, plansCopy.payout).fill('abc')
   await remove(page, plansCopy.unnamed).click()
   await expect(question(page)).toBeVisible()

@@ -87,8 +87,7 @@
 }
 
 @media (pointer: coarse) {
-  .check,
-  .measures button {
+  .check {
     min-height: 44px;
   }
 }

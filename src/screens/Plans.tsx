@@ -179,7 +179,9 @@ function Rule({ plan, scenario, problems, onChange }: RowProps) {
           onChange={(measureId) => onChange({ ...plan, measureId })}
         />
         <NumberField
-          label={plansCopy.threshold}
+          label={plansCopy.threshold(
+            scenario.measures.find(({ id }) => id === plan.measureId)?.unit,
+          )}
           value={plan.threshold}
           error={error('threshold')}
           onChange={(threshold) => onChange({ ...plan, threshold })}

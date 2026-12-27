@@ -197,7 +197,7 @@ On the sheet, no panel: a 2px rule above the first row and a 1px line between ro
 ### Measures screen
 Rows of fields, one per measure. The first starts in the top half of a 1366 by 650 window, so one paragraph stands above it. More about the baseline, the goal and the cap opens from those words, and that the scoring is this tool's own choice stands under the total.
 
-What the tool works out isn't in a field, so it stands on the sheet at the small size, in the same ink: which way is better, and what the team reached.
+What the tool works out isn't in a field, so it stands on the sheet at the small size, in the same ink: which way is better, and what the team reached, or still the sample's people.
 - **On a laptop** a row has two lines. First the name, unit, baseline, goal, weight, cap and checkbox, then what the baseline rests on, with the facts beside it and Remove at the end. On a phone the facts come after the fields, and Remove last.
 - **The total** is on the line of the Add button, under the weights it adds up, in bold with what is missing or over. Nothing stands after it when it is 100%.
 - **A note** is a small sentence under the total, for a team that breaks one of the tool's own conventions. It says that it is a convention, and stops nothing.

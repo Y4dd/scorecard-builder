@@ -151,7 +151,7 @@ test('a goal equal to the baseline is marked at that measure alone', async ({ pa
   )
   // Neither way is better, so neither is claimed, and nobody is said to be short of it.
   await expect(facts(page, solved.name)).toHaveText([
-    'Results of 10 people: lowest 58, middle 72.5, highest 85.',
+    'Results of 10 people, still the sample’s: lowest 58, middle 72.5, highest 85.',
   ])
   await expect(state(page)).toContainText(teamCopy.notYet)
 })
@@ -163,13 +163,13 @@ test('a measure where lower is better says so, and scores right on Compare', asy
   await open(page, baseURL)
   await expect(facts(page, rating.name)).toHaveText([
     'Higher is better: 4 scores 0 and 4.6 scores 100.',
-    'Results of 10 people: lowest 3.9, middle 4.35, highest 4.8. Of those, 1 is below the baseline and scores 0.',
+    'Results of 10 people, still the sample’s: lowest 3.9, middle 4.35, highest 4.8. Of those, 1 is below the baseline and scores 0.',
   ])
   await typeInCell(row(page, rating.name), measuresCopy.baseline, '4.5')
   await typeInCell(row(page, rating.name), measuresCopy.goal, '4')
   await expect(facts(page, rating.name)).toHaveText([
     'Lower is better: 4.5 scores 0 and 4 scores 100.',
-    'Results of 10 people: lowest 3.9, middle 4.35, highest 4.8. Of those, 3 are above the baseline and score 0.',
+    'Results of 10 people, still the sample’s: lowest 3.9, middle 4.35, highest 4.8. Of those, 3 are above the baseline and score 0.',
   ])
   await expect(state(page)).toHaveText(teamCopy.saved)
 

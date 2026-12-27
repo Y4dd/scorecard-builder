@@ -1,3 +1,4 @@
+import { sampleScenario } from '../data/sampleScenario.ts'
 import type { Measure, Scenario, ThresholdPlan } from '../types.ts'
 import { halfway } from './rounding.ts'
 import { isBelowBaseline } from './score.ts'
@@ -41,14 +42,13 @@ export const resultsOf = ({ results }: Scenario, measureId: string) =>
   results.filter((result) => result.measureId === measureId)
 
 /**
- * What the team reached on a measure, to set its baseline and goal by, and how many results fall short
- * of the baseline. Null while there are none.
+ * What the team reached on a measure, to set its baseline and goal by, how many results fall short of the
+ * baseline, and how many are still the sample's. Null while there are none.
  */
 export function spread(scenario: Scenario, measure: Measure) {
-  const values = resultsOf(scenario, measure.id)
-    .map(({ value }) => value)
-    .filter(Number.isFinite) // one that is being typed isn't a number yet
-    .sort((a, b) => a - b)
+  // One that is being typed isn't a number yet.
+  const results = resultsOf(scenario, measure.id).filter(({ value }) => Number.isFinite(value))
+  const values = results.map(({ value }) => value).sort((a, b) => a - b)
   if (values.length === 0) return null
   const half = values.length / 2
   return {
@@ -59,6 +59,11 @@ export function spread(scenario: Scenario, measure: Measure) {
     short: hasDirection(measure)
       ? values.filter((value) => isBelowBaseline(value, measure)).length
       : null,
+    theirs: results.filter(({ performerId, value }) =>
+      resultsOf(sampleScenario, measure.id).some(
+        (one) => one.performerId === performerId && one.value === value,
+      ),
+    ).length,
   }
 }
 

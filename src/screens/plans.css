@@ -61,13 +61,6 @@
   font-size: var(--text);
 }
 
-@media (pointer: coarse) {
-  .plan > button,
-  .adds button {
-    min-height: 44px;
-  }
-}
-
 /* In ems, which are the reader's own text size here: large text takes the narrower layout. */
 @media (min-width: 43em) {
   .plan {

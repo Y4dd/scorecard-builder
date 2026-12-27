@@ -391,9 +391,14 @@ test('on a laptop thirty people fit, and the field in use is never under the hea
   baseURL,
 }) => {
   await page.setViewportSize({ width: 1024, height: 600 })
-  await open(page, baseURL, large)
+  const performers = large.performers.map((one) => ({ ...one, role: 'Account manager' }))
+  await open(page, baseURL, { ...large, performers })
   await fontsReady(page)
   expect(await sideways(page)).toBe(0)
+  const cut = await cell(page, at(1, peopleCopy.role)).evaluate(
+    (field) => field.scrollWidth - field.clientWidth,
+  )
+  expect(cut, 'the role is whole').toBeLessThanOrEqual(0)
   const box = page.locator('.scrolls.fits')
   expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
   const inView = async (what: string) => {

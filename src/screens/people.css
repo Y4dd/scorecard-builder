@@ -35,7 +35,7 @@
 /* A sheet of fields that touch, so it reads and types like a spreadsheet. */
 .people-grid {
   --name: 8rem;
-  --role: 7.5rem;
+  --role: 8.5rem; /* "Account manager" fits */
   min-width: calc(var(--name) + var(--role) + var(--figures) * 5.5rem + 4.8rem);
   margin-top: 20px;
   table-layout: fixed;
@@ -147,18 +147,12 @@
   margin-top: 12px;
 }
 
-@media (pointer: coarse) {
-  .people button {
-    min-height: 44px;
-  }
-}
-
 /* On a laptop. In rem, so large text counts. 61rem is what 1024 pixels leave, and 7 columns of figures
    fit in it (People.tsx). Then nothing scrolls sideways, and the headings stay in view too. */
 @container people (min-width: 61rem) {
   .people-grid {
     --name: max(9rem, 15.5rem - var(--figures) * 0.7rem);
-    --role: max(7rem, 11rem - var(--figures) * 0.5rem);
+    --role: max(8.5rem, 11rem - var(--figures) * 0.5rem);
   }
 
   .fits {

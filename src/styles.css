@@ -466,9 +466,15 @@ td {
     inset-block: 0;
   }
 
+  /* Every one, so that none is missed. A word in a text or a table that opens something has its own. */
+  select,
+  button,
+  input[type="text"] {
+    min-height: 44px;
+  }
+
   .weight input,
-  .top > button,
-  select {
+  .top > button {
     height: 44px;
   }
 

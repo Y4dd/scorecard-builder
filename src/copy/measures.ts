@@ -46,12 +46,14 @@ export const measuresCopy = {
   toPeople: 'Enter the results',
   /** What the team reached, to judge the baseline and the goal by. */
   spread: (
-    { count, lowest, middle, highest, short }: NonNullable<ReturnType<typeof spread>>,
+    { count, lowest, middle, highest, short, theirs }: NonNullable<ReturnType<typeof spread>>,
     measure: Measure,
     people: number,
   ) => {
     const of = count < people ? `${count} of ${people}` : count
-    const reached = `Results of ${of} ${people === 1 ? 'person' : 'people'}: lowest ${figure(lowest)}, middle ${figure(middle)}, highest ${figure(highest)}.`
+    const still =
+      theirs === 0 ? '' : `, ${theirs < count ? `${theirs} of them ` : ''}still the sample’s`
+    const reached = `Results of ${of} ${people === 1 ? 'person' : 'people'}${still}: lowest ${figure(lowest)}, middle ${figure(middle)}, highest ${figure(highest)}.`
     if (short === null) return reached
     const side = higherIsBetter(measure) ? 'below' : 'above'
     if (short === 0) return `${reached} Of those, none is ${side} the baseline.`

@@ -18,7 +18,8 @@ export const plansCopy = {
   } satisfies Record<Plan['type'], string>,
   name: 'Name',
   measure: 'Measure',
-  threshold: 'Threshold',
+  /** With the unit of the measure it is for. */
+  threshold: (unit = '') => (unit.trim() ? `Threshold (${unit.trim()})` : 'Threshold'),
   payout: 'Payout',
   cap: 'Cap (% of bonus)',
   /** Blank means none. */

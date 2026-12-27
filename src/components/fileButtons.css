@@ -20,9 +20,3 @@
     line-height: 1.25;
   }
 }
-
-@media screen and (pointer: coarse) {
-  .files button {
-    min-height: 44px;
-  }
-}

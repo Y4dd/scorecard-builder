@@ -31,9 +31,3 @@
   text-align: right;
   letter-spacing: var(--figure-spacing);
 }
-
-@media screen and (pointer: coarse) {
-  .field :is(input, select) {
-    min-height: 44px;
-  }
-}

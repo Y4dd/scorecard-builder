@@ -403,16 +403,3 @@ for (const width of [1366, 375, 320]) {
     expect(await past(), 'with large text, opened').toBeLessThanOrEqual(0)
   })
 }
-
-test.describe('on a touch screen', () => {
-  test.use({ hasTouch: true })
-  test('the file buttons are tall enough for a finger', async ({ page, baseURL }) => {
-    await start(page, baseURL)
-    for (const name of [words.download, words.open]) {
-      expect((await button(page, name).boundingBox())?.height).toBeGreaterThanOrEqual(44)
-    }
-    await page.goto('./#sample')
-    await expect(button(page, teamCopy.makeMine)).toBeVisible()
-    expect((await button(page, words.open).boundingBox())?.height).toBeGreaterThanOrEqual(44)
-  })
-})

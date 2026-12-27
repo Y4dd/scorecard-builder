@@ -623,7 +623,7 @@ test('what is still the sample’s is said on every screen that shows a result, 
   page,
 }) => {
   await page.goto('./')
-  const still = page.getByText(leftoversCopy.still)
+  const still = line(page).getByText(leftoversCopy.still)
   await expect(still).toHaveCount(0)
   await button(page, teamCopy.makeMine).click()
   for (const screen of SAMPLE_SCREENS) {
@@ -677,4 +677,38 @@ test('every screen says once that nothing entered leaves the device, first besid
     await expect(page.locator('footer').getByText(privacy)).toBeVisible()
     await expect(said).toHaveCount(1)
   }
+})
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true })
+  test('every button, menu and field is tall enough for a finger, and no word stretches its line', async ({
+    page,
+    baseURL,
+  }) => {
+    await open(page, baseURL)
+    for (const screen of [...Object.keys(navCopy.screens), 'sample']) {
+      await page.goto(`./#${screen}`)
+      await expect(
+        link(page, screen === 'sample' ? teamCopy.back : teamCopy.lookAtSample),
+      ).toBeVisible()
+      const heights = (selector: string) =>
+        page
+          .locator(selector)
+          .evaluateAll((all) =>
+            all
+              .filter((one) => one.checkVisibility())
+              .map((one) => Math.round(one.getBoundingClientRect().height)),
+          )
+      const controls = await heights(
+        ':is(button:not(.term, .name-button), select, input[type="text"])',
+      )
+      expect(controls.length, screen).toBeGreaterThan(2)
+      expect(Math.min(...controls), screen).toBeGreaterThanOrEqual(44)
+      expect(Math.max(0, ...(await heights('.term'))), screen).toBeLessThan(30)
+    }
+    await button(page, teamCopy.makeMine).click()
+    for (const answer of await question(page).getByRole('button').all()) {
+      expect((await answer.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+    }
+  })
 })
