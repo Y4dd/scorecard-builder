@@ -1,3 +1,4 @@
+import { compareCopy } from '../copy/compare.ts'
 import { lossReason, paySum, resultLine, scoreSum, totalSum, workingCopy } from '../copy/working.ts'
 import type { PersonComparison } from '../logic/compare.ts'
 import type { Plan } from '../types.ts'
@@ -15,11 +16,14 @@ export function Working({
   weights,
   id,
   columns,
+  stale,
 }: Omit<PersonRowsProps, 'person'> & {
   person: PersonComparison | Unpaid
   id: string
   /** How many the table has. */
   columns: number
+  /** The team has changes that can't be saved, so these figures lack them. */
+  stale?: boolean
 }) {
   const reason = 'unpaid' in person ? null : lossReason(person, plans, weights)
   return (
@@ -51,7 +55,10 @@ export function Working({
             <li>
               <strong>{workingCopy.payStep}</strong>
               {'unpaid' in person ? (
-                <p>{workingCopy.unpaid(person.unpaid)}</p>
+                <p>
+                  {stale && `${compareCopy.outdated} `}
+                  {workingCopy.unpaid(person.unpaid)}
+                </p>
               ) : (
                 ([0, 1] as const).map((i) => (
                   <p key={plans[i].id} class="sum">

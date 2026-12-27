@@ -855,6 +855,71 @@ test('however long the name is, the line under the header keeps its height', asy
   }
 })
 
+test('what is still the sample’s leaves out what is replaced by now, also while it can’t be saved', async ({
+  page,
+  baseURL,
+}) => {
+  const { results, measures } = sampleScenario
+  await placeScenario(page, baseURL as string, TEAM_KEY, {
+    ...team('North desk'),
+    performers: [tom],
+    results: results.filter(({ performerId }) => performerId === tom.id),
+  })
+  await page.goto('./')
+  const still = page.locator('.leftovers')
+  const parts = still.getByRole('link')
+  const slider = page.getByRole('slider').first()
+  const place = async () => (await slider.boundingBox())?.y
+  await expect(parts).toHaveText(['the measures', '1 person', 'Plan A'])
+  await fontsReady(page)
+  const before = await place()
+
+  // The team's name first, so nothing after it can be saved. It replaces nothing of the sample.
+  await rename(page, '')
+  await expect(state(page)).toContainText(teamCopy.stale)
+  await expect(parts).toHaveText(['the measures', '1 person', 'Plan A'])
+  expect(await place()).toBe(before)
+
+  const { people, plans } = navCopy.screens
+  const planA = page.locator('.plan').first()
+  for (const [screen, change, left] of [
+    [
+      people,
+      async () => {
+        await typeInCell(page, peopleCopy.nameField(1), 'Ann Cole')
+        await typeInCell(
+          page,
+          peopleCopy.field({ ...tom, name: 'Ann Cole' }, 1, 'Tickets closed'),
+          '131',
+        )
+      },
+      ['the measures', 'Plan A'],
+    ],
+    [
+      navCopy.screens.measures,
+      () => typeInCell(page.locator('.measure').first(), measuresCopy.name, 'Calls answered'),
+      ['Plan A'],
+    ],
+    // It has to be called something in the link.
+    [plans, () => typeInCell(planA, plansCopy.name, ''), ['a plan without a name']],
+    [plans, () => typeInCell(planA, plansCopy.threshold(measures[0].unit), '111'), []],
+  ] as const) {
+    await link(page, screen).click()
+    await change()
+    await link(page, compare).click()
+    await expect(state(page)).toContainText(teamCopy.stale)
+    await expect(parts).toHaveText([...left])
+  }
+  await expect(still).toHaveCount(0)
+
+  // The sheet still has the sample's figures, so it says whose they are.
+  await link(page, summary).click()
+  await expect(page.locator('.sheet .not-own')).toHaveText(
+    'Not the team’s own yet: the measures, the name or results of 1 person, and Plan A, from this tool’s invented sample.',
+  )
+  await expect(page.locator('.sheet .stale')).toBeVisible()
+})
+
 test('what is still the sample’s is said on every screen that shows a result, and nowhere else', async ({
   page,
 }) => {

@@ -1,6 +1,8 @@
 // The Scores screen: everyone's scores, in any order, checked against figures worked out by hand.
 import { expect, type Locator, type Page, test } from '@playwright/test'
+import { navCopy } from '../src/copy/app.ts'
 import { compareCopy } from '../src/copy/compare.ts'
+import { peopleCopy } from '../src/copy/people.ts'
 import { scoresCopy } from '../src/copy/scores.ts'
 import { teamCopy } from '../src/copy/team.ts'
 import { weightsCopy } from '../src/copy/weights.ts'
@@ -16,6 +18,7 @@ import {
   moveSlider,
   placeScenario,
   sideways,
+  typeInCell,
 } from './helpers.ts'
 
 const screen = (page: Page) => page.locator('main.scores')
@@ -234,6 +237,47 @@ test('without an amount for what was paid, the scores and the total still stand'
   await expect(steps.nth(2)).toHaveText(
     `${workingCopy.payStep}${workingCopy.unpaid([{ name: 'Paid last year' }])}`,
   )
+})
+
+test('what is missing is said of the last version while the latest can’t be saved', async ({
+  page,
+  baseURL,
+}) => {
+  const [tom, priya] = sampleScenario.performers
+  const paid = { id: 'paid', name: 'Paid last year', type: 'actual' as const }
+  const others = sampleScenario.performers.filter(({ id }) => id !== priya.id)
+  await open(page, baseURL, {
+    ...sampleScenario,
+    results: sampleScenario.results.slice(1),
+    plans: [
+      { ...paid, payoutsCents: Object.fromEntries(others.map(({ id }) => [id, 10_000])) },
+      sampleScenario.plans[1],
+    ],
+    comparePlanIds: ['paid', 'plan-b'],
+  })
+  const to = (title: string) =>
+    page.getByRole('navigation').getByRole('link', { name: title, exact: true }).click()
+  const row = screen(page).locator('.mark')
+  const pay = screen(page).locator('.working li').nth(2)
+  const incomplete = 'Incomplete, so left out of both plans: no result for Tickets closed.'
+  const unpaid = workingCopy.unpaid([paid])
+  await screen(page).getByRole('button', { name: priya.name, exact: true }).click()
+  await expect(row).toHaveText(incomplete)
+  await expect(pay).toHaveText(`${workingCopy.payStep}${unpaid}`)
+
+  // The name first, so what is filled in after it can't be saved.
+  await typeInCell(page, teamCopy.name, '')
+  await to(navCopy.screens.people)
+  await typeInCell(page, peopleCopy.field(tom, 1, 'Tickets closed'), '130')
+  await typeInCell(page, peopleCopy.field(priya, 2, paid.name), '100')
+  await to(scoresCopy.title)
+  await screen(page).getByRole('button', { name: priya.name, exact: true }).click()
+  await expect(row).toHaveText(`Not up to date: ${incomplete}`)
+  await expect(pay).toHaveText(`${workingCopy.payStep}Not up to date: ${unpaid}`)
+
+  await typeInCell(page, teamCopy.name, 'North desk')
+  await expect(row).toHaveCount(0)
+  await expect(pay).not.toContainText(unpaid)
 })
 
 for (const own of [true, false]) {

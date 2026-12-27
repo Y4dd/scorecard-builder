@@ -169,6 +169,7 @@ export function Scores({
               scenario={scenario}
               comparison={comparison}
               weights={start}
+              stale={stale}
             />
           ))}
         </table>
@@ -214,11 +215,13 @@ function PersonScores({
   scenario: { measures },
   comparison: { plans, people, leftOut },
   weights,
+  stale,
 }: {
   row: ScoreRow
   scenario: Scenario
   comparison: Comparison
   weights: readonly number[]
+  stale: boolean
 }) {
   const [open, setOpen] = useState(false)
   // Not the person's own id, which can come from their name, and names can be hidden.
@@ -252,7 +255,10 @@ function PersonScores({
       {total === null && (
         <tr class="mark">
           <td colSpan={columns}>
-            <p>{peopleCopy.incomplete(missing)}</p>
+            <p>
+              {stale && `${compareCopy.outdated} `}
+              {peopleCopy.incomplete(missing)}
+            </p>
           </td>
         </tr>
       )}
@@ -263,6 +269,7 @@ function PersonScores({
           weights={weights}
           id={id}
           columns={columns}
+          stale={stale}
         />
       )}
     </tbody>

@@ -235,7 +235,8 @@ function App({ saved }: { saved: Saved }) {
         >
           {!filesLast && files}
           {/* Not where a team is typed in: there it would come and go above the field in use. */}
-          {onlyShows && <Leftovers team={compared} />}
+          {/* Of what is typed in, also when it can't be saved: it leads to what is left to replace. */}
+          {onlyShows && <Leftovers team={team} />}
         </TeamLine>
       )}
       {/* Hidden, not removed, so coming back finds the sliders and the opened people as they were. */}

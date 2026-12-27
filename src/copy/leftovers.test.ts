@@ -24,6 +24,14 @@ test('what is still the sample’s is listed in the order to replace it', () => 
     'Still the sample’s: 2 people and the bonus opportunity of $500. Replace them in that order to see your own team’s result.',
     ['people', 'people'],
   ])
+  // Its name can be cleared while something isn't saved.
+  assert.deepEqual(
+    line({ measures: false, people: 0, bonusCents: undefined, plan: { ...planA, name: ' ' } }),
+    [
+      'Still the sample’s: a plan without a name. Replace this to see your own team’s result.',
+      ['plans'],
+    ],
+  )
   assert.deepEqual(
     copy.parts({ measures: false, people: 0, bonusCents: undefined, plan: undefined }),
     [],

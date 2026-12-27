@@ -34,7 +34,10 @@ export const leftoversCopy = {
           } as const,
         ]
       : []),
-    ...(plan ? [{ screen: 'plans', text: plan.name } as const] : []),
+    // Its name can be blank while that isn't saved.
+    ...(plan
+      ? [{ screen: 'plans', text: plan.name.trim() || 'a plan without a name' } as const]
+      : []),
   ],
   replace: (parts: number) =>
     parts === 1
