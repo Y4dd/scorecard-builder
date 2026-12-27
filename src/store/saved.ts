@@ -33,7 +33,8 @@ export interface Unreadable {
 export interface Saved {
   /** The person's own team as the screens show and change it, or null while there is none. */
   team: Scenario | null
-  /** Its last version without problems: what Compare shows. */
+  /** Its last finished version without problems, so without a value that somebody is still typing: what
+   * Compare shows. */
   valid: Scenario | null
   /** What has to change before `team` can be saved. */
   problems: Problem[]
@@ -50,6 +51,10 @@ export interface Saved {
 export const isUnsaved = ({ team, problems, failed, conflict }: Saved) =>
   team !== null && (problems.length > 0 || failed || conflict)
 
+/** Whether `team` has a value without a problem that somebody is still typing, so `valid` lacks it. */
+export const isPending = ({ team, valid, problems }: Saved) =>
+  problems.length === 0 && team !== valid
+
 export type Store = ReturnType<typeof openStore>
 
 /**
@@ -60,6 +65,8 @@ export function openStore(storage: () => Storage, onChange: (saved: Saved) => vo
   /** The stored text this tab last read or wrote. It never overwrites any other. */
   let seen: string | null = null
   let saved = load()
+  /** While somebody types in a field: the last valid version from before that. */
+  let before: Scenario | null = null
 
   function load(): Saved {
     const nothing = { problems: [], failed: false, conflict: false }
@@ -154,9 +161,34 @@ export function openStore(storage: () => Storage, onChange: (saved: Saved) => vo
     set(problems.length > 0 ? { team, problems } : { team, valid: team, problems, ...save(team) })
   }
 
+  /** Saves what is typed so far, or takes back what was saved of it if it has a problem by now. */
+  function keep() {
+    if (!before) return
+    if (saved.team && isPending(saved)) put(saved.team)
+    else if (saved.problems.length > 0 && saved.valid !== before) {
+      set({ valid: before, ...save(before) })
+    }
+  }
+
   return {
     get saved() {
       return saved
+    },
+    /**
+     * Call before each change that is typed. Until `leave`, changes stay out of `valid` and the storage,
+     * because half a value can be valid too: 1 on the way to 120.
+     */
+    // shortcut: a browser that crashes loses what was typed in the field in use, though the line under the
+    // header says "Saved" by then, save it under a key of its own if anyone meets that
+    typing() {
+      before ??= saved.valid
+    },
+    /** Call when the page may be gone soon, while the field stays in use. */
+    keep,
+    /** Call when the field is left, or its value finished in another way. */
+    leave() {
+      keep()
+      before = null
     },
     /** Puts another team in place, such as one from a file. */
     replace(team: Scenario) {
@@ -172,7 +204,11 @@ export function openStore(storage: () => Storage, onChange: (saved: Saved) => vo
       if (isStored()) storeCopy()
     },
     /** Takes the team as a screen has changed it. */
-    change: (team: Scenario) => put({ ...team, updatedAt: new Date().toISOString() }),
+    change(team: Scenario) {
+      const next = { ...team, updatedAt: new Date().toISOString() }
+      if (before) set({ team: next, problems: validate(next) })
+      else put(next)
+    },
     /** Tries again to save what the browser refused, also when the team has a problem by now. */
     retry: () => saved.valid && set(save(saved.valid)),
     /** Call when another tab has changed the storage. */
@@ -187,7 +223,13 @@ export function openStore(storage: () => Storage, onChange: (saved: Saved) => vo
         if (isStored()) set({ copy: findCopy() })
         return
       }
-      if (current !== null) set(isUnsaved(saved) ? { conflict: true } : load())
+      if (current !== null) {
+        if (isUnsaved(saved) || isPending(saved)) return set({ conflict: true })
+        // shortcut: half a value that `keep` saved stays if the other tab built on it, note what was typed
+        // instead of the version before it if anyone meets that
+        before = null
+        set(load())
+      }
       // This app never removes a team, so something else did. It is still on this page.
       else if (saved.team) set({ failed: true, conflict: false })
     },

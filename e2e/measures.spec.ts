@@ -84,6 +84,7 @@ test('the sample’s three measures are typed in by keyboard, from one row that 
     await page.getByRole('button', { name: measuresCopy.add, exact: true }).press('Enter')
     await typeMeasure(page, measure)
   }
+  await page.keyboard.press('Tab')
   await expect(state(page)).toHaveText(teamCopy.saved)
   const typed = await measuresOf(page)
   expect(typed.map((measure) => ({ ...measure, id: '' }))).toEqual(

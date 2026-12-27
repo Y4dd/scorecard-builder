@@ -204,6 +204,7 @@ White, square, a 1px ink edge, 36px high (44px on a touch screen), text at the s
 ### Error at a field
 The field's edge goes from 1px to 3px, and one or two short sentences stand under it, in bold ink at the small size, as "Not saved yet" is in the line under the header. They say what to type, not what was done wrong: "Type 100 or more." No color, icon or pop-up. The words are in `src/copy/fields.ts`, and `fieldError` finds them.
 - **When:** half a number isn't an error, so a new one waits until the field is left. One that shows goes as soon as it is put right. A new row shows at once what it needs.
+- **Nor is half a number a result.** What is typed is saved and shown in the results once the field is left, with Enter or in any other way. If it has an error then, both keep the value from before.
 - The words can take several lines in a narrow field and push down what is below, never what is beside.
 
 ### Rows of fields

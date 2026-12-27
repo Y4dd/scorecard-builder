@@ -2,7 +2,15 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sampleScenario } from '../data/sampleScenario.ts'
 import type { Scenario } from '../types.ts'
-import { COPY_KEY, isUnsaved, openStore, PREFIX, TEAM_KEY, UNREADABLE_KEY } from './saved.ts'
+import {
+  COPY_KEY,
+  isPending,
+  isUnsaved,
+  openStore,
+  PREFIX,
+  TEAM_KEY,
+  UNREADABLE_KEY,
+} from './saved.ts'
 
 /** A browser's storage: what is in it, and how many characters it takes. */
 class FakeStorage implements Storage {
@@ -82,6 +90,73 @@ test('a change with problems is kept on the page, and the last valid version sta
   store.change(team('Mine, repaired'))
   assert.deepEqual([store.saved.problems, isUnsaved(store.saved)], [[], false])
   assert.equal(store.saved.valid?.name, 'Mine, repaired')
+})
+
+test('what is being typed waits, and only its last version can be saved', () => {
+  const { storage, open, inStorage } = browser(text('Mine'))
+  const store = open()
+  store.typing()
+  for (const name of ['Min', 'M', 'Mi']) store.change(team(name))
+  assert.equal(store.saved.team?.name, 'Mi')
+  assert.equal(store.saved.valid?.name, 'Mine')
+  assert.equal(storage.getItem(TEAM_KEY), text('Mine'))
+  assert.equal(isUnsaved(store.saved), false)
+  assert.equal(isPending(store.saved), true)
+  store.leave()
+  assert.equal(store.saved.valid?.name, 'Mi')
+  assert.equal(inStorage(), 'Mi')
+  assert.equal(isPending(store.saved), false)
+  // The field is left, so the next change is a button's.
+  store.change(team('Yours'))
+  assert.equal(inStorage(), 'Yours')
+})
+
+test('a value that ends with a problem leaves the version from before it was typed', () => {
+  const { storage, open, inStorage } = browser(text('Mine'))
+  const store = open()
+  store.typing()
+  store.change(team('M'))
+  store.change(invalid('M'))
+  store.leave()
+  assert.equal(store.saved.valid?.name, 'Mine')
+  assert.equal(store.saved.problems.length, 1)
+  assert.equal(storage.getItem(TEAM_KEY), text('Mine'))
+  // Put right, it counts from there.
+  store.typing()
+  store.change(team('Yours'))
+  store.leave()
+  assert.equal(inStorage(), 'Yours')
+})
+
+test('what is typed is kept while the page may go, and taken back if it ends with a problem', () => {
+  const { open, inStorage } = browser(text('Mine'))
+  const [store, other] = [open(), open()]
+  store.typing()
+  store.change(team('M'))
+  store.keep()
+  assert.equal(inStorage(), 'M')
+  other.check()
+  assert.equal(other.saved.team?.name, 'M')
+  store.typing()
+  store.change(invalid('M'))
+  store.keep()
+  assert.equal(store.saved.valid?.name, 'Mine')
+  assert.equal(inStorage(), 'Mine')
+  store.change(team('Yours'))
+  store.leave()
+  assert.equal(inStorage(), 'Yours')
+  // What was finished isn't taken back.
+  store.typing()
+  store.change(invalid('Yours'))
+  store.leave()
+  assert.equal(inStorage(), 'Yours')
+})
+
+test('leaving a field in which nothing was typed writes nothing', () => {
+  const { storage, open } = browser('garbage')
+  const store = open()
+  for (const act of [store.keep, store.leave, store.typing, store.keep, store.leave]) act()
+  assert.deepEqual([...storage.items], [[TEAM_KEY, 'garbage']])
 })
 
 test('a full storage: the error stays until a save works, and nothing is lost', () => {
@@ -231,6 +306,34 @@ test('a tab with unsaved changes asks, and can take the other tab’s version', 
   b.takeOther()
   assert.deepEqual([b.saved.team?.name, isUnsaved(b.saved)], ['From A', false])
   assert.equal(inStorage(), 'From A')
+})
+
+test('a tab in which somebody is typing asks too, and never undoes another tab’s version', () => {
+  const { open, inStorage } = browser(text('Mine'))
+  const [store, other] = [open(), open()]
+  store.typing()
+  store.change(team('Typed here'))
+  other.change(team('Typed there'))
+  store.check()
+  assert.equal(store.saved.conflict, true)
+  assert.equal(store.saved.team?.name, 'Typed here')
+  store.leave()
+  assert.equal(inStorage(), 'Typed there')
+  store.keepThis()
+  assert.equal(inStorage(), 'Typed here')
+
+  // Nothing waits after `keep`, so the other version comes in. It isn't what is taken back then.
+  store.typing()
+  store.change(team('Kept'))
+  store.keep()
+  other.check()
+  other.change(team('Newer'))
+  store.check()
+  assert.equal(store.saved.team?.name, 'Newer')
+  store.typing()
+  store.change(invalid('Newer'))
+  store.leave()
+  assert.equal(inStorage(), 'Newer')
 })
 
 test('the other tab’s version can be gone by the time it is chosen', () => {

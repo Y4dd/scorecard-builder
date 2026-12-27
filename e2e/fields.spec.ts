@@ -155,7 +155,7 @@ test('a field follows what another tab saved', async ({ page, context, baseURL }
   await typeInCell(row(page, rating.name), measuresCopy.goal, '4.70')
   const there = field(other, rating.name, measuresCopy.goal)
   await expect(there).toHaveValue('4.7')
-  await there.fill('4.8')
+  await typeInCell(row(other, rating.name), measuresCopy.goal, '4.8')
   await expect(field(page, rating.name, measuresCopy.goal)).toHaveValue('4.8')
 })
 
@@ -177,6 +177,7 @@ test('a row is added and removed by keyboard, and the focus always has a place',
   await page.keyboard.type('10')
   await page.keyboard.press('Tab')
   await page.keyboard.type('40')
+  await page.keyboard.press('Tab')
   // It has no weight yet, so nothing else has to change.
   await expect(state(page)).toHaveText(teamCopy.saved)
   expect((await stored(page)).measures).toHaveLength(4)

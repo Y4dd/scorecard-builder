@@ -16,6 +16,7 @@ import {
   placeScenario,
   readPayouts,
   sideways,
+  typeInCell,
 } from './helpers.ts'
 
 const north: Scenario = { ...sampleScenario, name: 'North desk' }
@@ -291,12 +292,11 @@ test('the reminder says when a copy was downloaded, and once that the team has c
   await page.reload()
   await expect(reminder(page)).toHaveText(now as string)
 
-  const name = page.getByLabel(teamCopy.name)
-  await name.fill('North desk 2')
+  await typeInCell(page, teamCopy.name, 'North desk 2')
   await expect(reminder(other)).toContainText('It has changed since you downloaded a copy on')
   await expect(reminder(page)).toContainText('It has changed since you downloaded a copy on')
   const changed = await reminder(page).textContent()
-  await name.fill('North desk 3')
+  await typeInCell(page, teamCopy.name, 'North desk 3')
   await expect(page.getByRole('status').first()).toHaveText(teamCopy.saved)
   await expect(reminder(page)).toHaveText(changed as string)
   await page.reload()
@@ -320,7 +320,7 @@ test('a version that waits for an answer about another tab’s is only on its pa
   const other = await context.newPage()
   await other.goto('./')
   await page.getByLabel(teamCopy.name).fill('')
-  await other.getByLabel(teamCopy.name).fill('From the other tab')
+  await typeInCell(other, teamCopy.name, 'From the other tab')
   await expect(page.getByRole('status').first()).toContainText(teamCopy.conflict)
   await expect(reminder(page)).toContainText('This team is only on this page')
   await expect(reminder(other)).toContainText('This team is only in this browser')
@@ -355,12 +355,14 @@ test('on a phone the file buttons come last, but not while the team is only on t
   })
   const name = page.getByLabel(teamCopy.name)
   await name.fill('North desk 2')
+  await name.press('Enter')
   await expect(page.getByRole('status').first()).toContainText(teamCopy.notSaved)
   await expect(atTop).toContainText('This team is only on this page')
   await expect(last).toHaveCount(0)
   await expect(name).toBeFocused()
   await page.evaluate('makeRoom()')
   await name.fill('North desk 3')
+  await name.press('Enter')
   await expect(last).toBeVisible()
   // A slip waits to be put right, and the browser still has the last version.
   await name.fill('')

@@ -30,7 +30,7 @@ import { Plans } from './screens/Plans.tsx'
 import { Scores } from './screens/Scores.tsx'
 import { Sources } from './screens/Sources.tsx'
 import { Summary } from './screens/Summary.tsx'
-import { isUnsaved, openStore, type Saved } from './store/saved.ts'
+import { isPending, isUnsaved, openStore, type Saved } from './store/saved.ts'
 import type { Scenario } from './types.ts'
 
 /** The screens that change the team. */
@@ -83,7 +83,11 @@ const scrollByHand = () => {
 /** As wide as a phone held upright, as in shell.css. */
 const phone = matchMedia('(max-width: 479px)')
 
-const warnBeforeLeaving = (event: BeforeUnloadEvent) => event.preventDefault()
+/** What is still being typed is saved first, so the browser asks only if that fails or it has a problem. */
+function warnBeforeLeaving(event: BeforeUnloadEvent) {
+  store.keep()
+  if (isUnsaved(store.saved)) event.preventDefault()
+}
 
 function App({ saved }: { saved: Saved }) {
   const { team, valid } = saved
@@ -126,7 +130,7 @@ function App({ saved }: { saved: Saved }) {
     phone.addEventListener('change', () => setOnPhone(phone.matches))
   }, [])
 
-  const unsaved = isUnsaved(saved)
+  const unsaved = isUnsaved(saved) || isPending(saved)
   // With the change itself. An effect waits for the next frame, and leaving before that didn't ask.
   useLayoutEffect(() => {
     if (!unsaved) return
@@ -315,16 +319,54 @@ function App({ saved }: { saved: Saved }) {
   )
 }
 
-/** A click on a button, a link or a checkbox leaves the field in use only once it has worked. Leaving one
- * (Field.tsx) can add or take away a line, and what is below would move from under the pointer in the middle
- * of the click. */
+/** A click on something that acts leaves the field in use only once it has worked. Leaving one can add or take
+ * away a line and draws the results with what was typed, so what is below would move from under the pointer in
+ * the middle of the click. */
 function stayInField(event: MouseEvent) {
-  const typing = document.activeElement?.matches('.field input')
-  if (typing && (event.target as Element).closest('button, a, .check')) event.preventDefault()
+  const typing = document.activeElement?.matches(TEXT_FIELD)
+  const acts = 'button, a, .check, .hide-names, .opens'
+  if (typing && (event.target as Element).closest(acts)) event.preventDefault()
 }
 
 const store = openStore(() => localStorage, draw)
 addEventListener('storage', store.check)
+
+/** Every field for the team's names and figures. A menu isn't one: each of its choices is a whole value. */
+const TEXT_FIELD = 'input[type="text"]'
+const isInUse = ({ target }: Event) => target === document.activeElement
+const isOn = ({ target }: Event, selector: string) =>
+  target instanceof Element && target.matches(selector)
+
+// On the way down, so before the field changes the team.
+const down = { capture: true }
+addEventListener(
+  'input',
+  (event) => {
+    if (isInUse(event) && isOn(event, TEXT_FIELD)) store.typing()
+  },
+  down,
+)
+// What finishes a value. A click does it before the button acts, because the field keeps the focus until then
+// (stayInField), and another address before the field is gone with its screen.
+addEventListener(
+  'click',
+  (event) => {
+    // Looking up a word changes nothing, so the typing goes on.
+    if (!isInUse(event) && !isOn(event, 'input, .term')) store.leave()
+  },
+  down,
+)
+// A checkbox is ticked before its click is told, and the page drawn in between would untick it.
+addEventListener('change', (event) => !isOn(event, TEXT_FIELD) && store.leave())
+addEventListener('keydown', ({ key, isComposing }) => {
+  if (key === 'Enter' && !isComposing) store.leave()
+})
+addEventListener('hashchange', store.leave)
+// When another window takes the focus from this one, the field is still the one in use here.
+addEventListener('focusout', (event) => (isInUse(event) ? store.keep() : store.leave()))
+// The page may not come back from these, or is printed as it is.
+for (const type of ['pagehide', 'beforeprint']) addEventListener(type, store.keep)
+document.addEventListener('visibilitychange', () => document.hidden && store.keep())
 
 function draw(saved: Saved) {
   render(<App saved={saved} />, document.getElementById('app') as HTMLElement)

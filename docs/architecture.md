@@ -55,7 +55,7 @@ Tests drive the app the way a person would, without one:
 - **CSV fixtures** picked through the real import control.
 - **Playwright helpers** that move a slider, type in a cell, pick a file and read every payout on screen.
 
-They live in `e2e/`. Built in P0-T6.
+They live in `e2e/`. Built in P0-T6. A value that is typed counts only once its field is left, so a test presses Tab or Enter before it reads the results or the storage.
 
 ## Core types
 They are in [`src/types.ts`](../src/types.ts). How weights and scores are held, and why, is in [`decisions/phase-0.md`](decisions/phase-0.md), P0-T1.

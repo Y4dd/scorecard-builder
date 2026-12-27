@@ -8,7 +8,8 @@ export interface TeamProps {
   scenario: Scenario
   /** Why it isn't saved. Each names the measure, person or plan and the field to show it at. */
   problems: Problem[]
-  /** Takes the whole scenario with the change in it. It is saved as soon as it has no problems. */
+  /** Takes the whole scenario with the change in it. It is saved if it has no problems, and what is typed only
+   * once its field is left (src/store/saved.ts). */
   onChange: (next: Scenario) => void
 }
 

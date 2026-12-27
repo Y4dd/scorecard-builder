@@ -22,6 +22,7 @@ import {
   moveSlider,
   placeScenario,
   readPayouts,
+  typeInCell,
 } from './helpers.ts'
 
 const team = (name: string): Scenario => ({ ...sampleScenario, name })
@@ -42,6 +43,8 @@ const aside = (page: Page) =>
 const line = (page: Page) => page.getByRole('region', { name: teamCopy.label })
 const state = (page: Page) => line(page).getByRole('status')
 const name = (page: Page) => page.getByLabel(teamCopy.name)
+/** Types another name and leaves the field. */
+const rename = (page: Page, text: string) => typeInCell(page, teamCopy.name, text)
 const button = (page: Page, words: string) => page.getByRole('button', { name: words, exact: true })
 const link = (page: Page, words: string) => page.getByRole('link', { name: words, exact: true })
 const title = (page: Page) => page.locator('.result h2')
@@ -87,7 +90,7 @@ test('“Make this mine” starts a saved team that no longer calls itself inven
   await expect(page.getByRole('note')).toHaveText(compareCopy.notice)
   expect(await stored(page)).not.toMatch(/invented/i)
 
-  await name(page).fill('North desk')
+  await rename(page, 'North desk')
   await expect(title(page)).toHaveText('North desk')
   // The sample's period isn't the team's, and nothing would say so.
   await expect(page.locator('.lead')).toContainText('If this period repeated')
@@ -167,14 +170,13 @@ test('a team with a problem isn’t saved, says why, and asks before the page is
   await expect(state(page)).toHaveText(
     `${teamCopy.notYet} ${teamCopy.stale} The team needs a name.`,
   )
-  // The last name that could be saved stays saved, and Compare keeps to it.
-  await expect(title(page)).toHaveText('N')
-  expect(await storedName(page)).toBe('N')
+  // The last name that was finished stays saved, not the "N" on the way, and Compare keeps to it.
+  await expect(title(page)).toHaveText('North desk')
+  expect(await storedName(page)).toBe('North desk')
   await stayWhenAsked(page)
 
   await page.keyboard.type('South desk')
   await expect(state(page)).toHaveText(teamCopy.saved)
-  expect(await storedName(page)).toBe('South desk')
   let asked = false
   page.on('dialog', async (dialog) => {
     asked = true
@@ -182,6 +184,7 @@ test('a team with a problem isn’t saved, says why, and asks before the page is
   })
   await page.reload()
   await expect(title(page)).toHaveText('South desk')
+  expect(await storedName(page)).toBe('South desk')
   expect(asked).toBe(false)
 })
 
@@ -307,7 +310,7 @@ test('a full storage says so until a save works, and loses nothing on the page',
     }
   })
   const long = 'North desk in the new building'
-  await name(page).fill(long)
+  await rename(page, long)
   await expect(state(page)).toHaveText(`${teamCopy.notSaved} ${teamCopy.failed}`)
   await expect(title(page)).toHaveText(long)
   await button(page, teamCopy.retry).click()
@@ -338,7 +341,7 @@ test('with storage blocked, the team works on the page and says that it isn’t 
   await expect(title(page)).toContainText(sampleScenario.name)
   await button(page, teamCopy.makeMine).click()
   await expect(state(page)).toHaveText(`${teamCopy.notSaved} ${teamCopy.failed}`)
-  await name(page).fill('North desk')
+  await rename(page, 'North desk')
   await expect(title(page)).toHaveText('North desk')
   await expect(state(page)).toContainText(teamCopy.notSaved)
   await stayWhenAsked(page)
@@ -400,7 +403,7 @@ test.describe('two tabs', () => {
     baseURL,
   }) => {
     const other = await twoTabs(page, context, baseURL)
-    await name(other).fill('From the other tab')
+    await rename(other, 'From the other tab')
     await expect(title(page)).toHaveText('From the other tab')
     await expect(name(page)).toHaveValue('From the other tab')
     await expect(state(page)).toHaveText(teamCopy.saved)
@@ -414,12 +417,12 @@ test.describe('two tabs', () => {
     }) => {
       const other = await twoTabs(page, context, baseURL)
       await name(page).fill('')
-      await name(other).fill('From the other tab')
+      await rename(other, 'From the other tab')
       await expect(state(page)).toHaveText(
         `${teamCopy.notSaved} ${teamCopy.staleToo} ${teamCopy.conflict}`,
       )
       // Not even a valid change is saved before the answer.
-      await name(page).fill('From this tab')
+      await rename(page, 'From this tab')
       await expect(state(page)).toContainText(teamCopy.conflict)
       expect(await storedName(page)).toBe('From the other tab')
 
@@ -457,7 +460,7 @@ test('on a laptop, two reasons why a team isn’t saved move nothing below them'
       throw new DOMException('Full', 'QuotaExceededError')
     }
   })
-  await name(page).fill('South desk')
+  await rename(page, 'South desk')
   await expect(state(page)).toHaveText(`${teamCopy.notSaved} ${teamCopy.failed}`)
   await name(page).fill('')
   await expect(state(page)).toHaveText(
@@ -468,7 +471,7 @@ test('on a laptop, two reasons why a team isn’t saved move nothing below them'
   await page.evaluate(() => (window as unknown as { makeRoom: () => void }).makeRoom())
   const other = await context.newPage()
   await other.goto('./')
-  await name(other).fill('From the other tab')
+  await rename(other, 'From the other tab')
   await expect(state(page)).toHaveText(
     `${teamCopy.notSaved} ${teamCopy.staleToo} ${teamCopy.conflict}`,
   )
@@ -498,7 +501,7 @@ test('a button that leaves with its message hands the focus on', async ({
       throw new DOMException('Full', 'QuotaExceededError')
     }
   })
-  await name(page).fill('South desk')
+  await rename(page, 'South desk')
   const retry = button(page, teamCopy.retry)
   await retry.press('Enter')
   // Still full, so the button stays and keeps the focus.
@@ -513,7 +516,7 @@ test('a button that leaves with its message hands the focus on', async ({
   await other.goto('./')
   for (const choice of ['keepThis', 'takeOther'] as const) {
     await name(page).fill('')
-    await name(other).fill(`Before ${choice}`)
+    await rename(other, `Before ${choice}`)
     await button(page, teamCopy[choice]).press('Enter')
     await expect(state(page)).not.toContainText(teamCopy.conflict)
     await expect(state(page)).toBeFocused()

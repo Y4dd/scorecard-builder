@@ -14,7 +14,7 @@ interface FieldProps {
   field?: Ref<HTMLInputElement>
 }
 
-/** A field for text. What is typed goes out at each key, and the team saves itself. */
+/** A field for text. What is typed goes out at each key, and is saved once the field is left (main.tsx). */
 export function TextField({
   label,
   cell,
