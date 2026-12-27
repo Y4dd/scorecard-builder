@@ -63,7 +63,9 @@ async function download(page: Page, testInfo: TestInfo) {
   await button(page, words.download).click()
   const path = testInfo.outputPath('copy.json')
   await (await file).saveAs(path)
-  return { name: (await file).suggestedFilename(), text: await readFile(path, 'utf8') }
+  // Playwright's WebKit on Linux makes every space in a file's name an underscore.
+  const name = (await file).suggestedFilename().replaceAll('_', ' ')
+  return { name, text: await readFile(path, 'utf8') }
 }
 
 /** Storage as some browsers block it: even asking for it fails. */
@@ -91,10 +93,7 @@ test('a downloaded team opens again identical, names included, and nothing is se
   listen(page)
 
   const { name, text } = await download(page, testInfo)
-  // Playwright's WebKit on Linux makes every space in a file's name an underscore.
-  expect(name.replaceAll('_', ' ')).toMatch(
-    /^South desk día noche \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.json$/,
-  )
+  expect(name).toMatch(/^South desk día noche \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.json$/)
   expect(JSON.parse(text)).toEqual(south)
 
   await expect(reminder(page)).toContainText('the copy you downloaded')
