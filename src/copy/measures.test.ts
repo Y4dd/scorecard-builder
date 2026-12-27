@@ -14,7 +14,7 @@ test('the direction is said with the figures it comes from', () => {
 })
 
 test('what the team reached, for every number of people', () => {
-  const reached = { count: 10, lowest: 85, middle: 110, highest: 1300, theirs: 0 }
+  const reached = { count: 10, lowest: 85, middle: 110, highest: 1300, theirs: false }
   const lower = { ...tickets, baseline: 120, goal: 80 }
   assert.deepEqual(
     [
@@ -22,8 +22,7 @@ test('what the team reached, for every number of people', () => {
       measuresCopy.spread({ ...reached, short: 1 }, tickets, 12),
       measuresCopy.spread({ ...reached, short: 3 }, lower, 10),
       measuresCopy.spread({ ...reached, count: 1, short: null }, tickets, 1),
-      measuresCopy.spread({ ...reached, short: null, theirs: 10 }, tickets, 10),
-      measuresCopy.spread({ ...reached, short: null, theirs: 9 }, tickets, 12),
+      measuresCopy.spread({ ...reached, short: null, theirs: true }, tickets, 10),
     ],
     [
       'Results of 10 people: lowest 85, middle 110, highest 1,300. Of those, none is below the baseline.',
@@ -31,7 +30,6 @@ test('what the team reached, for every number of people', () => {
       'Results of 10 people: lowest 85, middle 110, highest 1,300. Of those, 3 are above the baseline and score 0.',
       'Results of 1 person: lowest 85, middle 110, highest 1,300.',
       'Results of 10 people, still the sample’s: lowest 85, middle 110, highest 1,300.',
-      'Results of 10 of 12 people, 9 of them still the sample’s: lowest 85, middle 110, highest 1,300.',
     ],
   )
 })

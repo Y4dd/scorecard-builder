@@ -26,7 +26,7 @@ export const measuresCopy = {
     ['goal', 'goal'],
     ', and on in a straight line up to the ',
     ['cap', 'cap'],
-    '. The weight is how much that score counts toward the total. “Counts volume” is for how much gets done, not how well.',
+    '. The weight is how much that score counts toward the total. Tick “Counts volume” for a measure of how much gets done, not how well.',
   ] satisfies Words,
   /** Under the measures, before a link to the sources. */
   choice: 'This scoring is the tool’s own choice, not science.',
@@ -51,8 +51,7 @@ export const measuresCopy = {
     people: number,
   ) => {
     const of = count < people ? `${count} of ${people}` : count
-    const still =
-      theirs === 0 ? '' : `, ${theirs < count ? `${theirs} of them ` : ''}still the sample’s`
+    const still = theirs ? ', still the sample’s' : ''
     const reached = `Results of ${of} ${people === 1 ? 'person' : 'people'}${still}: lowest ${figure(lowest)}, middle ${figure(middle)}, highest ${figure(highest)}.`
     if (short === null) return reached
     const side = higherIsBetter(measure) ? 'below' : 'above'

@@ -212,6 +212,21 @@ test('an opened team starts at its own weights and at the top, not where the las
   expect(await page.evaluate(() => scrollY)).toBe(0)
 })
 
+test('on a phone, a team opened from the end of Compare shows from its top', async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await start(page, baseURL)
+  await button(page, words.open).scrollIntoViewIfNeeded()
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(500)
+  await open(page, JSON.stringify(south))
+  await button(page, 'Replace it').click()
+  await expect(title(page)).toHaveText(south.name)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+})
+
 test('while a change isn’t saved, the copy has the last version that was', async ({
   page,
   baseURL,

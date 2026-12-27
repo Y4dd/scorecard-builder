@@ -43,7 +43,7 @@ export const resultsOf = ({ results }: Scenario, measureId: string) =>
 
 /**
  * What the team reached on a measure, to set its baseline and goal by, how many results fall short of the
- * baseline, and how many are still the sample's. Null while there are none.
+ * baseline, and whether all of them are still the sample's. Null while there are none.
  */
 export function spread(scenario: Scenario, measure: Measure) {
   // One that is being typed isn't a number yet.
@@ -59,11 +59,13 @@ export function spread(scenario: Scenario, measure: Measure) {
     short: hasDirection(measure)
       ? values.filter((value) => isBelowBaseline(value, measure)).length
       : null,
-    theirs: results.filter(({ performerId, value }) =>
+    // All, because one of the team's own can equal the sample's.
+    // shortcut: with one result left, that still happens, ask for all of a person's if anyone meets it
+    theirs: results.every(({ performerId, value }) =>
       resultsOf(sampleScenario, measure.id).some(
         (one) => one.performerId === performerId && one.value === value,
       ),
-    ).length,
+    ),
   }
 }
 

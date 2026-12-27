@@ -38,6 +38,8 @@ export function FileButtons({
 }) {
   const { team, valid, copy, failed, conflict } = saved
   const input = useRef<HTMLInputElement>(null)
+  // shortcut: a phone turned while a file is picked or asked about counts as a no, because the buttons move
+  // (main.tsx), keep `picked` in the app if anyone meets that
   const [picked, setPicked] = useState<{ name: string; read: ReadResult | Refusal } | null>(null)
   const choose = () => input.current?.click()
 

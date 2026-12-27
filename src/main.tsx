@@ -155,6 +155,10 @@ function App({ saved }: { saved: Saved }) {
 
   /** Shows a whole new team on the Compare screen. */
   function show(scenario: Scenario) {
+    // From Compare itself, the screen stays, and nothing else would lead up from a phone's last buttons.
+    // Before the team, which is drawn at once and can ask for the focus itself.
+    scrollTo(0, 0)
+    top.current?.focus({ preventScroll: true })
     store.replace(scenario)
     setShown(shown + 1)
     behind.current = null // so it opens at its top, not where the last one was left

@@ -65,7 +65,7 @@ test('the spread is the lowest, middle and highest result, and how many are shor
     middle: 110,
     highest: 130,
     short: 0,
-    theirs: 10,
+    theirs: true,
   })
   assert.deepEqual(spread(sampleScenario, solved), {
     count: 10,
@@ -73,22 +73,23 @@ test('the spread is the lowest, middle and highest result, and how many are shor
     middle: 72.5,
     highest: 85,
     short: 1,
-    theirs: 10,
+    theirs: true,
   })
   // The other way round, a result above the baseline is the one that scores 0. One at it isn't short.
   assert.equal(spread(sampleScenario, { ...rating, baseline: 4.5, goal: 4 })?.short, 3)
 })
 
-test('a result is the sample’s until it is typed over, whatever its measure and person are called', () => {
+test('the results are the sample’s until one is typed over, whatever the measure and the people are called', () => {
   const [tickets] = sampleScenario.measures
   const [first, ...others] = sampleScenario.results
   const renamed = { ...tickets, name: 'Revenue', baseline: 1, goal: 2 }
   const theirs = (results: Scenario['results']) =>
     spread({ ...sampleScenario, performers: [], results }, renamed)?.theirs
-  assert.equal(theirs(sampleScenario.results), 10)
-  assert.equal(theirs([{ ...first, value: first.value + 1 }, ...others]), 9)
+  assert.equal(theirs(sampleScenario.results), true)
+  // The others may be the team's own by now, and only equal the sample's.
+  assert.equal(theirs([{ ...first, value: first.value + 1 }, ...others]), false)
   // Somebody who came with a file, with the same result.
-  assert.equal(theirs([{ ...first, performerId: 'new' }]), 0)
+  assert.equal(theirs([{ ...first, performerId: 'new' }]), false)
 })
 
 test('a spread of few results, of none, and before the figures are there', () => {
@@ -112,7 +113,7 @@ test('a spread of few results, of none, and before the figures are there', () =>
     middle: 90,
     highest: 90,
     short: 0,
-    theirs: 0,
+    theirs: false,
   })
   // One that isn't typed yet doesn't count.
   assert.equal(reached([100, Number.NaN, 70, 90])?.middle, 90)

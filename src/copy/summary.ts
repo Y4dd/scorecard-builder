@@ -57,7 +57,9 @@ export const summaryCopy = {
   notOwnText: (parts: readonly Part[]) => {
     // The people can be real by now, with results that aren't.
     const what = parts.map(({ screen, text }) =>
-      screen === 'people' ? `the names or results of ${text}` : text,
+      screen === 'people'
+        ? `the ${text.startsWith('1 ') ? 'name' : 'names'} or results of ${text}`
+        : text,
     )
     return `${leftoversCopy.list.format(what)}, from this tool’s invented sample.`
   },
