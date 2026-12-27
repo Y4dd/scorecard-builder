@@ -23,10 +23,6 @@ import './people.css'
 /** Up to this many columns of figures fit on a laptop (people.css). */
 const FITS = 7
 
-/** A click on a button leaves the field in use only once it has worked. Leaving it can add or take away
-    a line above the button, which would then move from under the pointer in the middle of the click. */
-const stay = (event: MouseEvent) => event.preventDefault()
-
 export function People({ heading, ...team }: ScreenProps) {
   const { scenario, onChange } = team
   const { measures, performers } = scenario
@@ -143,7 +139,6 @@ export function People({ heading, ...team }: ScreenProps) {
         <button
           ref={add}
           type="button"
-          onMouseDown={stay}
           // Enter held down a column stops here, or it would go on adding people.
           onKeyDown={(event) => event.key === 'Enter' && event.repeat && event.preventDefault()}
           onClick={() => {
@@ -156,11 +151,7 @@ export function People({ heading, ...team }: ScreenProps) {
           {peopleCopy.add}
         </button>
         {performers.length > 0 && (
-          <button
-            type="button"
-            onMouseDown={stay}
-            onClick={() => setAsked(performers.map(({ id }) => id))}
-          >
+          <button type="button" onClick={() => setAsked(performers.map(({ id }) => id))}>
             {peopleCopy.removeAll}
           </button>
         )}
@@ -286,7 +277,7 @@ function PersonRow({
           )
         })}
         <td>
-          <button type="button" onMouseDown={stay} onClick={onRemove}>
+          <button type="button" onClick={onRemove}>
             {peopleCopy.remove}
             <span class="unseen">{peopleCopy.removeWhom(performer, place)}</span>
           </button>

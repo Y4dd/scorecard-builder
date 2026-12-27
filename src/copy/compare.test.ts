@@ -201,6 +201,8 @@ test('the first sentence, for each kind of plan and a team’s own period', () =
     lead(planA, planB, { ...own, period: ' ', measures: alone }),
     'If this period repeated, with a scorecard of 1 measure (Plan B) in place of a bonus on Tickets closed alone (Plan A):',
   )
+  // As a copy of the sample has it.
+  assert.match(lead(planA, planB, sampleScenario), /^If the third quarter of 2026 repeated, /)
 })
 
 test('several level for the biggest change are counted, never one of them named', () => {

@@ -17,7 +17,7 @@ import {
   planRule,
   volumeWarning,
 } from './compare.ts'
-import { periodInFull, shortLossReason } from './summary.ts'
+import { shortLossReason } from './summary.ts'
 import type { Words } from './terms.ts'
 import { weightsCopy } from './weights.ts'
 import { lossReason, paySum, resultLine, scoreSum, totalSum } from './working.ts'
@@ -168,7 +168,6 @@ test(`${TEAMS} made-up teams are compared and worded, before and after a move`, 
       const volume = all.plans.filter((_, i) => all.volumeOnly[i]).map(({ name }) => name)
       const texts = [
         compareCopy.lead(all.plans, team, period),
-        compareCopy.lead(all.plans, team, periodInFull(team.period)),
         compareCopy.table(period),
         ...all.plans.map((plan) => said(planRule(plan, team))),
         ...(volume.length > 0 ? [volumeWarning(volume)] : []),

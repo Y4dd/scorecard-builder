@@ -31,7 +31,7 @@ export function Measures({ heading, scenario, problems, onChange }: ScreenProps)
 
   function answer(yes: boolean) {
     setLeaving(null)
-    if (!yes || !leaving) return // the button that asked gets the focus back
+    if (!yes || !leaving) return // the focus is back where it was
     if (users.length > 0) location.hash = 'plans'
     else {
       onChange(withoutMeasure(scenario, leaving.id))

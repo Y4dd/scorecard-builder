@@ -368,3 +368,22 @@ for (const width of [1280, 375, 320]) {
     expect(await sideways(page), 'with large text').toBe(0)
   })
 }
+
+test('a click right after typing works, though leaving the field adds a line above', async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL)
+  // Without Tab, so the click is what would leave the field.
+  await field(page, planA.name, plansCopy.threshold).fill('abc')
+  await button(page, plansCopy.add.scorecard).click()
+  await expect(page.locator('.plan')).toHaveCount(3)
+
+  await field(page, planA.name, plansCopy.threshold).fill('110')
+  await field(page, planA.name, plansCopy.payout).fill('abc')
+  await remove(page, plansCopy.unnamed).click()
+  await expect(question(page)).toBeVisible()
+  // "No" leads back to the field in use.
+  await page.keyboard.press('Escape')
+  await expect(field(page, planA.name, plansCopy.payout)).toBeFocused()
+})

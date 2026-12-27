@@ -1,24 +1,10 @@
 import type { Comparison, PersonComparison } from '../logic/compare.ts'
 import { appName } from './app.ts'
-import { figure, list, money } from './compare.ts'
+import { figure, list, money, quarterOf } from './compare.ts'
 import { paySum, shortfalls } from './working.ts'
 
 // The words that only the Summary has. It is read on paper, later, by people who may not know the tool, so
 // it names the period in full and has no word that needs a click to be explained.
-
-const quarters = ['first', 'second', 'third', 'fourth']
-
-/** "2026-Q3" is the third quarter of 2026. */
-function quarterOf(period: string) {
-  const [, year, quarter] = /^(\d{4})-Q([1-4])$/.exec(period.trim()) ?? []
-  return year && `${quarters[Number(quarter) - 1]} quarter of ${year}`
-}
-
-/** The period in a sentence. One that isn't a quarter is as it was typed. */
-export function periodInFull(period: string) {
-  const quarter = quarterOf(period)
-  return quarter ? `the ${quarter}` : period.trim() || 'this period'
-}
 
 /** Why the second plan pays someone less, in a line: what the plan's rule comes to, and the measure that
  * takes the most off their total, or two or more that are level. Their working on Compare has the rest. */

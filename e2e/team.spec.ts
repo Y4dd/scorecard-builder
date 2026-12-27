@@ -4,6 +4,8 @@ import { readFile } from 'node:fs/promises'
 import { type BrowserContext, expect, type Page, test } from '@playwright/test'
 import { appName, footerCopy, navCopy } from '../src/copy/app.ts'
 import { compareCopy } from '../src/copy/compare.ts'
+import { leftoversCopy } from '../src/copy/leftovers.ts'
+import { measuresCopy } from '../src/copy/measures.ts'
 import { peopleCopy } from '../src/copy/people.ts'
 import { sourcesCopy } from '../src/copy/sources.ts'
 import { summaryCopy } from '../src/copy/summary.ts'
@@ -610,3 +612,36 @@ for (const [width, isPhone] of [
     await check('the question')
   })
 }
+
+test('what is still the sample’s is said on every screen that shows a result, and nowhere else', async ({
+  page,
+}) => {
+  await page.goto('./')
+  const still = page.getByText(leftoversCopy.still)
+  await expect(still).toHaveCount(0)
+  await button(page, teamCopy.makeMine).click()
+  for (const screen of SAMPLE_SCREENS) {
+    await link(page, screen).click()
+    await expect(still).toBeVisible()
+    await expect(line(page).getByRole('link', { name: '10 people' })).toHaveAttribute(
+      'href',
+      '#people',
+    )
+  }
+  expect(await accessibilityProblems(page)).toEqual([])
+  // Hidden names are nobody's, and the people are still the sample's.
+  await page.getByRole('checkbox', { name: compareCopy.hideNames }).check()
+  await expect(line(page).getByRole('link', { name: '10 people' })).toBeVisible()
+
+  // On a screen to type in, it would come and go above the field in use.
+  await link(page, navCopy.screens.measures).click()
+  await expect(still).toHaveCount(0)
+  await page.getByLabel(measuresCopy.goal).first().fill('125')
+  await link(page, footerCopy.next(navCopy.screens.people)).click()
+  await expect(page).toHaveURL(/#people$/)
+  await link(page, footerCopy.next(navCopy.screens.plans)).click()
+  await expect(page).toHaveURL(/#plans$/)
+  await link(page, compare).click()
+  await expect(line(page).getByRole('link', { name: 'the measures' })).toHaveCount(0)
+  await expect(line(page).getByRole('link', { name: 'Plan A' })).toBeVisible()
+})

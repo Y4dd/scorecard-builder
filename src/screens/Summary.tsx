@@ -10,12 +10,13 @@ import {
   figure,
   money,
   type NamedLine,
+  periodInFull,
   planRule,
   score,
   volumeWarning,
   weight,
 } from '../copy/compare.ts'
-import { periodInFull, shortLossReason, summaryCopy } from '../copy/summary.ts'
+import { shortLossReason, summaryCopy } from '../copy/summary.ts'
 import { plain } from '../copy/terms.ts'
 import { compare } from '../logic/compare.ts'
 import type { Scenario } from '../types.ts'

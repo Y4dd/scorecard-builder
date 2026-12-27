@@ -3,7 +3,8 @@ import { test } from 'node:test'
 import { sampleScenario } from '../data/sampleScenario.ts'
 import { compare } from '../logic/compare.ts'
 import type { Plan, Scenario } from '../types.ts'
-import { periodInFull, shortLossReason, summaryCopy } from './summary.ts'
+import { periodInFull } from './compare.ts'
+import { shortLossReason, summaryCopy } from './summary.ts'
 
 const START = [400, 300, 300]
 const [planA, planB] = sampleScenario.plans

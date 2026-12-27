@@ -1,7 +1,19 @@
 // Narrow windows, wide text spacing and large text: nothing is cut off, overlaps or scrolls the page
 // sideways.
 import { expect, type Page, test } from '@playwright/test'
-import { accessibilityProblems, enlarge, fontsReady, moveSlider, sideways } from './helpers.ts'
+import { navCopy } from '../src/copy/app.ts'
+import { measuresCopy } from '../src/copy/measures.ts'
+import { weightsCopy } from '../src/copy/weights.ts'
+import { sampleScenario } from '../src/data/sampleScenario.ts'
+import { TEAM_KEY } from '../src/store/saved.ts'
+import {
+  accessibilityProblems,
+  enlarge,
+  fontsReady,
+  moveSlider,
+  placeScenario,
+  sideways,
+} from './helpers.ts'
 
 /** Most total scores have four decimals at the first weights. At the second, one is over 100 as well. */
 const widest = [
@@ -117,6 +129,31 @@ test('with large text, no line runs into another, and the page doesn’t scroll 
     )
     expect(overlaps, `${width} wide`).toEqual([])
   }
+})
+
+test('with an own team and large text, what stands beside Apply fits on a phone', async ({
+  page,
+  baseURL,
+}) => {
+  await placeScenario(page, baseURL as string, TEAM_KEY, sampleScenario)
+  await page.goto('./')
+  await fontsReady(page)
+  await enlarge(page)
+  const fits = async (words: string) => {
+    await expect(page.locator('.apply')).toContainText(words)
+    for (const width of [320, 375, 640, 900, 1366]) {
+      await page.setViewportSize({ width, height: 812 })
+      expect(await sideways(page), `${width} wide: ${words}`).toBe(0)
+    }
+  }
+  await fits(weightsCopy.applied)
+  await moveSlider(page, 'Tickets closed', 50)
+  await fits(weightsCopy.notApplied)
+  const open = (screen: string) => page.getByRole('link', { name: screen, exact: true }).click()
+  await open(navCopy.screens.measures)
+  await page.getByLabel(measuresCopy.goal).first().fill('')
+  await open(navCopy.screens.compare)
+  await fits(weightsCopy.cantApply)
 })
 
 test('all the sliders can be in view while the page scrolls, at any text size', async ({

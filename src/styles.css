@@ -367,15 +367,17 @@ fieldset {
    there with an own team, and what it says can change as a slider moves. */
 .apply {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   align-items: center;
   margin-top: 10px;
   font-size: var(--small);
   line-height: 1.25;
 }
 
-.apply > button {
-  flex: none;
+/* Beside the button, and under it only where large text leaves less room than this. */
+.apply > p {
+  flex: 1 1 7em;
 }
 
 /* Room for the widest weight, so that a long name beside it doesn't wrap differently in a move. */

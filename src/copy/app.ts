@@ -33,6 +33,8 @@ export const navCopy = {
 export const footerCopy = {
   sources: 'Where this comes from',
   back: 'Back to the comparison',
+  /** From one screen where a team is entered to the next. */
+  next: (screen: string) => `Next: ${screen}`,
   feedback: 'Send feedback (public, on GitHub)',
   // The one place this address is written. Nothing may be added to it: it must carry nothing about the
   // team or the page.

@@ -182,12 +182,20 @@ Compare was built around the sample. Make every part of it hold for any valid sc
 - **Paper:** an own team prints at 88%, so ten people with eight marks fit one page. The sample looks as before on screen and on paper: the same sizes and places, with some text moved by less than a pixel. Thirty people take three pages, and the first is then mostly empty, because the chart isn't cut.
 - **The hand calculation** of P1-T4 is now `e2e/byHand.ts`, for any team and pair of plans.
 
-### P2-T8: Design round
+### P2-T8: Design round [done 2026-12-26]
 **Depends on:** P2-T2, P2-T5, P2-T6, P2-T7. **Model:** Opus.
 
 First prove the phase's goal by driving the app alone, as a manager would: from the sample to an own team of twelve, with other measures than the sample's, one of them lower-is-better, a CSV with a mistake in it, the current plan as actual payouts, a scorecard, a slider applied, a copy downloaded, and everything opened again in a clean browser. Write down every place where it isn't clear what to do next. Then one Impeccable audit of the whole app at desktop and phone width. Make at most three fixes, those that most help a first-time manager; the rest goes to `docs/backlog.md`.
 
 **Acceptance.** Automated: that whole path as one e2e test in three engines; the full suite and accessibility checks pass. Manual (the user): none.
+
+**Built:** the path works from start to end, and is now `e2e/path.spec.ts`.
+- **Where it wasn't clear what comes next:** after "Make this mine", nothing said that the people, measures and Plan A were still the sample's, or where to start. After an import, Compare said "10 people gain" against the sample's Plan A, $500 at 110, now read on the team's own first measure. Measures and People ended without a way on. The period read "If 2026-Q3 repeated". A result in the wrong column, a long team name and the text above Measures are in `docs/backlog.md`.
+- **Fix 1, "Still the sample's":** a line above every result names what is left of the sample and links to it, until it is replaced. It is worked out from the team, so nothing new is saved. One measure typed over is enough for the measures, because a team can keep one on purpose. Every person counts who has the sample's name, or another name over the sample's results. Of the plans only the bonus on one measure counts, because it stands for how the team is paid now, and a scorecard's 120% and 50 can be kept. "Make this mine" still doesn't call the copy invented.
+- **Fix 2, "Next: People" and "Next: Plans":** the first link under Measures and People. Under Plans it is the comparison, which was there.
+- **Fix 3, the period in words:** Compare and Scores say "the third quarter of 2026", as the Summary did. The first heading of the cost table takes one line more on a laptop, and four lines on a phone.
+- **Two bugs:** a click on a button, a link or a checkbox keeps the text field in use until it has worked, in one place for every screen (`stayInField` in `src/main.tsx`), which replaces what People had for itself. The words beside "Apply these weights" go under it where large text leaves no room.
+- **Audit:** at 1366, 1024, 375 and 320 pixels, at normal and double text size, nothing else scrolls sideways.
 
 ---
 

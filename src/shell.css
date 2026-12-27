@@ -71,6 +71,12 @@
     line-height: 1.25;
   }
 
+  /* A row of its own, right above the result it is about. */
+  .team > .leftovers {
+    flex-basis: 100%;
+    margin-top: 8px;
+  }
+
   .unreadable > p {
     max-width: 75ch;
   }
@@ -106,15 +112,16 @@
   }
 
   header > div > :is(a, button),
-  .team :is(input, button, a),
+  .team :is(input, button),
   .unreadable button,
   .question button {
     min-height: 44px;
   }
 
   header > div > a,
-  .team a {
+  .team > a {
     display: flex;
     align-items: center;
+    min-height: 44px;
   }
 }

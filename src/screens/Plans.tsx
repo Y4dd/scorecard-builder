@@ -37,7 +37,7 @@ export function Plans({ heading, scenario, problems, onChange }: ScreenProps) {
 
   function answer(yes: boolean) {
     setLeavingId(null)
-    if (!yes || !leaving) return // the button that asked gets the focus back
+    if (!yes || !leaving) return // the focus is back where it was
     if (place === undefined) onChange(withoutPlan(scenario, leaving.id))
     // To what helps, or away from a button that is gone.
     const next = place !== undefined && hasAnother ? menus[place] : add

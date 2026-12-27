@@ -5,6 +5,7 @@ import './shell.css'
 import { render } from 'preact'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { FileButtons } from './components/FileButtons.tsx'
+import { Leftovers } from './components/Leftovers.tsx'
 import { MakeMine } from './components/MakeMine.tsx'
 import { TeamLine } from './components/TeamLine.tsx'
 import { Explanations } from './components/Term.tsx'
@@ -54,6 +55,9 @@ const sampleScreens = {
   'sample-scores': navCopy.screens.scores,
   'sample-summary': navCopy.screens.summary,
 }
+
+/** What is entered after each. After the plans comes the comparison, which every screen links to. */
+const nextOf: Partial<Record<Place, 'people' | 'plans'>> = { measures: 'people', people: 'plans' }
 
 const isEditor = (name: string): name is Editor => Object.hasOwn(editors, name)
 
@@ -161,6 +165,7 @@ function App({ saved }: { saved: Saved }) {
   const whose = `${sampleShows} ${shown}`
   const moves = useMoves(compared, whose)
   const back = sampleShows ? '#sample' : '#compare'
+  const next = nextOf[place]
   return (
     <>
       <header class={onlyShows ? 'screen-only' : undefined}>
@@ -200,6 +205,8 @@ function App({ saved }: { saved: Saved }) {
       {!onSample && team && (
         <TeamLine team={team} saved={saved} store={store} field={name}>
           {files}
+          {/* Not where a team is typed in: there it would come and go above the field in use. */}
+          {onlyShows && <Leftovers team={compared} />}
         </TeamLine>
       )}
       {/* Hidden, not removed, so coming back finds the sliders and the opened people as they were. */}
@@ -267,6 +274,7 @@ function App({ saved }: { saved: Saved }) {
         </main>
       )}
       <footer class="screen-only">
+        {next && <a href={`#${next}`}>{footerCopy.next(navCopy.screens[next])}</a>}
         <a ref={link} href={comparing ? '#sources' : back}>
           {comparing ? footerCopy.sources : footerCopy.back}
         </a>
@@ -278,6 +286,13 @@ function App({ saved }: { saved: Saved }) {
   )
 }
 
+/** A click on a button, a link or a checkbox leaves the field in use only once it has worked. Leaving one (Field.tsx) can
+ * add or take away a line, and what is below would move from under the pointer in the middle of the click. */
+function stayInField(event: MouseEvent) {
+  const typing = document.activeElement?.matches('.field input')
+  if (typing && (event.target as Element).closest('button, a, .check')) event.preventDefault()
+}
+
 const store = openStore(() => localStorage, draw)
 addEventListener('storage', store.check)
 
@@ -285,5 +300,6 @@ function draw(saved: Saved) {
   render(<App saved={saved} />, document.getElementById('app') as HTMLElement)
 }
 
+addEventListener('mousedown', stayInField)
 scrollByHand()
 draw(store.saved)

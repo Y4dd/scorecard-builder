@@ -169,6 +169,8 @@ Only with an own team, on every screen, not printed. On the sheet at the small s
 
 The second is about files: "Download a copy", "Open a file", and where the team is kept and when it was last in a file. It is always there, so it never interrupts, and it stays at two lines or fewer on a laptop.
 
+The third is there only while part of the team is still the sample's, on the screens that show a result (`src/components/Leftovers.tsx`). It stands right above that result: "Still the sample's" in bold, then the parts, each a link to where it is replaced, in the order to do that. The screens where a team is typed in don't have it, because there it would come and go above the field in use.
+
 ### Notice
 Under the header, on the sheet at the small size: a sentence, then its buttons. Only for something the person must know before going on, such as saved data that can't be read.
 
@@ -255,7 +257,7 @@ A word a newcomer may not know, with a dotted underline in the text's own color.
 The sign for the two plans: an empty square beside a filled one, Form Ink on white (`public/favicon.svg`).
 
 ### Footer
-Two links at the small size on the sheet, on every screen, not printed: the sources and the feedback address.
+Links at the small size on the sheet, on every screen, not printed: the sources, or the way back to the comparison, and the feedback address. On Measures and People, the first is the next screen to fill in, "Next: People".
 
 ### Sources page
 Running text on the sheet, at most 75 characters a line. On a laptop each section's heading is in the 280px left column and its text on the right, under a thin line. A point is a bold sentence, its text, then its support and sources at the small size in quiet ink.

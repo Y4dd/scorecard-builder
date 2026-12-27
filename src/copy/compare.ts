@@ -43,6 +43,20 @@ export const scaleMoney = (cents: number, mostCents: number) =>
   mostCents < 1_000_000 ? shortMoney(cents) : compactDollars.format(cents / 100)
 export const weight = (units: number) => `${units / WEIGHT_UNITS}%`
 
+const quarters = ['first', 'second', 'third', 'fourth']
+
+/** "2026-Q3" is the third quarter of 2026. */
+export function quarterOf(period: string) {
+  const [, year, quarter] = /^(\d{4})-Q([1-4])$/.exec(period.trim()) ?? []
+  return year && `${quarters[Number(quarter) - 1]} quarter of ${year}`
+}
+
+/** The period in a sentence. One that isn't a quarter is as it was typed. */
+export function periodInFull(period: string) {
+  const quarter = quarterOf(period)
+  return quarter ? `the ${quarter}` : period.trim() || 'this period'
+}
+
 /** An actual payout is in the past: there is no rule that would pay it again. */
 export const pays = ({ type }: Plan) => (type === 'actual' ? 'paid' : 'pays')
 
@@ -229,9 +243,9 @@ export const compareCopy = {
   invented: ', all invented',
   notice:
     'This tool models pay plans. It doesn’t decide them: the decision, and any legal review, belongs to your organization. For hourly staff, a formula bonus can change overtime pay, so the total cost may be understated.',
-  /** The period in a sentence: the sample's is "last quarter", and a team's own is as it was typed. */
+  /** The period in a sentence. The sample's is "last quarter". */
   period: ({ period }: Scenario, isSample: boolean) =>
-    isSample ? 'last quarter' : period.trim() || 'this period',
+    isSample ? 'last quarter' : periodInFull(period),
   lead: ([first, second]: Comparison['plans'], scenario: Scenario, period: string) => {
     const [before, after] = [kind(first, scenario), kind(second, scenario)]
     const swap =

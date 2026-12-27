@@ -67,8 +67,8 @@ test('a field keeps what was typed until it is a number, and says what is wrong'
   await goal.press('Tab')
   await expect(goal).toHaveAccessibleDescription(words('notANumber'))
   // The screen can be left meanwhile. The field still says what it needs.
-  await page.getByRole('link', { name: navCopy.screens.people }).click()
-  await page.getByRole('link', { name: navCopy.screens.measures }).click()
+  await page.getByRole('link', { name: navCopy.screens.people, exact: true }).click()
+  await page.getByRole('link', { name: navCopy.screens.measures, exact: true }).click()
   await expect(goal).toHaveValue('')
   await expect(goal).toHaveAccessibleDescription(words('notANumber'))
 })
@@ -126,8 +126,8 @@ test('a number that can’t be used is still as it was typed after a look at ano
 }) => {
   await open(page, baseURL)
   await typeInCell(row(page, solved.name), measuresCopy.weight, '16.67')
-  await page.getByRole('link', { name: navCopy.screens.people }).click()
-  await page.getByRole('link', { name: navCopy.screens.measures }).click()
+  await page.getByRole('link', { name: navCopy.screens.people, exact: true }).click()
+  await page.getByRole('link', { name: navCopy.screens.measures, exact: true }).click()
   const typed = field(page, solved.name, measuresCopy.weight)
   await expect(typed).toHaveValue('16.67%')
   await expect(typed).toHaveAccessibleDescription(words('weight'))

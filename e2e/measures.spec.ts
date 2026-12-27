@@ -1,7 +1,7 @@
 // The Measures screen: a team's measures typed in, what the screen says about them, and the checklist.
 // How a single field behaves is in fields.spec.ts.
 import { expect, type Page, test } from '@playwright/test'
-import { navCopy } from '../src/copy/app.ts'
+import { footerCopy, navCopy } from '../src/copy/app.ts'
 import { fieldError } from '../src/copy/fields.ts'
 import { measuresCopy } from '../src/copy/measures.ts'
 import { sourcesCopy } from '../src/copy/sources.ts'
@@ -153,7 +153,7 @@ test('a measure where lower is better says so, and scores right on Compare', asy
   ])
   await expect(state(page)).toHaveText(teamCopy.saved)
 
-  await page.getByRole('link', { name: navCopy.screens.compare }).click()
+  await page.getByRole('link', { name: navCopy.screens.compare, exact: true }).click()
   const payouts = await readPayouts(page)
   const [, score, , pay] = payouts.find(([name]) => name === 'Tom Walsh') ?? []
   // By hand. Tickets: 130 is 125 points, capped at 120. Solved: 62 is 10. Rating: (4.5 − 4.1) ÷ (4.5 − 4)
@@ -246,3 +246,29 @@ for (const width of [1280, 375, 320]) {
     expect(await sideways(page), 'with large text').toBe(0)
   })
 }
+
+test('a click right after typing works, though leaving the field adds a line above', async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL)
+  const rows = page.locator('.measure')
+  const goal = row(page, rating.name).getByLabel(measuresCopy.goal)
+  // Without Tab, so the click is what would leave the field.
+  await goal.fill('abc')
+  await page.getByRole('button', { name: measuresCopy.add, exact: true }).click()
+  await expect(rows).toHaveCount(4)
+  await expect(rows.last().getByLabel(measuresCopy.name)).toBeFocused()
+
+  await goal.fill('4.6')
+  await goal.press('Tab')
+  await goal.fill('abc')
+  await rows.last().getByLabel(measuresCopy.countsVolume).click()
+  await expect(rows.last().getByLabel(measuresCopy.countsVolume)).toBeChecked()
+
+  await goal.fill('4.6')
+  await goal.press('Tab')
+  await goal.fill('abc')
+  await page.getByRole('link', { name: footerCopy.back, exact: true }).click()
+  await expect(page.locator('main.compare')).toBeVisible()
+})
