@@ -1,4 +1,4 @@
-import type { ComponentChildren, Ref, TargetedKeyboardEvent } from 'preact'
+import type { ComponentChildren, Ref } from 'preact'
 import { useId, useState } from 'preact/hooks'
 import { numberKinds } from '../copy/fields.ts'
 import './field.css'
@@ -9,8 +9,9 @@ export interface FieldProps {
   cell?: boolean
   /** The words beside it while something is wrong: `fieldError` in src/copy/fields.ts. */
   error?: string
+  /** The id of other words about it, such as the sentence under its row. */
+  describedBy?: string
   field?: Ref<HTMLInputElement>
-  onKeyDown?: (event: TargetedKeyboardEvent<HTMLInputElement>) => void
 }
 
 /** A field for text. What is typed goes out at each key, and the team saves itself. */
@@ -18,8 +19,8 @@ export function TextField({
   label,
   cell,
   error,
+  describedBy,
   field,
-  onKeyDown,
   value,
   onChange,
   onLeave,
@@ -37,20 +38,20 @@ export function TextField({
   const shown = waits ? undefined : error
   return (
     <div class={cell ? 'field cell' : 'field'}>
-      <label for={id} class={cell ? 'unseen' : undefined}>
-        {label}
-      </label>
+      {!cell && <label for={id}>{label}</label>}
       <input
         ref={field}
         id={id}
         type="text"
+        aria-label={cell ? label : undefined}
         inputMode={inputMode}
         // Firefox could otherwise bring the last text back on a reload, without saving it.
         autocomplete="off"
         value={value}
         aria-invalid={shown ? 'true' : undefined}
-        aria-describedby={shown && `${id}-error`}
-        onKeyDown={onKeyDown}
+        aria-describedby={
+          [shown && `${id}-error`, describedBy].filter(Boolean).join(' ') || undefined
+        }
         onInput={(event) => {
           if (!error) setWaits(true)
           onChange(event.currentTarget.value)

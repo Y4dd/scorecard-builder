@@ -98,12 +98,23 @@ The backup prompt: the line under the header says that the team is only in this 
 - **The scoring** is called the tool's own choice above the rows, with a link to the sources, and the baseline is explained as P0-T8 asked: a result at it earns nothing on that measure.
 - **Known limits:** more than about five measures make a long page on a phone, which the phase allows, and measures can't be reordered, because nobody asked for it.
 
-### P2-T4: The People and data screen
+### P2-T4: The People and data screen [built 2026-12-26, manual check pending]
 **Depends on:** P2-T3. **Model:** Opus.
 
 One grid: name, role, bonus opportunity, a column per measure with its unit, and a column per plan of actual payouts, if there is one. A blank result is allowed and marks the person Incomplete. A blank actual payout says that the person is left out of comparisons with that plan. The period's name is editable above the grid. Add a person, remove one (asks, and says what goes with them), and remove everyone (asks). Tab and Enter move through the grid as in a spreadsheet: Enter goes down a column. A result below its baseline is marked in words, since it scores 0. Nobody has to scroll to see whose row they are in.
 
 **Acceptance.** Automated: a person typed in from nothing shows the right payout on Compare; clearing a result marks them Incomplete, leaves them out of both totals and brings them back when it is filled in; a repeated name and "abc" in a number cell are marked in place and not saved; thirty people and five measures stay quick to type in, with a loose limit; keyboard and accessibility as in T3. Manual (the user): taste, does typing in five people feel like a spreadsheet, 5 minutes.
+
+**Built:** the look is in `DESIGN.md` ("Grid").
+- **A plain table of fields,** not an ARIA grid, so Tab works as everywhere else on the page. Arrow keys stay in the text and don't move between cells, and a click puts the cursor into the text, where Tab and Enter select it. The manual check asks about the click.
+- **Enter in the last row** goes to "Add a person", so Enter twice starts the next person.
+- **What a figure leads to** (Incomplete, a result that scores 0, a blank actual payout) is a sentence under the row and is linked to its field for a screen reader. It waits until the field is left, or a line would come and go between two digits. "Below" or "above" the baseline follows the measure's direction.
+- **Room:** up to seven columns of figures (bonus, measures and actual payouts together) fit at 1024px, and then the headings stay in view. With more, or on a phone, the figures scroll sideways and the names stay. A long name is cut with "…" there.
+- **A new person** starts with no amount, not $0, so that nobody is compared on a bonus that was never typed. The team is "not saved yet" until name and amount are there.
+- **Removing** takes the person's results and actual payouts out in the same change, and the question counts them. Removing everyone keeps the measures and the plans. The focus then goes to Remove in the next row, not to the Add button as on Measures, because that is far down in a team of thirty.
+- **T5:** `ImportCsv` stands above the period and stays mounted. `withOnly`, `withResult`, `withPayout` and `countOf` in `src/logic/people.ts` change a team or count what goes. Pasting several cells into the grid is yours.
+- **The fields:** in a `cell`, a field now has its label as `aria-label` (the accessibility engine doesn't find a hidden `<label>`), and `describedBy` links other words to it. `onKeyDown` is gone from the fields: the table handles Enter for all of them.
+- **T8:** a click that leaves a field can miss its button, because the field's error comes or goes and moves the button. Here the buttons keep the focus where it is until the click has worked (`stay` in `src/screens/People.tsx`). Measures, Plans and the footer's links don't do that yet.
 
 ### P2-T5: CSV import with a preview
 **Depends on:** P2-T4. **Model:** Opus.

@@ -176,7 +176,7 @@ Asks before something is replaced or deleted, or a file is opened (`src/componen
 ### Field
 White, square, a 1px ink edge, 36px high (44px on a touch screen), text at the small size. Its label stands above it, 4px away, at the small size in ink. (The team's name, alone in its line, has its label before it.) `TextField` and `NumberField` are in `src/components/Field.tsx`.
 - **Number:** plain, a weight or money. While it is typed in, it keeps the text as typed. When it is left, the number is written as everywhere else: `1,250`, `40%`, `$500`. It is never rounded: a number it can't use stays as typed, with its error. Where blank means something, such as no result, a blank is not an error.
-- **In a table** (`cell`): the heading names it, and a screen reader gets a label of its own that also names the row. Numbers stand right, with digits of equal width.
+- **In a table** (`cell`): the heading names it, and a screen reader gets a label of its own that also names the row. Numbers stand right, with digits of equal width. Other words about it, such as a sentence under its row, are linked with `describedBy`.
 
 ### Error at a field
 The field's edge goes from 1px to 3px, and one or two short sentences stand under it, in bold ink at the small size, as "Not saved yet" is in the line under the header. They say what to type, not what was done wrong: "Type 100 or more." No color, icon or pop-up. The words are in `src/copy/fields.ts`, and `fieldError` finds them.
@@ -202,6 +202,14 @@ Who can't be compared, right under the costs they aren't in: how many in bold, t
 
 ### Apply
 Only with an own team, under the total cost and outside the sliders' panel: a button and, beside it, whether the sliders' weights are the team's own. The words are always there. The button goes only while the team has a change that can't be saved, and the words then say so. With one measure there is no slider, no Reset and no Apply.
+
+### Grid
+Many rows with the same few figures, such as the people (`src/screens/People.tsx`). A real table whose fields touch, with one 1px line between them, so it reads and types like a spreadsheet. Headings stand right over figures and left over words, with the unit under them at the small size.
+- **Keys:** Tab goes to the right. Enter goes down a column, Shift and Enter up, and what is there is selected, so typing replaces it. Enter in the last row goes to the Add button, and held down it stops there.
+- **Buttons in it and under it** take the focus from a field only once the click has worked. Otherwise a line that comes or goes would move the button away in the middle of the click. After a removal, the focus goes to Remove in the next row, so nobody loses their place in a long list.
+- **What a figure leads to** is one or more sentences under the row, in regular type: "Incomplete, so left out of both plans". Never bold, a color or a mark on the person. They change when the field is left, not while it is typed in, so the rows below don't jump.
+- **Whose row it is** always shows: the names stay on the left when the figures scroll sideways. On a laptop with up to 7 columns of figures nothing scrolls sideways, and the headings stay in view too. A field that gets the focus is never under either.
+- Text too long for its field ends in "…", so a long amount can't look like a smaller one.
 
 ### Panel
 White, 1.5px ink border, 16px padding. Only for groups of controls. What the controls lead to sits on the sheet: the total cost is one small line right under the sliders' panel, each amount behind its plan's square, and it stays in view with them. Above the panel are two small lines: before a move, what to do; after one, whose pay it changed the most, from what to what, against the starting weights. They are always two lines, so the sliders never move. Several people level for it are counted, not named.

@@ -1,1 +1,170 @@
 /* The People screen, inside main.people. */
+.people {
+  container: people / inline-size;
+}
+
+.people .intro {
+  max-width: 58ch;
+  margin-top: 8px;
+}
+
+.period {
+  max-width: 28ch;
+  margin-top: 20px;
+}
+
+/* Or the words in it that only a screen reader gets would widen the page. */
+.people .scrolls {
+  position: relative;
+  padding-bottom: 1px; /* for the last row's line */
+}
+
+/* A sheet of fields that touch, so it reads and types like a spreadsheet. */
+.people-grid {
+  --name: 8rem;
+  --role: 7.5rem;
+  min-width: calc(var(--name) + var(--role) + var(--figures) * 5.5rem + 4.8rem);
+  margin-top: 20px;
+  table-layout: fixed;
+  /* With shared borders, the line under headings that stay in view would scroll away. */
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.people-grid :is(th, td) {
+  padding: 0;
+  overflow-wrap: break-word;
+  white-space: normal;
+  vertical-align: top;
+}
+
+.people-grid thead th {
+  padding: 9px 7px var(--row) 0;
+  vertical-align: bottom;
+  background: var(--ground);
+  border-bottom: var(--head-rule);
+}
+
+.people-grid thead .hint {
+  display: block;
+  margin-top: 2px;
+  font-weight: normal;
+}
+
+.people-grid thead th:first-child {
+  width: var(--name);
+  padding-left: 7px;
+}
+
+.people-grid thead th:nth-child(2) {
+  width: var(--role);
+  padding-left: 7px;
+  text-align: left;
+}
+
+.people-grid thead th:last-child {
+  width: 4.8rem;
+}
+
+/* A field that gets the focus is never under the name beside it. */
+.people-grid td input {
+  scroll-margin-left: calc(var(--name) + 24px);
+}
+
+/* One line between two fields, not two. */
+.people-grid .cell input {
+  position: relative;
+  display: block;
+  width: calc(100% + 1px);
+  padding-inline: 6px;
+  margin: 0 -1px -1px 0;
+  text-overflow: ellipsis; /* or a long amount could look like a smaller one */
+}
+
+.people-grid .cell input:is(:focus-visible, [aria-invalid="true"]) {
+  z-index: 1;
+  outline-offset: 0;
+}
+
+.people-grid .cell [aria-invalid="true"] {
+  padding-inline: 4px;
+}
+
+.people-grid .cell > p {
+  padding: 0 4px 6px;
+}
+
+.people-grid td > button {
+  float: right;
+  margin-bottom: -1px;
+}
+
+/* Whose row it is stays in view when the figures scroll sideways. They would show again to the left of it,
+   in the space of the box, so its color goes on there. */
+.people-grid tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  text-align: left;
+  background: var(--ground);
+  box-shadow: -16px 0 var(--ground);
+}
+
+.people-grid tbody th:first-child {
+  box-shadow:
+    -16px 0 var(--ground),
+    -16px 1px var(--ground); /* and over the line under the row */
+}
+
+.people-grid .mark td {
+  padding: 5px 4px 8px 16px;
+}
+
+.people-grid .mark p {
+  position: sticky;
+  left: 16px;
+  max-width: calc(100cqi - 20px);
+}
+
+.under-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  margin-top: 12px;
+}
+
+@media (pointer: coarse) {
+  .people button {
+    min-height: 44px;
+  }
+}
+
+/* On a laptop. In rem, so large text counts. 61rem is what 1024 pixels leave, and 7 columns of figures
+   fit in it (People.tsx). Then nothing scrolls sideways, and the headings stay in view too. */
+@container people (min-width: 61rem) {
+  .people-grid {
+    --name: max(9rem, 15.5rem - var(--figures) * 0.7rem);
+    --role: max(7rem, 11rem - var(--figures) * 0.5rem);
+  }
+
+  .fits {
+    overflow: visible;
+  }
+
+  .fits .people-grid {
+    min-width: 0;
+  }
+
+  .fits .people-grid thead th {
+    position: sticky;
+    top: -1px;
+    z-index: 3;
+  }
+
+  /* Nor under them. shortcut: enough for six lines of a heading, set it from their height if measures
+     get longer names */
+  .fits .people-grid :is(input, button) {
+    scroll-margin-block: 9rem 2rem;
+  }
+}
