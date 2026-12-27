@@ -610,12 +610,29 @@ test('a slider moved and not applied leaves what is stored as it was', async ({
     await moveSlider(page, 'Calls answered', 85)
     await expect(applied(page)).toHaveText(weightsCopy.notApplied)
   }
-  await move()
+  // The line at the top says so too, above the sliders and without moving them, on the narrowest phone too.
+  const line = page.getByRole('region', { name: teamCopy.label }).getByRole('status')
+  for (const width of [320, 390, 1366]) {
+    await page.setViewportSize({ width, height: 700 })
+    const place = async () => Math.round((await page.locator('.result').boundingBox())?.y ?? 0)
+    await expect(line).toHaveText(teamCopy.saved)
+    await page.evaluate(() => scrollTo(0, 0))
+    const top = await place()
+    await move()
+    await expect(line).toHaveText(teamCopy.weightsMoved)
+    await page.evaluate(() => scrollTo(0, 0))
+    expect(await place(), `${width} wide`).toBe(top)
+    if (width < 1366) await page.getByRole('button', { name: weightsCopy.reset }).click()
+  }
   const moved = await page.locator('.weight span').allTextContents()
   // Another screen and back: the slider is where it was left, and still not applied.
+  // Where a team is typed in, the line is about what was typed.
   await link(page, navCopy.screens.measures).click()
   await expect(applied(page)).toBeHidden()
+  await expect(line).toHaveText(teamCopy.saved)
   expect(await stored(page)).toBe(before)
+  await link(page, navCopy.screens.summary).click()
+  await expect(line).toHaveText(teamCopy.weightsMoved)
   await link(page, navCopy.screens.compare).click()
   await expect(page.locator('.weight span')).toHaveText(moved)
   await expect(applied(page)).toHaveText(weightsCopy.notApplied)
@@ -625,6 +642,7 @@ test('a slider moved and not applied leaves what is stored as it was', async ({
   await link(page, teamCopy.back).click()
   await expect(page.locator('.weight span')).toHaveText(start)
   await expect(applied(page)).toHaveText(weightsCopy.applied)
+  await expect(line).toHaveText(teamCopy.saved)
   expect(await stored(page)).toBe(before)
   await move()
   await page.goto('about:blank')

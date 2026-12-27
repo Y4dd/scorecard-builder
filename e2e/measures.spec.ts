@@ -162,13 +162,13 @@ test('a measure where lower is better says so, and scores right on Compare', asy
 }) => {
   await open(page, baseURL)
   await expect(facts(page, rating.name)).toHaveText([
-    'Higher is better: 4 scores 0 and 4.6 scores 100.',
+    'Higher is better, because the goal is above the baseline: 4 scores 0 and 4.6 scores 100.',
     'Results of 10 people, still the sample’s: lowest 3.9, middle 4.35, highest 4.8. Of those, 1 is below the baseline and scores 0.',
   ])
   await typeInCell(row(page, rating.name), measuresCopy.baseline, '4.5')
   await typeInCell(row(page, rating.name), measuresCopy.goal, '4')
   await expect(facts(page, rating.name)).toHaveText([
-    'Lower is better: 4.5 scores 0 and 4 scores 100.',
+    'Lower is better, because the goal is below the baseline: 4.5 scores 0 and 4 scores 100.',
     'Results of 10 people, still the sample’s: lowest 3.9, middle 4.35, highest 4.8. Of those, 3 are above the baseline and score 0.',
   ])
   await expect(state(page)).toHaveText(teamCopy.saved)

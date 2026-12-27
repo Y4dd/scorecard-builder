@@ -55,6 +55,7 @@ for (const paper of PAPERS) {
         summaryCopy.whatIf,
         '9 people lose',
         '1 person is left out',
+        'The total score adds up the scores (0 at the',
         'Hong et al., 2018, https://doi.org',
         'Mistakes found in the',
         ...team.performers.map(({ name }) => name),

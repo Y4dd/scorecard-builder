@@ -119,7 +119,7 @@ export const highScoreMark = (
   { total, difference }: PersonComparison,
   plans: Comparison['plans'],
 ) =>
-  `High total score, lower pay: ${score(total)} is in the top quarter of the team, and ${plans[1].name} ${pays(plans[1])} ${money(-difference)} less.`
+  `High total score, lower pay: ${score(total)} is among the team’s highest, and ${plans[1].name} ${pays(plans[1])} ${money(-difference)} less.`
 
 /** For plans that pay on nothing but measures of "how much". Its study is Hong 2018 in docs/evidence.md. */
 export const volumeWarning = (plans: readonly string[]) =>
@@ -277,7 +277,7 @@ export const compareCopy = {
   nothing: '$0 under both plans',
   volumeStudy: 'Hong et al., 2018',
   volumeSource: 'https://doi.org/10.1111/iere.12278',
-  marks: `A near-miss is ${score(NEAR)} score points or less below a plan’s threshold or minimum. A high total score is one in the top quarter of the team. Both limits are this tool’s own choices.`,
+  marks: `A near-miss is ${score(NEAR)} score points or less below a plan’s threshold or minimum. A high total score is one in the top quarter of the team, rounded up. Both limits are this tool’s own choices.`,
   swatches: 'The square beside a difference shows which plan pays that person more.',
   person: 'Person',
   total: 'Total score',

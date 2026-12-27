@@ -11,6 +11,7 @@ export function TeamLine({
   store,
   field,
   showsResults,
+  weightsMoved,
   namesHidden,
   children,
 }: {
@@ -21,6 +22,9 @@ export function TeamLine({
   field: Ref<HTMLInputElement>
   /** The screen shows figures, which are those of the last version without problems. */
   showsResults: boolean
+  /** The screen shows figures, and the sliders on Compare are moved and not applied: a reload loses that.
+   * Where a team is typed in, the line is about what was typed. */
+  weightsMoved: boolean
   namesHidden: boolean
   /** The rows below: the file buttons, unless they are in the footer, and what is still the sample's. */
   children: ComponentChildren
@@ -66,6 +70,8 @@ export function TeamLine({
             {showsResults && stale && `${conflict || failed ? teamCopy.staleToo : teamCopy.stale} `}
             {why}
           </>
+        ) : weightsMoved ? (
+          teamCopy.weightsMoved
         ) : (
           teamCopy.saved
         )}

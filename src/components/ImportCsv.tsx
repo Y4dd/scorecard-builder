@@ -185,7 +185,7 @@ export function ImportCsv({
         <Question
           words={{
             title: importCsvCopy.pasteTitle,
-            text: importCsvCopy.pasteText,
+            text: importCsvCopy.pasteText(scenario.measures),
             yes: next && words?.yes,
             no: next && words ? words.no : importCsvCopy.close,
           }}

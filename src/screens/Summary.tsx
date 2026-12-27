@@ -194,6 +194,7 @@ export function Summary({
                 {plain(planRule(plan, scenario))}
               </p>
             ))}
+            <p>{summaryCopy.totalScore}</p>
           </section>
           {volumePlans.length > 0 && (
             <p class="volume-note">

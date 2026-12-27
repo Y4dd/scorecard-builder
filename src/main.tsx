@@ -225,6 +225,7 @@ function App({ saved }: { saved: Saved }) {
           store={store}
           field={name}
           showsResults={onlyShows}
+          weightsMoved={onlyShows && !sampleShows && moves.moved}
           namesHidden={namesHidden && !Screen}
         >
           {!filesLast && files}

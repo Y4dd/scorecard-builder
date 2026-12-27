@@ -42,7 +42,7 @@ const AROUND_AT_START = {
     ],
     [
       'Noor Hassan',
-      'High total score, lower pay: 93.5 is in the top quarter of the team, and Plan B pays $32.50 less.',
+      'High total score, lower pay: 93.5 is among the team’s highest, and Plan B pays $32.50 less.',
     ],
   ],
 }
@@ -74,7 +74,7 @@ const AROUND_AT_50 = {
     AROUND_AT_START.marks[0],
     [
       'Noor Hassan',
-      'High total score, lower pay: 91.25 is in the top quarter of the team, and Plan B pays $43.75 less.',
+      'High total score, lower pay: 91.25 is among the team’s highest, and Plan B pays $43.75 less.',
     ],
   ],
 }

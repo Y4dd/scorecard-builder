@@ -184,7 +184,7 @@ Ink band across the page, the app's name on the left, 56px high (64px on a touch
 On a phone the links stand 8px apart instead of 24px, at the size of the tables there (13px, and 12px under 375px), so the six of an own team take one line from 360px.
 
 ### Lines under the header
-Only with an own team, on every screen, not printed. On the sheet at the small size. The first holds the team's name in a field as wide as the name, as far as the line has room, whether it is saved, and "Look at the sample". When it isn't saved, the line starts with "Not saved" in bold and says why, and a button that helps stands right after it. On a screen that shows results it also says that the figures leave out the latest changes, as the Summary does on paper. With names hidden it names nobody, except on the screens where people are typed in. Two lines of it are no higher than the field, so on a laptop (from about 1100px) a message that comes and goes moves nothing below, not even with two reasons at once. A button that leaves with its message hands the focus to the words in the line, not to the field, which would open a phone's keyboard. There is no color, icon or pop-up.
+Only with an own team, on every screen, not printed. On the sheet at the small size. The first holds the team's name in a field as wide as the name, as far as the line has room, whether it is saved, and "Look at the sample". When it isn't saved, the line starts with "Not saved" in bold and says why, and a button that helps stands right after it. On a screen that shows results it also says that the figures leave out the latest changes, as the Summary does on paper. While Compare's sliders are moved and not applied, it says there that the weights aren't saved yet, in no more room than "Saved in this browser" takes, because it comes with the first move. With names hidden it names nobody, except on the screens where people are typed in. Two lines of it are no higher than the field, so on a laptop (from about 1100px) a message that comes and goes moves nothing below, not even with two reasons at once. A button that leaves with its message hands the focus to the words in the line, not to the field, which would open a phone's keyboard. There is no color, icon or pop-up.
 
 The second is about files: "Download a copy", "Open a file", and where the team is kept and when it was last in a file. It is always there, so it never interrupts, and it stays at two lines or fewer on a laptop. Below 480px it is in the footer, so that a screen starts higher. Only while the team can't be saved is it under the first line there too, because a file may be the one way to keep it.
 
@@ -216,7 +216,7 @@ On the sheet, no panel: a 2px rule above the first row and a 1px line between ro
 ### Measures screen
 Rows of fields, one per measure. The first starts in the top half of a 1366 by 650 window, so one paragraph stands above it. More about the baseline, the goal and the cap opens from those words, and that the scoring is this tool's own choice stands under the total.
 
-What the tool works out isn't in a field, so it stands on the sheet at the small size, in the same ink: which way is better, and what the team reached, or still the sample's people.
+What the tool works out isn't in a field, so it stands on the sheet at the small size, in the same ink: which way is better and what decides that, and what the team reached, or still the sample's people.
 - **On a laptop** a row has two lines. First the name, unit, baseline, goal, weight, cap and checkbox, then what the baseline rests on, with the facts beside it and Remove at the end. On a phone the facts come after the fields, and Remove last.
 - **The total** is on the line of the Add button, under the weights it adds up, in bold with what is missing or over. Nothing stands after it when it is 100%.
 - **A note** is a small sentence under the total, for a team that breaks one of the tool's own conventions. It says that it is a convention, and stops nothing.
@@ -229,8 +229,8 @@ One page to take to a meeting (`src/screens/Summary.tsx`). On a laptop it shows 
 - **Its text** is 12px, its headings 14px and its counts 17px. There is no chart, because the table has every figure.
 - **The reason** under everyone who loses is a mark of one line: the sum, then the measure that takes the most off the total, or those that are level.
 - **What isn't the team's own** has a line each, right under the boxes: what is still the sample's, in words for somebody who never saw the tool, that the latest changes aren't in the figures, and weights that are only tried out. The weights are named in the column's heading too.
-- **It is read later, by others,** so the period is named in full, a source has its address, and no word needs a click to be explained.
-- **It is full:** ten people with five measures and every note leave 17px of a Letter page. A new part has to take the place of another.
+- **It is read later, by others,** so the period is named in full, a source has its address, and no word needs a click to be explained. Under the plans, one sentence says how a total score comes about.
+- **It is full:** ten people with five measures and every note leave 16px of a Letter page. A new part has to take the place of another.
 
 ### Left out
 Who can't be compared, right under the costs they aren't in: how many in bold, then what is missing and for whom, then a link to where it is filled in. It is one paragraph at the small size, because on a laptop every line of it moves the chart down. When nobody can be compared, it takes the place of the whole comparison, with each part on its own line, and only "Hide names" and the notice stay.
@@ -250,7 +250,7 @@ Many rows with the same few figures, such as the people (`src/screens/People.tsx
 Everyone at once from a spreadsheet (`src/components/ImportCsv.tsx`): a Question up to 960px wide, with what was read between its words and its buttons. That part scrolls by itself between two 1px ink lines, so the question and the buttons stay in view.
 - **Preview:** a table on the sheet, never white, because nothing in it can be changed there. It shows the team as it would be, with the grid's own sentences under a row. The headings and the names stay in view. Results have no thousands separator, so that a misread "4,125" can't be missed.
 - **Something is wrong:** a list instead of the table, one sentence for each cell, with its row and column. When more than three rows have the same problem in one column, two are in full and one line names the other rows. There is no button to replace anybody until the list is empty.
-- **Pasted cells** go into a white field at the top of the same window. What comes under it changes with each key, so a slip can be put right there.
+- **Pasted cells** go into a white field at the top of the same window, under the exact names that this team's columns must have. What comes under it changes with each key, so a slip can be put right there.
 - **On the People screen** it is three buttons between two small lines of text, with the period beside them on a laptop. Afterwards a line there says what was imported, and has the focus.
 
 ### Panel

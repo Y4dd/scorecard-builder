@@ -15,6 +15,9 @@ export const teamCopy = {
   back: 'Back to your team',
 
   saved: 'Saved in this browser.',
+  /** While the sliders on Compare are moved and not applied. It comes with the first move, above the sliders,
+   * so it takes one line beside the link even on the narrowest phone. */
+  weightsMoved: 'Weights not saved yet.',
   notYet: 'Not saved yet.',
   notSaved: 'Not saved.',
   /** Only the first problem, because there can be one per person. With names hidden, it names nobody. */

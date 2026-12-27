@@ -247,6 +247,10 @@ test('pasted cells are read as they are typed in, and can be put right there', a
   const cells = new TextDecoder('utf-16le').decode(excel('unicode-text.txt'))
   await paste(page, cells)
   await expect(asked(page)).toHaveAccessibleName(words.pasteTitle)
+  // The names that the cells below have in their first row, apart from the one that can be left out.
+  await expect(asked(page)).toHaveAccessibleDescription(
+    /“name”, “role”, “bonus_opportunity”, “Tickets closed”, “Solved first time”, and “Customer rating”\.$/,
+  )
   const status = asked(page).getByRole('status')
   await expect(status).toContainText('Replace 2 people with these 4?')
   expect(await figures(page)).toEqual(fromExcel)

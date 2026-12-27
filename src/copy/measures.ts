@@ -39,9 +39,11 @@ export const measuresCopy = {
   countsVolume: 'Counts volume',
   source: 'Where the baseline came from',
   periods: 'Periods it rests on',
-  /** Which way is better, from two different figures. */
-  direction: (measure: Measure) =>
-    `${higherIsBetter(measure) ? 'Higher' : 'Lower'} is better: ${figure(measure.baseline)} scores 0 and ${figure(measure.goal)} scores 100.`,
+  /** Which way is better, and what decides that, from two different figures. */
+  direction: (measure: Measure) => {
+    const [way, side] = higherIsBetter(measure) ? ['Higher', 'above'] : ['Lower', 'below']
+    return `${way} is better, because the goal is ${side} the baseline: ${figure(measure.baseline)} scores 0 and ${figure(measure.goal)} scores 100.`
+  },
   noResults: 'Nobody has a result yet.',
   toPeople: 'Enter the results',
   /** What the team reached, to judge the baseline and the goal by. */

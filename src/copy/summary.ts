@@ -63,4 +63,7 @@ export const summaryCopy = {
   goal: 'Goal',
   cap: 'Cap',
   plans: 'Plans',
+  /** For whoever gets only the paper. The Measures screen says the same. */
+  totalScore:
+    'The total score adds up the scores (0 at the baseline, 100 at the goal), each times its weight.',
 }

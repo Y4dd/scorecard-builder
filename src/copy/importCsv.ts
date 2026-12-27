@@ -1,6 +1,7 @@
 import type { QuestionWords } from '../components/Question.tsx'
 import type { countOf } from '../logic/people.ts'
-import type { Plan } from '../types.ts'
+import { required } from '../store/csv.ts'
+import type { Measure, Plan } from '../types.ts'
 import { list, sentence } from './compare.ts'
 import { peopleCopy, resultsAndPayouts } from './people.ts'
 
@@ -20,7 +21,11 @@ export const importCsvCopy = {
     'In Excel, save as “CSV UTF-8”, because the plain CSV loses some letters. Let every decimal show first: the file holds each number as its cell shows it.',
 
   pasteTitle: 'Paste cells from a spreadsheet',
-  pasteText: 'Copy everyone’s rows together with the row of column names above them.',
+  /** With the names of this team's columns. A measure without a name has a message of its own. */
+  pasteText: (measures: readonly Measure[]) => {
+    const names = [...required, ...measures.map(({ name }) => name.trim())].filter(Boolean)
+    return `Copy everyone’s rows together with the row of column names above them. The names have to be ${list.format(names.map((name) => `“${name}”`))}.`
+  },
   cells: 'The copied cells',
   close: 'Close',
 

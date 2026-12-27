@@ -6,10 +6,13 @@ import { measuresCopy } from './measures.ts'
 const [tickets, solved, rating] = sampleScenario.measures
 
 test('the direction is said with the figures it comes from', () => {
-  assert.equal(measuresCopy.direction(tickets), 'Higher is better: 80 scores 0 and 120 scores 100.')
+  assert.equal(
+    measuresCopy.direction(tickets),
+    'Higher is better, because the goal is above the baseline: 80 scores 0 and 120 scores 100.',
+  )
   assert.equal(
     measuresCopy.direction({ ...rating, baseline: 30, goal: 12.5 }),
-    'Lower is better: 30 scores 0 and 12.5 scores 100.',
+    'Lower is better, because the goal is below the baseline: 30 scores 0 and 12.5 scores 100.',
   )
 })
 

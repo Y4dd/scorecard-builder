@@ -47,7 +47,8 @@ interface CsvTeam {
 
 type Place = Omit<CsvProblem, 'code'>
 
-const required = csvColumns.filter((name) => name !== 'actual_payout')
+/** The columns a file must have besides one for each measure. */
+export const required = csvColumns.filter((name) => name !== 'actual_payout')
 
 /** Names are typed on one line in the app, so a line break in a cell counts as a space. */
 const oneLine = (text: string) => text.trim().replace(/\s+/g, ' ')
