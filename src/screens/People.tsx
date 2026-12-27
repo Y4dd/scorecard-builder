@@ -230,6 +230,7 @@ function PersonRow({
             cell
             kind="money"
             label={label(peopleCopy.bonus)}
+            which={`person ${performer.id} bonus`}
             value={bonus}
             error={
               Number.isNaN(bonus)
@@ -245,6 +246,7 @@ function PersonRow({
               cell
               optional
               label={label(peopleCopy.measure(measure))}
+              which={`person ${performer.id} measure ${measure.id}`}
               value={resultOf(scenario, performer.id, measure.id)}
               error={fieldError(problems, 'result', { performer, measure })}
               describedBy={about(measure.id)}
@@ -261,6 +263,7 @@ function PersonRow({
                 optional
                 kind="money"
                 label={label(peopleCopy.plan(plan))}
+                which={`person ${performer.id} plan ${plan.id}`}
                 value={cents}
                 error={
                   Number.isNaN(cents)

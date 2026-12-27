@@ -198,7 +198,7 @@ Asks before something is replaced or deleted, or a file is opened (`src/componen
 
 ### Field
 White, square, a 1px ink edge, 36px high (44px on a touch screen), text at the small size. Its label stands above it, 4px away, at the small size in ink. (The team's name, alone in its line, has its label before it.) `TextField` and `NumberField` are in `src/components/Field.tsx`.
-- **Number:** plain, a weight or money. While it is typed in, it keeps the text as typed. When it is left, the number is written as everywhere else: `1,250`, `40%`, `$500`. It is never rounded: a number it can't use stays as typed, with its error. Where blank means something, such as no result, a blank is not an error.
+- **Number:** plain, a weight or money. While it is typed in, it keeps the text as typed. When it is left, the number is written as everywhere else: `1,250`, `40%`, `$500`. It is never rounded: a number it can't use stays as typed, with its error. Text that isn't a number stays too, also when its screen is left and opened again, until the page is closed. Where blank means something, such as no result, a blank is not an error.
 - **In a table** (`cell`): the heading names it, and a screen reader gets a label of its own that also names the row. Numbers stand right, with digits of equal width. Other words about it, such as a sentence under its row, are linked with `describedBy`.
 
 ### Error at a field

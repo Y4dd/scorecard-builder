@@ -434,6 +434,60 @@ test.describe('a finished value is kept', () => {
   })
 })
 
+// The team only knows that it isn't a number.
+test.describe('what isn’t a number is still there on coming back, with its error', () => {
+  const all = [
+    ...fields,
+    ['a weight', 'measures', inRow(tickets.name, measuresCopy.weight)] as const,
+  ]
+  const lookAway = async (page: Page, back: Editor) => {
+    await link(page, navCopy.screens.compare).click()
+    await expect(page.locator('.payouts')).toBeVisible()
+    await link(page, navCopy.screens[back]).click()
+  }
+
+  for (const editor of ['measures', 'people', 'plans'] as const) {
+    test(`to ${editor}`, async ({ page, baseURL }) => {
+      await open(page, baseURL, editor)
+      const mistyped = all
+        .filter(([, screen]) => screen === editor)
+        // A text of its own each, so that none can stand in for another.
+        .map(([what, , field], i) => ({ what, field: field(page), text: `9o${i}` }))
+      for (const { field, text } of mistyped) {
+        await field.fill(text)
+        await field.press('Tab')
+      }
+      await lookAway(page, editor)
+      for (const { what, field, text } of mistyped) {
+        await expect(field, what).toHaveValue(text)
+        await expect(field, what).toHaveAttribute('aria-invalid', 'true')
+      }
+    })
+  }
+
+  test('and an empty field beside it stays empty', async ({ page, baseURL }) => {
+    await open(page, baseURL, 'measures')
+    await button(page, measuresCopy.add).click()
+    const added = (label: string) =>
+      page.getByRole('group').last().getByLabel(label, { exact: true })
+    // The field is still in use when the link is clicked.
+    await added(measuresCopy.goal).fill('9o5')
+    await lookAway(page, 'measures')
+    await expect(added(measuresCopy.goal)).toHaveValue('9o5')
+    await expect(added(measuresCopy.baseline)).toHaveValue('')
+
+    // Once cleared, or put right, the old text is gone for good.
+    for (const [text, shown] of [
+      ['', ''],
+      ['1250', '1,250'],
+    ]) {
+      await added(measuresCopy.goal).fill(text)
+      await lookAway(page, 'measures')
+      await expect(added(measuresCopy.goal)).toHaveValue(shown)
+    }
+  })
+})
+
 test('leaving a field in which nothing was typed saves nothing', async ({ page, baseURL }) => {
   await open(page, baseURL, 'people')
   const before = await stored(page)

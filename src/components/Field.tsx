@@ -136,21 +136,27 @@ export function SelectField({
   )
 }
 
-type NumberFieldProps = FieldProps & { kind?: keyof typeof numberKinds } & (
+type NumberFieldProps = FieldProps & {
+  kind?: keyof typeof numberKinds
+  /** Which of the team's numbers it is, by the ids of what it belongs to. No two are the same. */
+  which: string
+} & (
     | { optional?: false; value: number; onChange: (value: number) => void }
     /** Blank is allowed, and is null. */
     | { optional: true; value: number | null; onChange: (value: number | null) => void }
   )
 
+/** What each field has that isn't a number, by `which`. The team holds only NaN, and a field goes with its
+ * screen. */
+const mistyped = new Map<string, string>()
+
 /**
  * A field for a number. It keeps what was typed until that is a number, which goes out as NaN, and
  * never rounds. When it is left, the number is written as the app writes it elsewhere.
  */
-// shortcut: text that isn't a number is gone when the screen is left, because the team holds only NaN.
-// The field is then empty with its error, keep the text beside the team if anyone misses it
-export function NumberField({ kind = 'number', ...props }: NumberFieldProps) {
+export function NumberField({ kind = 'number', which, ...props }: NumberFieldProps) {
   const form = numberKinds[kind]
-  const [typed, setTyped] = useState<string | null>(null)
+  const [typed, setTyped] = useState(mistyped.get(which) ?? null)
   const read = (text: string) => {
     const value = form.read(text)
     return value === null && !props.optional ? Number.NaN : value
@@ -167,6 +173,8 @@ export function NumberField({ kind = 'number', ...props }: NumberFieldProps) {
       onChange={(text) => {
         setTyped(text)
         const next = read(text)
+        if (Number.isNaN(next)) mistyped.set(which, text)
+        else mistyped.delete(which)
         if (props.optional) props.onChange(next)
         else props.onChange(next ?? Number.NaN)
       }}

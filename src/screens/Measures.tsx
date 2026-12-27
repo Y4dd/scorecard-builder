@@ -135,6 +135,7 @@ function MeasureRow({
   onRemove: () => void
 }) {
   const error = (field: Problem['field']) => fieldError(problems, field, { measure })
+  const which = (field: Problem['field']) => `measure ${measure.id} ${field}`
   const reached = spread(scenario, measure)
   return (
     <fieldset class="measure" aria-label={measure.name.trim() || measuresCopy.unnamed}>
@@ -153,12 +154,14 @@ function MeasureRow({
         label={measuresCopy.baseline}
         value={measure.baseline}
         error={error('baseline')}
+        which={which('baseline')}
         onChange={(baseline) => onChange({ baseline })}
       />
       <NumberField
         label={measuresCopy.goal}
         value={measure.goal}
         error={error('goal')}
+        which={which('goal')}
         onChange={(goal) => onChange({ goal })}
       />
       <NumberField
@@ -166,12 +169,14 @@ function MeasureRow({
         kind="weight"
         value={measure.weightTenths}
         error={error('weight')}
+        which={which('weight')}
         onChange={(weightTenths) => onChange({ weightTenths })}
       />
       <NumberField
         label={measuresCopy.cap}
         value={measure.cap}
         error={error('cap')}
+        which={which('cap')}
         onChange={(cap) => onChange({ cap })}
       />
       <label class="check">
@@ -193,6 +198,7 @@ function MeasureRow({
         optional
         value={measure.baselinePeriods}
         error={error('baselinePeriods')}
+        which={which('baselinePeriods')}
         onChange={(baselinePeriods) => onChange({ baselinePeriods })}
       />
       <div class="facts">

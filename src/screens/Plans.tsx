@@ -167,6 +167,7 @@ function PlanRow({ name, onRemove, ...row }: RowProps & { name: string; onRemove
 /** The fields of one plan's own rule. */
 function Rule({ plan, scenario, problems, onChange }: RowProps) {
   const error = (field: Problem['field']) => fieldError(problems, field, { plan })
+  const which = (field: Problem['field']) => `plan ${plan.id} ${field}`
   if (plan.type === 'threshold') {
     return (
       <>
@@ -186,6 +187,7 @@ function Rule({ plan, scenario, problems, onChange }: RowProps) {
           )}
           value={plan.threshold}
           error={error('threshold')}
+          which={which('threshold')}
           onChange={(threshold) => onChange({ ...plan, threshold })}
         />
         <NumberField
@@ -193,6 +195,7 @@ function Rule({ plan, scenario, problems, onChange }: RowProps) {
           kind="money"
           value={plan.payoutCents}
           error={error('payout')}
+          which={which('payout')}
           onChange={(payoutCents) => onChange({ ...plan, payoutCents })}
         />
       </>
@@ -205,6 +208,7 @@ function Rule({ plan, scenario, problems, onChange }: RowProps) {
           label={plansCopy.cap}
           value={plan.capPercent}
           error={error('cap')}
+          which={which('cap')}
           onChange={(capPercent) => onChange({ ...plan, capPercent })}
         />
         <NumberField
@@ -212,6 +216,7 @@ function Rule({ plan, scenario, problems, onChange }: RowProps) {
           optional
           value={plan.minScore}
           error={error('minimum')}
+          which={which('minimum')}
           onChange={(minScore) => onChange({ ...plan, minScore })}
         />
       </>
