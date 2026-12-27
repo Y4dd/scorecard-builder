@@ -32,7 +32,7 @@ Someone who runs a team, knows spreadsheets and is new to scorecards. HR leads a
 | 0 | De-risk: exact numbers, the Compare page in print, the data rule and real Safari, the evidence; then the stack, checks, gated release, simulated input and theme | closed 2026-12-26; Form is the theme unless the user picks another (P0-T7) |
 | 1 | The sample comparison: who gains, who loses, why, and live sliders. First release and the managers' test (priorities 1 to 3) | 7 of 8 built; the first release (P1-T8) needs the user's yes, then the managers' test |
 | 2 | Your own team: measures, people, CSV import, plans, saving and files (priority 4) | started 2026-12-26 |
-| 3 | The Scores screen, the one-page printout and the full release (priority 5) | not started |
+| 3 | The Scores screen, the one-page printout and the full release (priority 5) | started 2026-12-26 |
 
 Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3 days a week).
 

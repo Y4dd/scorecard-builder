@@ -20,19 +20,19 @@ Everything in the specification's "Later versions".
 
 ## Tasks
 
-**Order:** T1 and T2 at once, then T3, then T4. Check budget: 12 of 45 minutes, plus the last look before the release.
+**Order:** T2 first, since what it needs landed first, and T1 beside it as soon as P2-T4 lands. Then T3, then T4. Check budget: 12 of 45 minutes, plus the last look before the release.
 
 ### P3-T1: The Scores screen
 **Depends on:** P2-T4, P2-T7. **Model:** Opus.
 
-One row per person: the result and the score on each measure, and the weighted total. Any column sorts, both ways, by a button in its heading, and the order is said to screen readers. The headings show each measure's weight, baseline and goal, so a score can be checked at sight. A score of 0 below the baseline and a score held at the cap say so in words. Incomplete people stand last in every order, with what is missing named and no total. Opening a person shows the working from Compare (`src/components/Working.tsx`), not a second one. The screen uses the saved weights and says so when Compare's sliders are moved and not applied. Move the hide-names switch's state up to the app here, so T2 can use it.
+One row per person: the result and the score on each measure, and the weighted total. Any column sorts, both ways, by a button in its heading, and the order is said to screen readers. The headings show each measure's weight, baseline and goal, so a score can be checked at sight. A score of 0 below the baseline and a score held at the cap say so in words. Incomplete people stand last in every order, with what is missing named and no total. Opening a person shows the working from Compare (`src/components/Working.tsx`), not a second one. The screen uses the saved weights and says so when Compare's sliders are moved and not applied. Names follow the app's hide-names switch, which T2 moves up from Compare.
 
 **Acceptance.** Automated: every score and total matches the kickoff table; each column sorts in both directions with ties in a steady order; acceptance test 11 on this screen; no name stays on the page once names are hidden; keyboard and accessibility checks pass at desktop and phone width; thirty people and five measures fit a laptop's width. Manual (the user): taste, can you check one score at sight, 4 minutes.
 
 ### P3-T2: The one-page Summary
 **Depends on:** P2-T6, P2-T7. **Model:** Opus.
 
-What a manager takes to the meeting: the team, its period and the day it was printed; the measures with baseline, goal, weight and cap; the two plans in their sentences; how many gain and lose, the largest of each, and the costs; each person's pay under both plans with the difference, and a reason for everyone who loses (`lossReason`, shortened to one line); who was left out and why; the volume warning when it applies; the notice. The `#summary` screen shows it as it will print, with a Print button. If Compare's sliders were moved and not applied, it uses those weights and says that they are a what-if. Print it from every screen that shows and doesn't edit, and remove Compare's print styles and the comments about its full page. Name the period in full, since a printout is read later.
+What a manager takes to the meeting: the team, its period and the day it was printed; the measures with baseline, goal, weight and cap; the two plans in their sentences; how many gain and lose, the largest of each, and the costs; each person's pay under both plans with the difference, and a reason for everyone who loses (`lossReason`, shortened to one line); who was left out and why; the volume warning when it applies; the notice. The `#summary` screen shows it as it will print, with a Print button. If Compare's sliders were moved and not applied, it uses those weights and says that they are a what-if. Print it from every screen that shows and doesn't edit, and remove Compare's print styles and the comments about its full page. Name the period in full, since a printout is read later. Move the hide-names switch's state up to the app here, so that T1 can use it.
 
 **Acceptance.** Automated, in Chromium, Edge and Firefox: one page on Letter and A4 for ten people, five measures and the longest names and reasons that a fixture has, also with slightly wider text; with thirty people the headings repeat on each page and no row is cut in two; every figure equals Compare's; the notice is on it; no name with names hidden. Manual (the user): taste, print it once and say whether you would take it to a meeting, 5 minutes.
 
