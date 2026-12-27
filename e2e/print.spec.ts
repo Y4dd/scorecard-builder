@@ -38,7 +38,7 @@ for (const paper of PAPERS) {
       const text = fromCompare.lines.map((line) => line.text).join('\n')
       for (const part of [
         team.name,
-        `${summaryCopy.notOwn} 1 person`,
+        `${summaryCopy.notOwn} the names or results of 1 person`,
         summaryCopy.whatIf,
         '9 people lose',
         '1 person is left out',

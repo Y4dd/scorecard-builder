@@ -157,7 +157,7 @@ test('it says what isn’t the team’s own yet, also on paper and with names hi
   await page.emulateMedia({ media: 'print' })
   await expect(line).toBeVisible()
   await expect(line).toHaveText(
-    'Not the team’s own yet: 10 people and Plan A, from this tool’s invented sample.',
+    'Not the team’s own yet: the names or results of 10 people and Plan A, from this tool’s invented sample.',
   )
 
   const plans = [{ ...planA, threshold: 100 }, planB] as Scenario['plans']

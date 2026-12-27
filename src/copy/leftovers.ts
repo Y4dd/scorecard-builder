@@ -1,7 +1,7 @@
 import type { leftovers } from '../logic/leftovers.ts'
 import type { navCopy } from './app.ts'
 
-interface Part {
+export interface Part {
   screen: keyof typeof navCopy.screens
   text: string
 }

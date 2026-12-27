@@ -16,7 +16,7 @@ import {
   volumeWarning,
   weight,
 } from '../copy/compare.ts'
-import type { leftoversCopy } from '../copy/leftovers.ts'
+import type { Part } from '../copy/leftovers.ts'
 import { shortLossReason, summaryCopy } from '../copy/summary.ts'
 import { plain } from '../copy/terms.ts'
 import { compare } from '../logic/compare.ts'
@@ -53,7 +53,7 @@ export function Summary({
   scenario: Scenario
   sample: boolean
   /** What in an own team is still the sample's. */
-  leftover: ReturnType<typeof leftoversCopy.parts>
+  leftover: readonly Part[]
   moves: SliderMoves
   names: NamesHidden
   /** It is the open screen, not only there for paper. */
