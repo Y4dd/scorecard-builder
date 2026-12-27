@@ -60,4 +60,5 @@ Every decision waiting on the user, one line each, deleted once answered: the qu
 
 - **May commit `676a6e6` go live as the first release?** *Yes: it is the sample comparison with Form, the icon and the license notices, and its checks passed. It replaces the test page at the live address. After it comes the managers' test.* Blocks: P1-T8.
 - **Should the chart's grid lines be darker?** *Yes: white lines on pale blue are hard to follow down to the dollar amounts. It changes the theme, so it is yours to say.* Blocks: nothing.
+- **May the Main Agent change how sessions watch CI, in the `task-session` and `main-agent` skills?** *Yes: one sentence in each, to ask GitHub once a minute instead of every 3 seconds and to read the run's result at the end. The shared request limit ran out, and a failed run was taken for a passed one. Auto mode blocked the edit.* Blocks: nothing.
 - **Where should the feedback link go?** *A short form you own, such as Google Forms, because most managers have no GitHub account. Until then, GitHub issues.* Blocks: P1-T8.
