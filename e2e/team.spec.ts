@@ -416,7 +416,7 @@ test.describe('two tabs', () => {
       await name(page).fill('')
       await name(other).fill('From the other tab')
       await expect(state(page)).toHaveText(
-        `${teamCopy.notSaved} ${teamCopy.stale} ${teamCopy.conflict}`,
+        `${teamCopy.notSaved} ${teamCopy.staleToo} ${teamCopy.conflict}`,
       )
       // Not even a valid change is saved before the answer.
       await name(page).fill('From this tab')
@@ -432,6 +432,47 @@ test.describe('two tabs', () => {
       }
     })
   }
+})
+
+test('on a laptop, two reasons why a team isn’t saved move nothing below them', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await open(page, baseURL)
+  const tops = async () => {
+    const tops = []
+    for (const width of [1100, 1366]) {
+      await page.setViewportSize({ width, height: 650 })
+      tops.push((await page.locator('main.compare').boundingBox())?.y)
+    }
+    return tops
+  }
+  const saved = await tops()
+
+  await page.evaluate(() => {
+    const { setItem } = Storage.prototype
+    Object.assign(window, { makeRoom: () => Object.assign(Storage.prototype, { setItem }) })
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Full', 'QuotaExceededError')
+    }
+  })
+  await name(page).fill('South desk')
+  await expect(state(page)).toHaveText(`${teamCopy.notSaved} ${teamCopy.failed}`)
+  await name(page).fill('')
+  await expect(state(page)).toHaveText(
+    `${teamCopy.notSaved} ${teamCopy.staleToo} ${teamCopy.failed}`,
+  )
+  expect(await tops(), 'no room, and no name').toEqual(saved)
+
+  await page.evaluate(() => (window as unknown as { makeRoom: () => void }).makeRoom())
+  const other = await context.newPage()
+  await other.goto('./')
+  await name(other).fill('From the other tab')
+  await expect(state(page)).toHaveText(
+    `${teamCopy.notSaved} ${teamCopy.staleToo} ${teamCopy.conflict}`,
+  )
+  expect(await tops(), 'another tab, and no name').toEqual(saved)
 })
 
 test('a button that leaves with its message hands the focus on', async ({

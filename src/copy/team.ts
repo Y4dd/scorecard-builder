@@ -30,11 +30,12 @@ export const teamCopy = {
   },
   /** Where a result shows, on paper too, while the team has changes that can't be saved. */
   stale: 'These figures leave out the team’s latest changes.',
+  /** The same beside another reason, so that both take two lines on a laptop and move nothing. */
+  staleToo: 'These figures leave it out.',
   failed:
     'This browser didn’t keep it: its storage may be full or turned off. Your changes are on this page until you close it.',
   retry: 'Try again',
-  conflict:
-    'This team was also changed in another tab. Which version do you want? The other is lost.',
+  conflict: 'Another tab changed this team too. Which version do you want? The other is lost.',
   keepThis: 'This tab’s',
   takeOther: 'The other tab’s',
 

@@ -62,7 +62,8 @@ export function TeamLine({
       <p ref={line} role="status" tabIndex={-1}>
         {unsaved ? (
           <>
-            <strong>{unsaved}</strong> {showsResults && stale && `${teamCopy.stale} `}
+            <strong>{unsaved}</strong>{' '}
+            {showsResults && stale && `${conflict || failed ? teamCopy.staleToo : teamCopy.stale} `}
             {why}
           </>
         ) : (
