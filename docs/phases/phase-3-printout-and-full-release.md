@@ -47,7 +47,7 @@ What a manager takes to the meeting: the team, its period and the day it was pri
 - **The page is full:** the fullest team of ten leaves 25 pixels on Letter. There is no chart and no near-miss on it.
 - **Tests read the PDFs** with `pdfjs-dist`. That showed that Firefox can't take a table inside a CSS grid over pages, so the pay table stands outside it.
 
-### P3-T3: README, notices and the acceptance sweep
+### P3-T3: README, notices and the acceptance sweep [done 2026-12-26]
 **Depends on:** P3-T1, P3-T2. **Model:** Sonnet.
 
 - **README:** what the tool answers and for whom, a picture of the sample, what it doesn't do, that nothing entered leaves the device, how to run and test it, and where the evidence and the decisions are. Claims about research only as `docs/evidence.md` allows. The live address goes in only if the release has happened.
@@ -55,6 +55,31 @@ What a manager takes to the meeting: the team, its period and the day it was pri
 - **Sweep:** all twelve acceptance tests of the specification, as changed in `docs/decisions/kickoff.md`, in one table in this file, each with the test that proves it. Write the ones that are missing. Then read the kickoff table row by row against the app and list what differs.
 
 **Acceptance.** Automated: every row of the table names a test that exists and passes; the README's commands work in a fresh clone. Manual (the user): none.
+
+**Built:** `README.md`, with its picture in `docs/readme-compare.webp`, and the two lists below. All twelve tests already existed, so none was written. No check keeps the table in step when a test is renamed.
+
+**The specification's acceptance tests,** as `docs/decisions/kickoff.md` changes them. Each was opened and run on its own.
+
+| # | What it asks | The test that proves it |
+|---|---|---|
+| 1 | Tom Walsh (the specification's Dana Reyes): scores 120, 10 and 16.67, total 56, Plan A $500, Plan B $280 | `src/logic/payout.test.ts`: "the sample row for Tom Walsh" |
+| 2 | Priya Nair (its Sam Okafor): total 88, Plan A $0, Plan B $440 | `src/logic/payout.test.ts`: "the sample row for Priya Nair" |
+| 3 | The sample: Plan A $2,500.00, Plan B $2,652.50, three gain, five lose, two unchanged | `e2e/compare.spec.ts`: "the sample shows every payout, both totals and the notice" |
+| 4 | Lower is better: baseline 10, goal 6, result 7 scores 75 | `src/logic/score.test.ts`: "a score, and whether the result was below baseline or capped" |
+| 5 | A result below baseline scores 0 | `src/logic/score.test.ts`: "a score, and whether the result was below baseline or capped" |
+| 6 | A total of 45 under a minimum of 50 pays $0 | `src/logic/payout.test.ts`: "the scorecard minimum and cap" |
+| 7 | A total of 130 under a 120% cap pays 120% | `src/logic/payout.test.ts`: "the scorecard minimum and cap" |
+| 8 | Weights totaling 90 block saving, and the total is shown | `e2e/measures.spec.ts`: "weights that total 90% aren’t saved, and the total is named" |
+| 9 | A goal equal to the baseline is an error on that measure | `e2e/measures.spec.ts`: "a goal equal to the baseline is marked at that measure alone" |
+| 10 | A CSV with a value that isn't a number in row 3 is rejected, naming the row and column | `e2e/import.spec.ts`: "a file with a fault changes nothing, and says the row and the column" |
+| 11 | Someone with a blank result is Incomplete and left out of plan totals | `e2e/scores.spec.ts`: "acceptance test 11: with a blank result someone is Incomplete, last, and has no total"; `src/logic/compare.test.ts`: "someone with a missing result is left out of both plans and their costs" |
+| 12 | A slider moved and the page left without Apply leaves the saved weights unchanged | `e2e/anyTeam.spec.ts`: "a slider moved and not applied leaves what is stored as it was" |
+
+**What differs from the kickoff table,** read row by row against the built app:
+- **The app never says "nothing you enter leaves this device".** The file's Research section says it does. An own team's screens say where it is saved, but no screen says that nothing is sent, and the sample, which a first visit sees, says nothing about data. The README now does. Adding it is a sentence in `src/copy/` and a line on the page.
+- **"Hide names" doesn't reach Measures, People or Plans.** They keep the names, on screen and if printed, as this phase settled at its start: they are for editing.
+
+Every other row is as the table has it, the sample's figures included.
 
 ### P3-T4: Design round and version 1
 **Depends on:** P3-T3. **Model:** Opus.
