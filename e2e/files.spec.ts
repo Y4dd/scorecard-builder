@@ -91,7 +91,10 @@ test('a downloaded team opens again identical, names included, and nothing is se
   listen(page)
 
   const { name, text } = await download(page, testInfo)
-  expect(name).toMatch(/^South desk día noche \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.json$/)
+  // Playwright's WebKit on Linux makes every space in a file's name an underscore.
+  expect(name.replaceAll('_', ' ')).toMatch(
+    /^South desk día noche \d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d\.json$/,
+  )
   expect(JSON.parse(text)).toEqual(south)
 
   await expect(reminder(page)).toContainText('the copy you downloaded')
