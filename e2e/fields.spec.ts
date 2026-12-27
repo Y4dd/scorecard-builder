@@ -204,6 +204,29 @@ test('a row is added and removed by keyboard, and the focus always has a place',
   expect(results).toHaveLength(20)
 })
 
+test('a question can be asked again the moment it is answered', async ({ page, baseURL }) => {
+  await open(page, baseURL)
+  const asked = page.getByRole('dialog')
+  const leave = remove(page, rating.name)
+  // Escape, and Enter on the button that keeps it.
+  for (const no of ['Escape', 'Enter']) {
+    for (let time = 0; time < 3; time++) {
+      await leave.press('Enter')
+      await expect(asked).toBeVisible()
+      // The second press comes before the browser says that the window has closed.
+      await Promise.all([page.keyboard.press(no), page.keyboard.press('Enter')])
+      await expect(asked).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(asked).toHaveCount(0)
+    }
+  }
+  await leave.press('Enter')
+  await asked.evaluate((dialog: HTMLDialogElement) => dialog.close())
+  await expect(asked).toHaveCount(0)
+  await leave.press('Enter')
+  await expect(asked).toBeVisible()
+})
+
 test('a measure that a plan pays on stays, and the way to the plans is offered', async ({
   page,
   baseURL,
