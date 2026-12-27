@@ -253,8 +253,7 @@ function PersonScores({
       )}
       {open && total !== null && (
         <Working
-          // Without the near-misses, which are sentences of Compare's table: the reason would refer to them.
-          person={compared ? { ...compared, nearMisses: [] } : { scores, total, unpaid }}
+          person={compared ?? { scores, total, unpaid }}
           plans={plans}
           weights={weights}
           id={id}

@@ -1,14 +1,14 @@
 import type { Comparison, PersonComparison } from '../logic/compare.ts'
 import { appName } from './app.ts'
-import { figure, list, money, quarterOf } from './compare.ts'
+import { figure, money, quarterOf } from './compare.ts'
 import { leftoversCopy, type Part } from './leftovers.ts'
-import { paySum, shortfalls } from './working.ts'
+import { largestShortfall, paySum } from './working.ts'
 
 // The words that only the Summary has. It is read on paper, later, by people who may not know the tool, so
 // it names the period in full and has no word that needs a click to be explained.
 
 /** Why the second plan pays someone less, in a line: what the plan's rule comes to, and the measure that
- * takes the most off their total, or two or more that are level. Their working on Compare has the rest. */
+ * takes the most off their total. Their working on Compare has the rest. */
 export function shortLossReason(
   person: PersonComparison,
   plans: Comparison['plans'],
@@ -22,16 +22,8 @@ export function shortLossReason(
     plan.type === 'scorecard' && rule.type === 'scorecard' && rule.belowMinimum
       ? `Below the minimum of ${figure(plan.minScore ?? 0)}, so ${money(person.payouts[1])}.`
       : `${paySum(person, plans, 1)}.`
-  const under = shortfalls(person, weights)
-  if (rule.type !== 'scorecard' || rule.atPlanCap || under.length === 0) return sum
-  const [most, ...level] = under.filter(({ effect }) => effect === under[0].effect)
-  if (level.length === 0) {
-    const { measure, value } = most
-    return `${sum} Largest weighted shortfall: ${measure.name} (${figure(value)}, goal ${figure(measure.goal)}).`
-  }
-  // Without their goals, which are in the table of the measures, two still take one line.
-  const all = [most, ...level].map(({ measure, value }) => `${measure.name} (${figure(value)})`)
-  return `${sum} Largest weighted shortfalls: ${list.format(all)}.`
+  const shortfall = largestShortfall(person, weights)
+  return rule.type === 'scorecard' && !rule.atPlanCap && shortfall ? `${sum} ${shortfall}` : sum
 }
 
 const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })

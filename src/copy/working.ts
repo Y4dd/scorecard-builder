@@ -72,16 +72,10 @@ export function paySum(
 }
 
 /** What one plan pays someone, and the rule behind it, as a sentence. */
-function payReason(
-  { total, payouts, rules, nearMisses }: PersonComparison,
-  plans: Plans,
-  i: 0 | 1,
-) {
+function payReason({ total, payouts, rules }: PersonComparison, plans: Plans, i: 0 | 1) {
   const plan = plans[i]
   const rule = rules[i]
   const paid = `${plan.name} ${pays(plan)} ${money(payouts[i])}`
-  // That sentence is already under the person's figures, and gives the distance and the amount.
-  if (nearMisses.some((miss) => miss.plan === i)) return `${paid}, for the near-miss above.`
   if (plan.type === 'threshold' && rule.type === 'threshold') {
     const { measure, value } = rule.result
     const meets = rule.reached ? 'meets' : 'doesn’t meet'
@@ -96,33 +90,30 @@ function payReason(
   return `${paid}, as entered.`
 }
 
-/** The results that score less than 100, the one that takes the most off the total first. */
-export function shortfalls({ scores }: PersonComparison, weights: readonly number[]) {
+/** The measure that takes the most off someone's total, or all that are level. Null when none does. */
+export function largestShortfall({ scores }: PersonComparison, weights: readonly number[]) {
   const full = toScoreUnits(100)
-  return scores
-    .map((one, i) => ({ ...one, effect: (full - one.score) * weights[i] }))
-    .filter(({ effect }) => effect > 0)
-    .sort((a, b) => b.effect - a.effect)
+  const effects = scores.map((one, i) => (full - one.score) * weights[i])
+  const largest = Math.max(...effects)
+  if (largest <= 0) return null
+  const [most, ...level] = scores.filter((_, i) => effects[i] === largest)
+  if (level.length === 0) {
+    const { measure, value } = most
+    return `Largest weighted shortfall: ${measure.name} (${figure(value)}, goal ${figure(measure.goal)}).`
+  }
+  // Without their goals, which stand near by, two still take one line of the Summary.
+  const all = [most, ...level].map(({ measure, value }) => `${measure.name} (${figure(value)})`)
+  return `Largest weighted shortfalls: ${list.format(all)}.`
 }
 
 /** Why the second plan pays someone less than the first. Null when it doesn't. */
 export function lossReason(person: PersonComparison, plans: Plans, weights: readonly number[]) {
   if (person.difference >= 0) return null
   const reason = [payReason(person, plans, 0), payReason(person, plans, 1)]
-
+  // The steps below have every result. Here is the one to begin with.
+  const shortfall = largestShortfall(person, weights)
   const rule = person.rules[1]
-  const under = shortfalls(person, weights)
-  if (rule.type === 'scorecard' && !rule.atPlanCap && under.length > 0) {
-    const listed = under.map((one) => {
-      const { measure, value, belowBaseline } = one
-      const base = belowBaseline
-        ? `, ${shortSide(one)} the baseline of ${figure(measure.baseline)}`
-        : ''
-      return `${measure.name} (${figure(value)}, goal ${figure(measure.goal)}${base})`
-    })
-    const order = under.length > 1 ? ', largest effect on the total first' : ''
-    reason.push(`Short of the goal${order}: ${listed.join(', ')}.`)
-  }
+  if (rule.type === 'scorecard' && !rule.atPlanCap && shortfall) reason.push(shortfall)
   return { heading: `Why ${plans[1].name} ${pays(plans[1])} less`, text: reason.join(' ') }
 }
 

@@ -28,11 +28,11 @@ test('the five who lose under the sample’s plans', () => {
   const alone = (value: number) =>
     `Plan A pays $500.00 on Tickets closed alone, because ${value} meets the threshold of 110.`
   const reasons = {
-    noor: `${alone(112)} Plan B pays $467.50 on a total score of 93.5. Short of the goal: Tickets closed (112, goal 120).`,
-    mei: `${alone(115)} Plan B pays $387.50 on a total score of 77.5. Short of the goal, largest effect on the total first: Customer rating (4.4, goal 4.6), Solved first time (75, goal 80), Tickets closed (115, goal 120).`,
-    dana: `${alone(118)} Plan B pays $285.00 on a total score of 57. Short of the goal, largest effect on the total first: Solved first time (66, goal 80), Customer rating (4.2, goal 4.6), Tickets closed (118, goal 120).`,
-    tom: `${alone(130)} Plan B pays $280.00 on a total score of 56. Short of the goal, largest effect on the total first: Solved first time (62, goal 80), Customer rating (4.1, goal 4.6).`,
-    jordan: `${alone(122)} Plan B pays $0.00 on a total score of 42, because the minimum is 50. Short of the goal, largest effect on the total first: Solved first time (58, goal 80, below the baseline of 60), Customer rating (3.9, goal 4.6, below the baseline of 4).`,
+    noor: `${alone(112)} Plan B pays $467.50 on a total score of 93.5. Largest weighted shortfall: Tickets closed (112, goal 120).`,
+    mei: `${alone(115)} Plan B pays $387.50 on a total score of 77.5. Largest weighted shortfall: Customer rating (4.4, goal 4.6).`,
+    dana: `${alone(118)} Plan B pays $285.00 on a total score of 57. Largest weighted shortfall: Solved first time (66, goal 80).`,
+    tom: `${alone(130)} Plan B pays $280.00 on a total score of 56. Largest weighted shortfall: Solved first time (62, goal 80).`,
+    jordan: `${alone(122)} Plan B pays $0.00 on a total score of 42, because the minimum is 50. Largest weighted shortfalls: Solved first time (58) and Customer rating (3.9).`,
   }
   for (const [id, reason] of Object.entries(reasons)) assert.equal(working(id).reason, reason)
   for (const id of ['priya', 'luis', 'eva', 'sam', 'alex']) {
@@ -40,10 +40,10 @@ test('the five who lose under the sample’s plans', () => {
   }
 })
 
-test('a near-miss is told once, under the person’s figures, and a measure of no weight not at all', () => {
+test('a near-miss has its rule as the reason, and a measure of no weight isn’t named', () => {
   assert.equal(
     working('jordan', {}, [450, 550, 0]).reason,
-    'Plan A pays $500.00 on Tickets closed alone, because 122 meets the threshold of 110. Plan B pays $0.00, for the near-miss above. Short of the goal: Solved first time (58, goal 80, below the baseline of 60).',
+    'Plan A pays $500.00 on Tickets closed alone, because 122 meets the threshold of 110. Plan B pays $0.00 on a total score of 47.25, because the minimum is 50. Largest weighted shortfall: Solved first time (58, goal 80).',
   )
 })
 
@@ -56,7 +56,7 @@ test('when lower is better, the sum and the reason turn around', () => {
   })
   assert.equal(scores[0], '(110 − 122) ÷ (110 − 60) × 100 = −24, above the baseline, so 0')
   assert.equal(pay[0], 'Minutes per ticket: 122 is 125 or less, so $500.00')
-  assert.match(reason ?? '', /Minutes per ticket \(122, goal 60, above the baseline of 110\)/)
+  assert.match(reason ?? '', /shortfall: Minutes per ticket \(122, goal 60\)\.$/)
   assert.equal(
     working('jordan', {
       measures: [minutes, ...others],

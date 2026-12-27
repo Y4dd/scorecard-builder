@@ -99,10 +99,10 @@ test('everyone who loses has a reason, and nobody else', async ({ page }) => {
   await openEveryone(page)
   const reasons = page.locator('.payouts tbody', { has: page.locator('.reason') })
   expect((await reasons.locator('th').allTextContents()).sort()).toEqual(LOSE)
-  // Below its minimum by a little: the mark above the reason has the figures.
+  // Below its minimum by a little: the mark has the distance, and the reason has the rule.
   await moveSlider(page, 'Tickets closed', 45)
   await expect(page.locator('.payouts tbody', { hasText: 'Jordan Blake' })).toContainText(
-    /total score of 47\.25 is 2\.75 below.*for the near-miss above/s,
+    /total score of 47\.25 is 2\.75 below.*\$0\.00 on a total score of 47\.25, because the minimum is 50/s,
   )
 })
 
