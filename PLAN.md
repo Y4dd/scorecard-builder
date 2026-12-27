@@ -43,6 +43,7 @@ Decisions up to the end of Phase 2 are in [`docs/decisions/kickoff.md`](docs/dec
 
 - 2026-12-26: **The user set the goal "Finish the entire plan"**, without waiting for answers. So Phase 2 starts before the managers' test, and Form, the recommended theme, becomes the only one. The four candidates can still be opened at commit `d5456ba`, and the user can change the pick. Each release still needs its own yes.
 - 2026-12-27: **Version 1 is live** at <https://y4dd.github.io/scorecard-builder/>, released from `280b058` with the user's yes, in one release with every screen. That yes is now used; the next release needs its own.
+- 2026-12-27: **The live page is now `440c6d8`,** released with the user's yes ([run](https://github.com/Y4dd/scorecard-builder/actions/runs/52112813920)): "Not saved yet" stays in sight, a mistyped number is kept, and an import says what happens without actual payouts. That yes is used too.
 - 2026-12-27: **A typed value counts once its field is left.** It is saved and shown in results then, no longer at each key, so half a number is never saved. This replaces "as soon as the whole scenario is valid" in Phase 2 and "each key saves the team" in P2-T2.
 - 2026-12-27: **An own team's scorecard starts without a minimum score.** "Make this mine" leaves out the sample's 50, because in two of two walkthroughs it paid people $0 by a rule nobody had chosen. The sample keeps it.
 - 2026-12-27: **Escape in a field puts back what was there** before the field was entered, as in a spreadsheet.
@@ -58,7 +59,6 @@ Decisions up to the end of Phase 2 are in [`docs/decisions/kickoff.md`](docs/dec
 ## Open questions
 Every decision waiting on the user, one line each, deleted once answered: the question, the answer you recommend, and the tasks it blocks.
 
-- **May commit `440c6d8` go live as an update to version 1?** *Yes. It keeps "Not saved yet" in sight on a long page, keeps a mistyped number, and says what an import without actual payouts leads to. The sample's page is the same. Its checks passed.* Blocks: nothing.
 - **Should the chart's grid lines be darker?** *Yes: white lines on pale blue are hard to follow down to the dollar amounts. It changes the theme, so it is yours to say.* Blocks: nothing.
 - **May the Main Agent change how sessions watch CI, in the `task-session` and `main-agent` skills?** *Yes: one sentence in each, to ask GitHub once a minute instead of every 3 seconds and to read the run's result at the end. The shared request limit ran out, and a failed run was taken for a passed one. Auto mode blocked the edit.* Blocks: nothing.
 - **Where should the feedback link go?** *A short form you own, such as Google Forms, because most managers have no GitHub account. Until then, GitHub issues.* Blocks: nothing.
