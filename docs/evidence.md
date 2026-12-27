@@ -85,7 +85,7 @@ Don't use Abernathy's trademarked plan names.
 - Gaming a commission plan was costly for one software vendor. Larkin 2014.
 
 ## This tool's conventions, not science
-Two to five measures; the warning under 10 weight points; the baseline scoring 0, and nothing below it; the cap of 120; straight-line scoring; the minimum score being off for new plans; near-misses at 5 score points; "high scorer" as the top quarter of the team; a question about a result that would score more than 200 without its cap. The app labels these as its own choices.
+Two to five measures; the warning under 10 weight points; the baseline scoring 0, and nothing below it; the cap of 120; straight-line scoring; the minimum score being off for new plans; near-misses at 5 score points; "high scorer" as the top quarter of the team; a question about a result more than 200 score points from the baseline, on either side and before any cap. The app labels these as its own choices.
 
 ## Don't use
 - **Any claim about how often to give feedback.** No checked study supports one; Abernathy 2012 only advises it.

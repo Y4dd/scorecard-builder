@@ -3,10 +3,9 @@ import type { countOf } from '../logic/people.ts'
 import { required } from '../store/csv.ts'
 import type { Measure, Plan } from '../types.ts'
 import { list, sentence } from './compare.ts'
-import { peopleCopy, resultsAndPayouts } from './people.ts'
+import { peopleCopy, resultsAndPayouts, ungrouped } from './people.ts'
 
 const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`
-const plain = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 21, useGrouping: false })
 
 /** Every word about importing people from a spreadsheet, apart from what is wrong with a cell (csv.ts). */
 export const importCsvCopy = {
@@ -36,8 +35,7 @@ export const importCsvCopy = {
   role: 'Role',
   bonus: 'Bonus opportunity',
   paid: 'Actual payout',
-  /** Not "1,250", which is one and a quarter where a comma is the decimal mark. */
-  result: (value: number | null) => (value === null ? '' : plain.format(value).replace('-', '−')),
+  result: (value: number | null) => (value === null ? '' : ungrouped(value)),
 
   /** What a new plan with the file's actual payouts is called. `n` counts up from 1 while that is taken. */
   newPlan: (n: number) => (n === 1 ? 'Current bonus' : `Current bonus (${n})`),

@@ -221,7 +221,7 @@ test('files that Excel saved are read, and whoever lacks a result is called Inco
     const [zoe, , siobhan, rene] = await preview(page)
     // The goal is 120.
     expect(zoe[7]).toBe(
-      'Tickets closed: 1,130 is far past the goal of 120. Is it the right number, in the right column?',
+      'Tickets closed: 1130 is far past the goal of 120. Is it the right number, in the right column?',
     )
     expect(siobhan[7]).toBe(
       'Incomplete, so left out of both plans: no result for Customer rating. No amount for Current bonus, so left out when that plan is compared.',
@@ -236,6 +236,27 @@ test('files that Excel saved are read, and whoever lacks a result is called Inco
   await expect(page.locator('.people-grid tbody').nth(2).locator('.mark')).toContainText(
     'Incomplete',
   )
+})
+
+test('a decimal comma read as thousands gets a question, with the number as it was read', async ({
+  page,
+  baseURL,
+}) => {
+  const [tickets, solved, rating] = team.measures
+  const minutes = { ...rating, name: 'Handling time', unit: 'minutes', baseline: 7, goal: 5.5 }
+  await open(page, baseURL, { ...team, measures: [tickets, solved, minutes] })
+  await pick(
+    page,
+    'name,role,bonus_opportunity,Tickets closed,Solved first time,Handling time\nAda Moss,,500,100,82,"5,875"\nBen Hale,,500,110,70,6.25',
+  )
+  const [ada, ben] = await preview(page)
+  const question =
+    'Handling time: 5875 is far above the baseline of 7, so it scores 0. Is it the right number, in the right column?'
+  expect(ada.at(-1)).toBe(question)
+  expect(ben).not.toContain(question)
+  // It stops nothing, and the grid asks the same.
+  await button(page, 'Replace everyone').click()
+  await expect(page.locator('.people-grid tbody').first().locator('.mark')).toHaveText(question)
 })
 
 test('pasted cells are read as they are typed in, and can be put right there', async ({

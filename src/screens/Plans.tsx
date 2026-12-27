@@ -133,6 +133,7 @@ interface RowProps {
 function PlanRow({ name, onRemove, ...row }: RowProps & { name: string; onRemove: () => void }) {
   const { plan, scenario, problems, onChange } = row
   const rule = isUnclear(plan, problems) ? [] : planRule(plan, scenario)
+  const place = placeOf(scenario, plan)
   return (
     <fieldset class="plan" aria-label={name}>
       <h3>{plansCopy.kinds[plan.type]}</h3>
@@ -153,11 +154,12 @@ function PlanRow({ name, onRemove, ...row }: RowProps & { name: string; onRemove
       <p class="rule">
         {rule.length > 0 && (
           <>
-            <Swatch plan={placeOf(scenario, plan)} />
+            <Swatch plan={place} />
             <Explained words={rule} />
           </>
         )}
       </p>
+      {place === undefined && <p class="not-compared">{plansCopy.notCompared()}</p>}
     </fieldset>
   )
 }

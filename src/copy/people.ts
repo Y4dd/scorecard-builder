@@ -14,6 +14,12 @@ export const resultsAndPayouts = ({ results, payouts }: ReturnType<typeof countO
     ...(payouts > 0 ? [payouts === 1 ? '1 actual payout' : `${payouts} actual payouts`] : []),
   ])
 
+const plain = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 21, useGrouping: false })
+/** Not "5,875": that is what somebody wrote for 5.875, so it wouldn't show how the number was read. */
+export const ungrouped = (value: number) => plain.format(value).replace('-', '−')
+
+const rightNumber = 'Is it the right number, in the right column?'
+
 /** Every word on the People screen, apart from what is wrong with a field (src/copy/fields.ts). */
 export const peopleCopy = {
   title: 'People',
@@ -77,13 +83,17 @@ export const peopleCopy = {
           },
         ]
       : []),
-    ...short.map(({ measure, value }) => ({
-      about: [measure.id],
-      text: `${peopleCopy.measure(measure)}: ${figure(value)} is ${higherIsBetter(measure) ? 'below' : 'above'} the baseline of ${figure(measure.baseline)}, so it scores 0.`,
-    })),
+    ...short.map(({ measure, value, far }) => {
+      const side = higherIsBetter(measure) ? 'below' : 'above'
+      const write = far ? ungrouped : figure
+      return {
+        about: [measure.id],
+        text: `${peopleCopy.measure(measure)}: ${write(value)} is ${far ? 'far ' : ''}${side} the baseline of ${write(measure.baseline)}, so it scores 0.${far ? ` ${rightNumber}` : ''}`,
+      }
+    }),
     ...far.map(({ measure, value }) => ({
       about: [measure.id],
-      text: `${peopleCopy.measure(measure)}: ${figure(value)} is far past the goal of ${figure(measure.goal)}. Is it the right number, in the right column?`,
+      text: `${peopleCopy.measure(measure)}: ${ungrouped(value)} is far past the goal of ${ungrouped(measure.goal)}. ${rightNumber}`,
     })),
     ...unpaid.map((plan) => ({
       about: [plan.id],

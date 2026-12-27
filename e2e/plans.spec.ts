@@ -323,6 +323,20 @@ test('a plan of what was paid counts its amounts, leads to them, and says what g
   await expect(page.getByRole('heading', { name: navCopy.screens.people })).toBeFocused()
 })
 
+test('a plan that isn’t compared says so, and how to choose it', async ({ page, baseURL }) => {
+  await open(page, baseURL, withPaid)
+  const says =
+    'This plan isn’t compared. To compare it, choose it at the top, in “Compare this plan” or “with this one in its place”.'
+  await expect(row(page, paid.name)).toContainText(says)
+  await expect(page.getByText(says)).toHaveCount(1)
+  await menu(page, 0).selectOption(paid.name)
+  await expect(row(page, planA.name)).toContainText(says)
+  await expect(page.getByText(says)).toHaveCount(1)
+  // A new one isn't compared either.
+  await button(page, plansCopy.add.scorecard).click()
+  await expect(row(page, plansCopy.unnamed)).toContainText(says)
+})
+
 test('the words in a plan’s sentence are explained here too', async ({ page, baseURL }) => {
   await open(page, baseURL)
   for (const [word, text] of [

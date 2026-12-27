@@ -3,6 +3,9 @@ import { list } from './compare.ts'
 
 // Every message about a CSV file, or pasted cells, that can't be read.
 
+/** A length of time as a spreadsheet shows it: 5:48 or 0:05:48. */
+const isTime = (cell = '') => /^\d+:\d\d/.test(cell)
+
 /** Says where to look first, as "Row 3, Solved first time: ". */
 export function csvProblemText({ code, row, column, cell = '', mark, firstRow }: CsvProblem) {
   const place = [row && `Row ${row}`, column].filter(Boolean).join(', ')
@@ -16,7 +19,8 @@ export function csvProblemText({ code, row, column, cell = '', mark, firstRow }:
       'this row must hold the column names: name, role, bonus_opportunity, and the name of each measure.',
     noPeople: 'There are no people in it, only column names.',
     quotes: 'a quote mark (") here has no partner, so the cells can’t be told apart.',
-    unknownColumn: 'no measure has this name.',
+    unknownColumn:
+      'no measure has this name. Rename the column to match a measure, or delete the column.',
     missingColumn: `this column is missing.${cell && ` ${typed} is read as the measure with that name.`}`,
     columnTwice: 'there is more than one column with this name.',
     outside: `${cell ? `${typed} is in a column without a name` : 'this row has more cells than row 1'}. If a number is split over two cells, write it without a comma, such as 1250.`,
@@ -25,7 +29,7 @@ export function csvProblemText({ code, row, column, cell = '', mark, firstRow }:
     blank: 'the amount is empty. Write 0 if there is none.',
     notANumber: money
       ? `${typed} isn’t an amount in dollars, such as 500.`
-      : `${typed} isn’t a number. If there is no result, leave the cell empty.`,
+      : `${typed} isn’t a number. ${isTime(cell) ? `Write a time as one number, such as ${mark === ',' ? '5,8' : '5.8'} for 5:48.` : 'If there is no result, leave the cell empty.'}`,
     otherMark: `${typed} can’t be read. Decimals have a ${mark === ',' ? 'comma' : 'period'} in this file, as in ${mark === ',' ? '4,5' : '4.5'}.`,
     twoMeanings: `${typed} could mean ${cell.replace(/[.,]/, '')} or ${cell.replace(',', '.')}. Write it without the mark, or with another number of decimals.`,
     percentSign: `${typed} has a % sign, but this measure’s unit isn’t %. Take out the sign, or change the unit.`,
@@ -41,17 +45,26 @@ const MOST_ROWS = 30
 
 /**
  * Every problem, in the order of the rows. Where more than three rows have the same one in a column, they
- * are together in three lines: the first two in full, and one for the others.
+ * are together in three lines: the first two in full, and one for the others. Columns that no measure is
+ * named after are in one line.
  */
 export function csvProblemLines(problems: readonly CsvProblem[]): string[] {
-  const kind = ({ code, column }: CsvProblem) => `${code} ${column}`
+  const kind = ({ code, column, cell }: CsvProblem) => `${code} ${column} ${isTime(cell)}`
   const kinds = new Map<string, CsvProblem[]>()
   for (const problem of problems) {
     const same = kinds.get(kind(problem))
     if (same) same.push(problem)
     else kinds.set(kind(problem), [problem])
   }
+  const unknown = problems.filter(({ code }) => code === 'unknownColumn')
   return problems.flatMap((problem) => {
+    if (problem.code === 'unknownColumn' && unknown.length > 1) {
+      if (problem !== unknown[0]) return []
+      const names = list.format(unknown.map(({ column }) => `“${column}”`))
+      return [
+        `Row 1, ${names}: no measure has these names. Rename each column to match a measure, or delete it.`,
+      ]
+    }
     const same = kinds.get(kind(problem)) ?? []
     if (same.length < 4) return [csvProblemText(problem)]
     if (problem !== same[0]) return []

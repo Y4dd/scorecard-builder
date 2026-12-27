@@ -211,7 +211,7 @@ The field's edge goes from 1px to 3px, and one or two short sentences stand unde
 On the sheet, no panel: a 2px rule above the first row and a 1px line between rows, as in a table. Everything in a row that belongs to one thing is one group, named after it.
 - **Add** is a button under the last row, "Add a measure". The new row gets the focus in its first field.
 - **Remove** is a button at the end of each row, and always asks (Question). Its words say what goes with it. Then the focus goes to the Add button, because the button that had it is gone.
-- **Where there are kinds,** such as plans, there is an Add button for each, side by side. A row's kind is its heading and doesn't change. What the row comes to stands under its fields as a sentence in the body size, with the plan's square if it is one of the two compared.
+- **Where there are kinds,** such as plans, there is an Add button for each, side by side. A row's kind is its heading and doesn't change. What the row comes to stands under its fields as a sentence in the body size, with the plan's square if it is one of the two compared. If it isn't, a line at the small size says so and names the two menus.
 - **Something that is still needed** can't be removed. The button stays, and the question is replaced by the reason, with a way to where it can be changed.
 
 ### Measures screen
@@ -243,14 +243,14 @@ Only with an own team, under the total cost and outside the sliders' panel: a bu
 Many rows with the same few figures, such as the people (`src/screens/People.tsx`). A real table whose fields touch, with one 1px line between them, so it reads and types like a spreadsheet. Headings stand right over figures and left over words, with the unit under them at the small size.
 - **Keys:** Tab goes to the right. Enter goes down a column, Shift and Enter up, and what is there is selected, so typing replaces it. Enter in the last row goes to the Add button, and held down it stops there.
 - **Buttons in it and under it** take the focus from a field only once the click has worked. Otherwise a line that comes or goes would move the button away in the middle of the click. After a removal, the focus goes to Remove in the next row, so nobody loses their place in a long list.
-- **What a figure leads to** is one or more sentences under the row, in regular type: "Incomplete, so left out of both plans". A result far past the goal gets a question about the figure, because it may be a slip. Never bold, a color or a mark on the person. They change when the field is left, not while it is typed in, so the rows below don't jump.
+- **What a figure leads to** is one or more sentences under the row, in regular type: "Incomplete, so left out of both plans". A result far past the goal, or as far on the other side of the baseline, gets a question about the figure, because it may be a slip. That figure has no thousands separator, so that a misread "5,875" shows as 5875. Never bold, a color or a mark on the person. They change when the field is left, not while it is typed in, so the rows below don't jump.
 - **Whose row it is** always shows: the names stay on the left when the figures scroll sideways. On a laptop with up to 7 columns of figures nothing scrolls sideways, and the headings stay in view too. A field that gets the focus is never under either.
 - Text too long for its field ends in "…", so a long amount can't look like a smaller one.
 
 ### Import window
 Everyone at once from a spreadsheet (`src/components/ImportCsv.tsx`): a Question up to 960px wide, with what was read between its words and its buttons. That part scrolls by itself between two 1px ink lines, so the question and the buttons stay in view.
 - **Preview:** a table on the sheet, never white, because nothing in it can be changed there. It shows the team as it would be, with the grid's own sentences under a row. The headings and the names stay in view. Results have no thousands separator, so that a misread "4,125" can't be missed.
-- **Something is wrong:** a list instead of the table, one sentence for each cell, with its row and column. When more than three rows have the same problem in one column, two are in full and one line names the other rows. There is no button to replace anybody until the list is empty.
+- **Something is wrong:** a list instead of the table, one sentence for each cell, with its row and column. When more than three rows have the same problem in one column, two are in full and one line names the other rows. Columns that no measure is named after share one line. There is no button to replace anybody until the list is empty.
 - **Pasted cells** go into a white field at the top of the same window, under the exact names that this team's columns must have. What comes under it changes with each key, so a slip can be put right there.
 - **On the People screen** it is three buttons between two small lines of text, with the period beside them on a laptop. Afterwards a line there says what was imported, and has the focus.
 

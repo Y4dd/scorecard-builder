@@ -85,6 +85,14 @@ test('a file that can’t be used says why in plain words', () => {
     assert.ok(!result.ok)
     return why(result)
   }
+  // The way in for a spreadsheet is somewhere else.
+  const notJson: Refusal = { ok: false, why: 'notJson' }
+  assert.equal(
+    fileButtonsCopy.refuse('Team.CSV', notJson).text,
+    'Team.CSV: It isn’t a copy of a team. To bring in people from a spreadsheet, use “Import a CSV file” on the People screen of your own team. Nothing on this page has changed.',
+  )
+  assert.match(why(notJson), /^team\.json: It isn’t a copy of a team, or only a part of one\. /)
+
   const [first, ...rest] = sampleScenario.measures
   const damaged = (part: string) =>
     `team.json: It is damaged. ${part}. Nothing on this page has changed.`

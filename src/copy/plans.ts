@@ -11,6 +11,11 @@ export const plansCopy = {
     'Describe how your team is paid now, and the plan you have in mind. Under each plan is the sentence Compare shows for it.',
   /** The two menus, read as one sentence: the first plan of the pair, then the second. */
   compared: ['Compare this plan', 'with this one in its place'],
+  /** Under a plan that is in neither menu. */
+  notCompared: () => {
+    const [first, second] = plansCopy.compared
+    return `This plan isn’t compared. To compare it, choose it at the top, in “${first}” or “${second}”.`
+  },
   kinds: {
     threshold: 'A bonus on one measure',
     scorecard: 'A scorecard',
@@ -41,7 +46,7 @@ export const plansCopy = {
     count === 0
       ? 'Nobody has an amount yet.'
       : `${count} of ${people} people ${count === 1 ? 'has' : 'have'} an amount.`,
-  leftOut: 'Whoever has none is left out of the comparison.',
+  leftOut: 'Whoever has none is left out when this plan is compared.',
   toPeople: 'Type the amounts on the People screen',
   add: {
     threshold: 'Add a bonus on one measure',

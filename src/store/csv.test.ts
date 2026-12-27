@@ -217,6 +217,44 @@ test('a problem that many rows have in one column is told twice, then counted', 
   ])
 })
 
+test('a time is told how to be written, with this file’s decimal mark', () => {
+  const said = (text: string) => {
+    const answer = read(text)
+    assert.ok('problems' in answer)
+    return csvProblemLines(answer.problems)
+  }
+  const result = (cell: string) => `${header}\nAda Moss,Agent,500,130,62,${cell}`
+  for (const cell of ['5:48', '0:05:48', '5:48:00 AM']) {
+    assert.deepEqual(said(result(cell)), [
+      `Row 2, Customer rating: “${cell}” isn’t a number. Write a time as one number, such as 5.8 for 5:48.`,
+    ])
+  }
+  assert.match(said(result('5:48').replaceAll(',', ';'))[0], /such as 5,8 for 5:48\.$/)
+  // In a column of money, it isn't a time that belongs there.
+  assert.deepEqual(said(result('4.1').replace(',500,', ',5:48,')), [
+    'Row 2, bonus_opportunity: “5:48” isn’t an amount in dollars, such as 500.',
+  ])
+  // Four other slips in the column don't take its place.
+  const cells = ['n/a', 'n/a', 'n/a', 'n/a', '5:48']
+  const mixed = cells.map((cell, i) => `Person ${i},Agent,500,130,62,${cell}`)
+  assert.match(said([header, ...mixed].join('\n')).at(-1) as string, /^Row 6, .* 5\.8 for 5:48\.$/)
+})
+
+test('columns that no measure is named after are told once, with what to do', () => {
+  const said = (more: string) => {
+    const answer = read(`${header}${more}\nAda Moss,Agent,500,130,62,4.1`)
+    assert.ok('problems' in answer)
+    return csvProblemLines(answer.problems)
+  }
+  assert.deepEqual(said(',Calls'), [
+    'Row 1, Calls: no measure has this name. Rename the column to match a measure, or delete the column.',
+  ])
+  assert.deepEqual(said(',Calls,Hold time,role,Notes'), [
+    'Row 1, “Calls”, “Hold time”, and “Notes”: no measure has these names. Rename each column to match a measure, or delete it.',
+    'Row 1, role: there is more than one column with this name.',
+  ])
+})
+
 // Made by e2e/excel/make.ps1. The three have the same sheet in them.
 const excelTeam = [
   ['Zoë Müller', 'Support agent', 125_000, 125_000, 1130, 62, 4.1],

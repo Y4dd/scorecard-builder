@@ -2,6 +2,7 @@ import type { ReadResult } from '../store/read.ts'
 import type { LastCopy, Saved } from '../store/saved.ts'
 import type { Scenario } from '../types.ts'
 import { day } from './compare.ts'
+import { importCsvCopy } from './importCsv.ts'
 import { problemText } from './validate.ts'
 
 const moment = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'short' })
@@ -39,12 +40,15 @@ function part(at: string) {
 /** Why a file can't be used. `unread` is one the browser couldn't even read. */
 export type Refusal = Exclude<ReadResult, { ok: true }> | { ok: false; why: 'unread' }
 
-function reason(refusal: Refusal): string {
+function reason(file: string, refusal: Refusal): string {
   switch (refusal.why) {
     case 'unread':
       return 'The browser couldn’t read it. It may have been moved, renamed or deleted.'
     case 'notJson':
-      return 'It isn’t a copy of a team, or only a part of one.'
+      // Without a team there is no People screen yet, only "Make this mine".
+      return /\.(csv|tsv|xlsx?)$/i.test(file)
+        ? `It isn’t a copy of a team. To bring in people from a spreadsheet, use “${importCsvCopy.file}” on the People screen of your own team.`
+        : 'It isn’t a copy of a team, or only a part of one.'
     case 'notAScenario':
       return 'It comes from another program. Only a file from “Download a copy” can be opened here.'
     case 'newer':
@@ -122,7 +126,7 @@ export const fileButtonsCopy = {
 
   refuse: (file: string, refusal: Refusal) => ({
     title: 'This file can’t be used',
-    text: `${file}: ${reason(refusal)} Nothing on this page has changed.`,
+    text: `${file}: ${reason(file, refusal)} Nothing on this page has changed.`,
     yes: 'Choose another file',
     no: 'Close',
   }),

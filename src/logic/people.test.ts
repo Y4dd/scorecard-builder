@@ -131,6 +131,27 @@ test('a result far past the goal stands out, on either side, and not one just pa
   assert.deepEqual(far(72, { goal: 4 }), [])
 })
 
+test('a result as far on the other side of the baseline stands out too, and is still short of it', () => {
+  const [tickets, solved, rating] = sampleScenario.measures
+  const short = (value: number, change: Partial<Measure> = {}) => {
+    const measures = [tickets, solved, { ...rating, ...change }]
+    const all = remarksOn(
+      withResult({ ...sampleScenario, measures }, 'priya', 'rating', value),
+      priya,
+    )
+    assert.deepEqual([all.missing, all.far], [[], []])
+    return all.short.map((one) => [one.measure.id, one.value, one.far])
+  }
+  // From 4 to 4.6, so 2.8 would score exactly -200.
+  assert.deepEqual(short(2.8), [['rating', 2.8, false]])
+  assert.deepEqual(short(2.79), [['rating', 2.79, true]])
+  // A handling time of 5.875 minutes, written with a decimal comma.
+  const lower = { baseline: 7, goal: 5.5 }
+  assert.deepEqual(short(5.875, lower), [])
+  assert.deepEqual(short(10, lower), [['rating', 10, false]])
+  assert.deepEqual(short(5875, lower), [['rating', 5875, true]])
+})
+
 test('nothing stands out in a figure that isn’t there yet', () => {
   const [tickets, solved, rating] = sampleScenario.measures
   const jordan = sampleScenario.performers[4]

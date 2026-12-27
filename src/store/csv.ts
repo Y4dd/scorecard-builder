@@ -33,7 +33,7 @@ export interface CsvProblem {
   cell?: string
   /** For nameTwice: the row that has the name already. */
   firstRow?: number
-  /** For otherMark and cents: the decimal mark this file's numbers have. */
+  /** For notANumber, otherMark and cents: the decimal mark this file's numbers have. */
   mark?: Mark
 }
 

@@ -56,13 +56,20 @@
   font-size: var(--text);
 }
 
+/* In line with the sentence above it. */
+.not-compared {
+  padding-left: 18px;
+  margin-top: 0;
+  font-size: var(--small);
+}
+
 /* In ems, which are the reader's own text size here: large text takes the narrower layout. */
 @media (min-width: 43em) {
   .plan {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .plan > :is(h3, .rule) {
+  .plan > :is(h3, .rule, .not-compared) {
     grid-column: 1 / -1;
   }
 
