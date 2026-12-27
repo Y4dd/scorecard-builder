@@ -126,24 +126,24 @@ test('someone opened stays open when the list is sorted again, and nobody else o
   )
 })
 
-for (const [width, height] of [
-  [1366, 650],
-  [390, 664],
-]) {
-  test(`at ${width} by ${height}, who is being read and the sliders are still in the window once one is let go`, async ({
+// Who is open, how far the page is scrolled, and whether it can go with them. The sliders hold their place in
+// the window from about 290 pixels on, and in one column never.
+for (const [where, width, height, name, scrolled, follows] of [
+  ['beside the list', 1366, 650, 'Jordan Blake', 1000, true],
+  ['where the sliders begin to hold', 1366, 1000, 'Jordan Blake', 330, false],
+  ['at the top of a tall window', 1366, 1000, 'Priya Nair', 0, false],
+  ['on a phone', 390, 664, 'Priya Nair', 1080, false],
+] as const) {
+  test(`${where}, the sliders keep their place when one is let go, and who is open is in view`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height })
     await page.goto('./')
     await fontsReady(page)
-    const wide = width > 900
+    await person(page, name).click()
+    await page.evaluate((to) => window.scrollTo(0, to), scrolled)
     const slider = page.getByRole('slider', { name: 'Tickets closed', exact: true })
-    // On a laptop the last of the ten goes to the seventh place, and on a phone the first to the second.
-    const name = person(page, wide ? 'Jordan Blake' : 'Priya Nair')
-    await name.click()
-    if (wide) await name.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 200))
-    else await slider.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 20))
-    const top = async (place: typeof name) => (await place.boundingBox())?.y ?? Number.NaN
+    const top = async (place: typeof slider) => (await place.boundingBox())?.y ?? Number.NaN
     const sliderBefore = await top(slider)
     const { x, width: long } = (await slider.boundingBox()) as { x: number; width: number }
     await page.mouse.move(x + long * 0.4, sliderBefore + 15)
@@ -151,15 +151,15 @@ for (const [width, height] of [
     await page.mouse.move(x + long * 0.87, sliderBefore + 15, { steps: 5 })
     await expect(page.locator('.held')).toHaveCount(1)
     expect(await top(slider), 'while it moves').toBe(sliderBefore)
-    const nameBefore = await top(name)
+    const nameBefore = await top(person(page, name))
     await page.mouse.up()
     await expect(page.locator('.held')).toHaveCount(0)
-    const place = (await readPayouts(page)).findIndex(
-      ([one]) => one === (wide ? 'Jordan Blake' : 'Priya Nair'),
-    )
-    expect(place + 1).toBe(wide ? 7 : 2)
+    // From the tenth place to the seventh, or from the first to the second.
+    const place = (await readPayouts(page)).findIndex(([one]) => one === name)
+    expect(place + 1).toBe(name === 'Jordan Blake' ? 7 : 2)
     expect(Math.abs((await top(slider)) - sliderBefore), 'let go').toBeLessThan(2)
-    if (wide) expect(Math.abs((await top(name)) - nameBefore)).toBeLessThan(2)
+    if (follows) expect(Math.abs((await top(person(page, name))) - nameBefore)).toBeLessThan(2)
+    if (width > 900) await expect(person(page, name)).toBeInViewport({ ratio: 1 })
   })
 }
 

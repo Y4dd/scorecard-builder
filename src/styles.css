@@ -229,8 +229,8 @@ a {
   }
 }
 
-/* Who isn't in the comparison, right under the costs they aren't in. Every line of it moves the chart
-   down, so only where there is no chart does each part start its own. */
+/* Who isn't in the comparison, right under the costs they aren't in. On a laptop every line of it moves
+   the chart down, so only where there is no chart does each part start its own. */
 .left-out {
   max-width: 75ch;
   margin-top: 12px;

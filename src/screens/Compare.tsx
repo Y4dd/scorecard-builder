@@ -59,22 +59,29 @@ export function Compare({
   }, [nobody, held])
 
   // Who is open and in the window stays where they are when the list sorts again, and the page scrolls
-  // instead. Only where the sliders stay in view beside the list, or they would leave the window.
+  // instead, as far as the sliders keep their place beside the list.
   const table = useRef<HTMLTableElement>(null)
-  const reading = useRef<{ person: Element; top: number } | null>(null)
+  const reading = useRef<{ person: Element; top: number; sliders: number } | null>(null)
+  const topOf = (el: Element) => el.getBoundingClientRect().top
   function keepInPlace() {
     reading.current = null
-    for (const person of table.current?.tBodies ?? []) {
-      const { top, bottom } = person.getBoundingClientRect()
-      const inWindow = bottom > 0 && top < window.innerHeight
-      if (person.querySelector('.working') && inWindow) reading.current ??= { person, top }
-    }
+    const person = [...(table.current?.tBodies ?? [])].find((one) => {
+      const { top, bottom } = one.getBoundingClientRect()
+      return one.querySelector('.working') && bottom > 0 && top < window.innerHeight
+    })
+    if (!person || !panel.current) return
+    reading.current = { person, top: topOf(person), sliders: topOf(panel.current) }
   }
   useLayoutEffect(() => {
-    if (!reading.current) return
-    const { person, top } = reading.current
+    if (!reading.current || !panel.current) return
+    const { person, top, sliders } = reading.current
     reading.current = null
-    window.scrollBy(0, person.getBoundingClientRect().top - top)
+    const page = window.scrollY
+    window.scrollBy(0, topOf(person) - top)
+    // Too far up, and they came down with the page: back to where they hold.
+    window.scrollBy(0, topOf(panel.current) - sliders)
+    // They didn't hold before either, at the top of the page or in one column.
+    if (Math.abs(topOf(panel.current) - sliders) >= 1) window.scrollTo(0, page)
   }, [sortedBy])
 
   const notice = (
@@ -147,7 +154,7 @@ export function Compare({
           comparison={comparison}
           biggest={biggestChange(compare(scenario, start), comparison)}
           onMove={(next, letGo) => {
-            if (letGo && wide) keepInPlace()
+            if (letGo) keepInPlace()
             onMove(next, letGo)
           }}
         />

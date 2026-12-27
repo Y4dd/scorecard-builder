@@ -153,6 +153,7 @@ test.describe('by touch', () => {
   test('a tap just beside the word opens it, and a tap elsewhere closes it', async ({ page }) => {
     await page.goto('./')
     const goal = term(page, 'goal')
+    await goal.scrollIntoViewIfNeeded()
     const { x, y, width } = await box(goal)
     // Asked first, because a browser may send a tap that just misses to the nearest control.
     const under = await page.evaluate(
@@ -162,7 +163,7 @@ test.describe('by touch', () => {
     expect(under).toBe('goal')
     await page.touchscreen.tap(x + width / 2, y - 8)
     await expect(opened(page)).toHaveText([termCopy.goal])
-    const { x: left, y: top } = await box(page.locator('.result'))
+    const { x: left, y: top } = await box(page.locator('.compare .costs'))
     await page.touchscreen.tap(left + 5, top + 5)
     await expect(opened(page)).toHaveCount(0)
   })
