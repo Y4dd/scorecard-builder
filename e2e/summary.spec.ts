@@ -103,6 +103,30 @@ for (const [what, team, slider] of [
   })
 }
 
+test('each reason of the sample takes one line on paper', async ({ page }) => {
+  await page.goto('./')
+  await fontsReady(page)
+  await page.emulateMedia({ media: 'print' })
+  // As wide as Letter and A4 are between their margins.
+  for (const width of [725, 703]) {
+    await page.setViewportSize({ width, height: 965 })
+    const heights = await page
+      .locator('.sheet .mark p')
+      .evaluateAll((all) => all.map((one) => one.getBoundingClientRect().height))
+    expect(heights).toHaveLength(5)
+    expect(Math.max(...heights)).toBeLessThan(20)
+  }
+})
+
+test('its first sentence counts the measures that the weights in use leave', async ({ page }) => {
+  await page.goto('./')
+  await moveSlider(page, 'Tickets closed', 100)
+  await expect(page.locator('.compare .lead')).toContainText('a scorecard of 3 measures')
+  await toSummary(page)
+  await expect(page.locator('.outcome')).toContainText('a scorecard of 1 measure (Plan B)')
+  await expect(page.locator('.basis td:last-child')).toHaveText(['100%', '0%', '0%'])
+})
+
 test('paper has the Summary in place of Compare, with the notice', async ({ page }) => {
   await page.goto('./')
   await expect(page.locator('main.summary')).toBeHidden()

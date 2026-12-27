@@ -928,7 +928,7 @@ th:first-child {
   }
 
   /* On the same line as the chart's heading, and over it, or the heading would take its clicks. */
-  .compare > .hide-names {
+  :where(.compare) > .hide-names {
     z-index: 1;
     grid-row: 3;
     align-self: start;

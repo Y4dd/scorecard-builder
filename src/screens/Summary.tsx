@@ -70,6 +70,9 @@ export function Summary({
   const comparison = compare(scenario, weights)
   const { plans, people, leftOut, costs, counts, largestGains, largestLosses } = comparison
   const period = periodInFull(scenario.period)
+  // The first sentence counts the measures that have a weight, here the ones in the table under it.
+  const measures = scenario.measures.map((one, i) => ({ ...one, weightTenths: weights[i] }))
+  const weighed = { ...scenario, measures }
   const volumePlans = plans.filter((_, i) => comparison.volumeOnly[i]).map((plan) => plan.name)
   return (
     <>
@@ -115,7 +118,7 @@ export function Summary({
           {people.length > 0 && (
             <>
               <section class="outcome">
-                <p>{compareCopy.lead(plans, scenario, period)}</p>
+                <p>{compareCopy.lead(plans, weighed, period)}</p>
                 <ul>
                   <li>
                     <strong>{compareCopy.gain(counts.gain)}</strong>

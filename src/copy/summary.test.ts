@@ -25,8 +25,9 @@ test('the five who lose under the sample’s plans', () => {
     mei: '$500.00 × 77.5% = $387.50. Largest weighted shortfall: Customer rating (4.4, goal 4.6).',
     dana: '$500.00 × 57% = $285.00. Largest weighted shortfall: Solved first time (66, goal 80).',
     tom: '$500.00 × 56% = $280.00. Largest weighted shortfall: Solved first time (62, goal 80).',
+    // A score of 0 on both, at the same weight.
     jordan:
-      'Below the minimum of 50, so $0.00. Largest weighted shortfall: Solved first time (58, goal 80).',
+      'Below the minimum of 50, so $0.00. Largest weighted shortfalls: Solved first time (58) and Customer rating (3.9).',
   })
 })
 

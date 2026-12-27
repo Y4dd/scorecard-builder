@@ -121,7 +121,7 @@ const largest = (what: string, [first, ...level]: readonly PersonComparison[]): 
     : [what, first.performer.name, `, ${amount}`]
 }
 
-const list = new Intl.ListFormat('en-US')
+export const list = new Intl.ListFormat('en-US')
 
 /** What is missing for people who are left out, with everyone it is missing for. */
 export function leftOutLines(leftOut: readonly LeftOut[]) {

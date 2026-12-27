@@ -85,6 +85,7 @@ interface Finding {
   value: [kind: string, outcome: string]
   message: string
   snippet: string
+  path: { dom: string }
 }
 
 /**
@@ -106,10 +107,18 @@ export async function accessibilityProblems(page: Page): Promise<string[]> {
       .filter((color) => !color.startsWith('rgb')),
   )
   // What is behind an open question can't be pressed, but the engine still finds it too close to its buttons.
-  const asked = (await page.locator('dialog:modal').count()) > 0
+  const behind = await page.evaluate(
+    (paths) =>
+      paths.map((path) => {
+        const found = document.evaluate(path, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE)
+        const question = document.querySelector('dialog:modal')
+        return question !== null && !question.contains(found.singleNodeValue)
+      }),
+    report.results.map((result) => result.path.dom),
+  )
   const problems = report.results
-    .filter(({ ruleId, value: [kind, outcome] }) => {
-      if (asked && ruleId === 'target_spacing_sufficient') return false
+    .filter(({ ruleId, value: [kind, outcome] }, i) => {
+      if (behind[i] && ruleId === 'target_spacing_sufficient') return false
       // "Potential" is mostly a reminder to look, given on every styled page. For contrast it is a real
       // doubt, such as pale text on a gradient or text with a shadow.
       const doubt = outcome === 'POTENTIAL' && ruleId === 'text_contrast_sufficient'

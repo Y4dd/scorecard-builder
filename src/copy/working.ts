@@ -96,8 +96,10 @@ function payReason(
 /** The results that score less than 100, the one that takes the most off the total first. */
 export function shortfalls({ scores }: PersonComparison, weights: readonly number[]) {
   const full = toScoreUnits(100)
-  const effect = (one: ScoredResult) => (full - one.score) * weights[scores.indexOf(one)]
-  return scores.filter((one) => effect(one) > 0).sort((a, b) => effect(b) - effect(a))
+  return scores
+    .map((one, i) => ({ ...one, effect: (full - one.score) * weights[i] }))
+    .filter(({ effect }) => effect > 0)
+    .sort((a, b) => b.effect - a.effect)
 }
 
 /** Why the second plan pays someone less than the first. Null when it doesn't. */

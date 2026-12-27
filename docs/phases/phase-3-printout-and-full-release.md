@@ -39,7 +39,8 @@ What a manager takes to the meeting: the team, its period and the day it was pri
 **Built:** `src/screens/Summary.tsx` and `summary.css`, with its words in `src/copy/summary.ts`.
 - **One printout:** the page is always there behind Compare, for paper only, so the browser's own Print gives the same page as the button. Compare's print styles are gone, and its screen is the same to the pixel in three engines at four widths. The screens that edit still print as they are.
 - **Addresses:** `#summary` is the own team's and `#sample-summary` the sample's, so the sample now has links to its screens too. Without a team, `#summary` shows the sample's.
-- **A reason in one line** is the sum behind the pay and the measure with the largest weighted shortfall. "Weighted" is in it because the measure furthest from its goal isn't always the one that costs the most. Compare's working has the rest.
+- **A reason in one line** is the sum behind the pay and the measure with the largest weighted shortfall, or all that are level, as two of Jordan's are in the sample. "Weighted" is in it because the measure furthest from its goal isn't always the one that costs the most. Compare's working has the rest.
+- **The first sentence** counts the measures by the weights in use, so it agrees with the table under it. Compare's counts them by the team's own, so that nothing above its sliders changes while one moves.
 - **What-if weights:** where the sliders are is now kept in the app (`src/screens/moves.ts`), as is the switch for the names. Names are taken out before anything is worked out, and Apply saves into the team as it is stored, so a hidden name is never saved over.
 - **The page is full:** the fullest team of ten leaves 25 pixels on Letter. There is no chart and no near-miss on it.
 - **Tests read the PDFs** with `pdfjs-dist`. That showed that Firefox can't take a table inside a CSS grid over pages, so the pay table stands outside it.

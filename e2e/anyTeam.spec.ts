@@ -216,6 +216,19 @@ for (const [state, change, words] of [
     // Names hidden before can be shown again here too.
     const hide = page.getByLabel(compareCopy.hideNames)
     if (state === 'nobody can be compared') {
+      // On its own line under who is left out, not beside a chart that isn't there.
+      await page.setViewportSize({ width: 1366, height: 700 })
+      const [block, label, notice] = await Promise.all(
+        ['.nobody', '.hide-names', '.notice'].map((part) =>
+          page.locator(`.compare > ${part}`).evaluate((el) => {
+            const { x, y, height } = el.getBoundingClientRect()
+            return { x, y, bottom: y + height }
+          }),
+        ),
+      )
+      expect(label.x).toBe(block.x)
+      expect(label.y).toBeGreaterThanOrEqual(block.bottom)
+      expect(notice.y).toBeGreaterThanOrEqual(label.bottom)
       await hide.check()
       await expect(page.locator('.compare .left-out')).toContainText('Person 1, Person 2')
       await hide.uncheck()
