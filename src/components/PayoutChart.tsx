@@ -96,7 +96,10 @@ export function PayoutChart({
             <g key={performer.id} class="person">
               {/* SVG text can't be cut short where the bars begin. */}
               <foreignObject x={0} y={em(TOP + row * ROW)} width={`${LEFT - 1}%`} height={em(ROW)}>
-                <div class="name">{performer.name}</div>
+                <div class="name">
+                  {/* Joined at a hyphen, or its second part would go to a third line, which isn't shown. */}
+                  <span>{performer.name.replaceAll('-', '-\u2060')}</span>
+                </div>
               </foreignObject>
               {payouts.map((cents, i) => (
                 <rect

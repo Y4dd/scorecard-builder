@@ -15,7 +15,7 @@ export const importCsvCopy = {
   template: 'Download a template',
   /** What the template's file is called, after the team's name. */
   templateName: (team: string) => `${team} people`,
-  hint: 'Or bring in everyone at once from a spreadsheet. The template has the columns this team needs. You see what was read before anything is replaced.',
+  hint: 'Or bring in everyone from a spreadsheet. The template has the columns this team needs. You see what was read before anything is replaced.',
   excel:
     'In Excel, save as “CSV UTF-8”, because the plain CSV loses some letters. Let every decimal show first: the file holds each number as its cell shows it.',
 

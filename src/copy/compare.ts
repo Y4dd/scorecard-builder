@@ -131,7 +131,7 @@ export type NamedLine = readonly [before: string, name: string, after: string]
 const largest = (what: string, [first, ...level]: readonly PersonComparison[]): NamedLine => {
   const amount = change(first.difference)
   return level.length > 0
-    ? [what, `${level.length + 1} people`, `, ${amount} each`]
+    ? [what, `${level.length + 1}\u00a0people`, `, ${amount} each`] // never on two lines
     : [what, first.performer.name, `, ${amount}`]
 }
 

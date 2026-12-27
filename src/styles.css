@@ -541,13 +541,22 @@ td {
   text-anchor: middle;
 }
 
-/* Right beside the bars, level with the other words in the row, and never into the bars or the next row. */
+/* Right beside the bars, level with the other words in the row, and never into the bars or the next row. A
+   long name has two lines, so that two people whose names start alike can be told apart. */
 .name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: calc(28em / 13);
+  display: grid;
+  align-content: center;
+  height: calc(28em / 13);
+  line-height: 1.04;
   text-align: right;
-  white-space: nowrap;
+}
+
+.name > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
 }
 
 .bar-0 {
@@ -1044,7 +1053,8 @@ th:first-child {
     display: none;
   }
 
-  fieldset {
+  fieldset,
+  .point {
     break-inside: avoid;
   }
 

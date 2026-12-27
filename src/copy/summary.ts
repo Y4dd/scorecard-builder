@@ -29,7 +29,7 @@ export function shortLossReason(
 export const summaryCopy = {
   title: 'Summary',
   print: 'Print',
-  hint: 'This is how it prints. Printing from the Compare screen prints it too.',
+  hint: 'This is how it prints. Printing from Compare or Scores prints it too.',
   team: 'Team',
   period: 'Period',
   /** The period by itself, in its box. */

@@ -53,6 +53,11 @@
   vertical-align: top;
 }
 
+/* Level with the names that have one: 8px of it, and the space after it. */
+.score-table .no-arrow {
+  padding-left: 14px;
+}
+
 .score-table tbody + tbody > tr:first-child > * {
   border-top: var(--row-rule);
 }

@@ -365,6 +365,29 @@ test('an own team has its name once, and its sliders right under the result, how
   }
 })
 
+test('on a phone, names that start alike can be told apart in the chart', async ({
+  page,
+  baseURL,
+}) => {
+  const team = largeTeam(3)
+  const alike = ['Christopher Johnson', 'Christopher Johnson-Brown', 'Christopher Johnson-Reed']
+  await page.setViewportSize({ width: 390, height: 664 })
+  await open(page, baseURL, {
+    ...team,
+    performers: team.performers.map((one, i) => ({ ...one, name: alike[i] })),
+  })
+  const cut = await page.locator('.chart .name').evaluateAll((names) =>
+    names.map((name) => {
+      const text = document.createRange()
+      text.selectNodeContents(name)
+      const [all, shown] = [text.getBoundingClientRect(), name.getBoundingClientRect()]
+      return Math.max(all.right - shown.right, all.bottom - shown.bottom)
+    }),
+  )
+  expect(cut).toHaveLength(3)
+  expect(Math.max(...cut), 'part of a name that isn’t shown').toBeLessThan(5)
+})
+
 /** Every text has its own line and its own column. Lists each two where one covers the other. */
 const covered = (page: Page, places = '.result, .money, .chart, .weights') =>
   page.locator(places).evaluateAll((places) =>
@@ -377,13 +400,15 @@ const covered = (page: Page, places = '.result, .money, .chart, .weights') =>
         if (!node.textContent?.trim() || parent.closest('.unseen')) continue
         const range = document.createRange()
         range.selectNodeContents(node)
-        const clip = parent.closest('.name, .one-line > span')?.getBoundingClientRect()
+        const clip = parent.closest('.name > span, .one-line > span')?.getBoundingClientRect()
         for (const rect of range.getClientRects()) {
           const right = Math.min(rect.right, clip?.right ?? rect.right)
+          const bottom = Math.min(rect.bottom, clip?.bottom ?? rect.bottom)
+          if (bottom <= rect.top) continue // a line of a name that isn't shown
           boxes.push({
             node,
             text: node.textContent,
-            box: new DOMRect(rect.left, rect.top, right - rect.left, rect.height),
+            box: new DOMRect(rect.left, rect.top, right - rect.left, bottom - rect.top),
           })
         }
       }

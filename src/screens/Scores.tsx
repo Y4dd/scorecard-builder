@@ -230,7 +230,7 @@ function PersonScores({
       <tr {...(total !== null && { class: 'opens', onClick: clickInRow(toggle) })}>
         <th scope="row">
           {total === null ? (
-            performer.name
+            <div class="no-arrow">{performer.name}</div>
           ) : (
             <NameButton name={performer.name} open={open} opens={id} onClick={toggle} />
           )}

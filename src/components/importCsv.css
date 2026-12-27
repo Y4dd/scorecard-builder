@@ -1,6 +1,6 @@
 /* Importing people from a spreadsheet: its place on the People screen, and what is in its window. */
 .import {
-  max-width: 75ch;
+  max-width: 58ch;
   font-size: var(--small);
 }
 
