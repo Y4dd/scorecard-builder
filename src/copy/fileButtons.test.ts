@@ -47,10 +47,15 @@ test('the reminder says where the team is, and whether the last file has this ve
     ],
   ]
   for (const [copy, words] of cases) {
-    const backup = (stored: boolean) => fileButtonsCopy.backup(sampleScenario, copy, stored)
+    const backup = (stored: boolean, behind = false) =>
+      fileButtonsCopy.backup(sampleScenario, copy, stored, behind)
     assert.equal(backup(true), `This team is only in this browser${words}${safari}`)
     // Not kept by the browser, so there is nothing for Safari to delete.
     assert.equal(backup(false), `This team is only on this page${words}`)
+    // While something can't be saved, that comes first.
+    const out = 'A copy downloaded now leaves out your latest changes, which aren’t saved yet. '
+    assert.equal(backup(true, true), `${out}This team is only in this browser${words}`)
+    assert.equal(backup(false, true), `${out}This team is only on this page${words}`)
   }
 })
 

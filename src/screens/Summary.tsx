@@ -159,7 +159,9 @@ export function Summary({
               </div>
             </>
           )}
-          {leftOut.length + Number(people.length === 0) > 0 && <LeftOut {...comparison} />}
+          {leftOut.length + Number(people.length === 0) > 0 && (
+            <LeftOut {...comparison} stale={stale} />
+          )}
 
           <div class="scrolls basis">
             <table>

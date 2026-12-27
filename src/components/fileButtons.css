@@ -16,7 +16,18 @@
 
   /* Two lines are no higher than the buttons. */
   .files > p {
+    display: grid;
     flex: 1 1 30ch;
     line-height: 1.25;
+  }
+
+  .files > p > span,
+  .files > p::after {
+    grid-area: 1 / 1;
+  }
+
+  .files > p::after {
+    visibility: hidden;
+    content: attr(data-other);
   }
 }

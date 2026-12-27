@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks'
+import { useId, useRef, useState } from 'preact/hooks'
 import { fileButtonsCopy, type Refusal } from '../copy/fileButtons.ts'
 import { download } from '../store/download.ts'
 import { type ReadResult, readScenario } from '../store/read.ts'
@@ -38,6 +38,11 @@ export function FileButtons({
 }) {
   const { team, valid, copy, failed, conflict } = saved
   const input = useRef<HTMLInputElement>(null)
+  const reminder = useId()
+  /** A copy is the last version without problems, so it lacks what was changed since. */
+  const behind = saved.problems.length > 0
+  const backup = (team: Scenario, behind: boolean) =>
+    fileButtonsCopy.backup(team, copy, !failed && !conflict, behind)
   // shortcut: a phone turned while a file is picked or asked about counts as a no, because the buttons move
   // (main.tsx), keep `picked` in the app if anyone meets that
   const [picked, setPicked] = useState<{ name: string; read: ReadResult | Refusal } | null>(null)
@@ -56,8 +61,8 @@ export function FileButtons({
       {!sample && team && valid && (
         <button
           type="button"
+          aria-describedby={behind ? reminder : undefined}
           onClick={() => {
-            // The last version without problems. While there are some, the line under the header says so.
             download(fileButtonsCopy.fileName(valid.name, new Date()), JSON.stringify(valid))
             store.noteCopy('downloaded')
           }}
@@ -79,7 +84,12 @@ export function FileButtons({
           currentTarget.value = '' // or the same file couldn't be picked again
         }}
       />
-      {!sample && team && <p>{fileButtonsCopy.backup(team, copy, !failed && !conflict)}</p>}
+      {!sample && team && (
+        // With room for the words it has after a change that can or can't be saved, so neither moves the page.
+        <p data-other={backup({ ...team, updatedAt: '' }, !behind)}>
+          <span id={reminder}>{backup(team, behind)}</span>
+        </p>
+      )}
       {picked && (
         <Question
           words={

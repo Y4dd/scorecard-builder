@@ -37,6 +37,7 @@ export function Scores({
   heading,
   scenario,
   sample,
+  stale,
   moves: { start, moved },
   names,
 }: {
@@ -44,6 +45,8 @@ export function Scores({
   /** With names hidden, it has none. */
   scenario: Scenario
   sample: boolean
+  /** The team has changes that `scenario` doesn't. */
+  stale: boolean
   moves: SliderMoves
   names: NamesHidden
 }) {
@@ -105,7 +108,7 @@ export function Scores({
     return (
       <>
         {title}
-        <LeftOut {...comparison} />
+        <LeftOut {...comparison} stale={stale} />
       </>
     )
   }

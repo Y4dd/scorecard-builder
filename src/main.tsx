@@ -284,6 +284,7 @@ function App({ saved }: { saved: Saved }) {
             heading={heading}
             scenario={visible}
             sample={sampleShows}
+            stale={!sampleShows && saved.problems.length > 0}
             moves={moves}
             names={names}
           />

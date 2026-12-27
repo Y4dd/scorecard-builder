@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { expect, type Page, type TestInfo, test } from '@playwright/test'
 import { compareCopy } from '../src/copy/compare.ts'
 import { fileButtonsCopy as words } from '../src/copy/fileButtons.ts'
+import { peopleCopy } from '../src/copy/people.ts'
 import { teamCopy } from '../src/copy/team.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
 import { COPY_KEY, TEAM_KEY } from '../src/store/saved.ts'
@@ -11,6 +12,7 @@ import { buildScenario } from './fixtures.ts'
 import {
   accessibilityProblems,
   enlarge,
+  fontsReady,
   moveSlider,
   pickFile,
   placeScenario,
@@ -250,6 +252,60 @@ test('while a change isn’t saved, the copy has the last version that was', asy
   await expect(question(page)).toContainText('what isn’t saved yet is in no copy')
 })
 
+test('the words beside the button say what a copy leaves out, and move nothing', async ({
+  page,
+  baseURL,
+}, testInfo) => {
+  await start(page, baseURL)
+  await page.goto('./#people')
+  await fontsReady(page)
+  const out = 'A copy downloaded now leaves out your latest changes, which aren’t saved yet.'
+  const heights = async () => {
+    const all: number[] = []
+    // Every fifth width from the narrowest that has the words above the table.
+    for (let width = 480; width <= 1366; width += 5) {
+      await page.setViewportSize({ width, height: 650 })
+      all.push(
+        await page.locator('.files').evaluate((files) => files.getBoundingClientRect().height),
+      )
+    }
+    return all
+  }
+  const [tom, priya] = north.performers
+  const result = page.getByLabel(peopleCopy.field(priya, 2, 'Tickets closed'))
+  for (const copied of [false, true]) {
+    if (copied) await download(page, testInfo)
+    // As after any change, so that only the new words can make a difference.
+    await result.fill(copied ? '102' : '101')
+    await result.press('Tab')
+    await expect(reminder(page)).not.toContainText(out)
+    await expect(button(page, words.download)).toHaveAccessibleDescription('')
+    const before = await heights()
+
+    await typeInCell(page, peopleCopy.nameField(1), '')
+    await expect(reminder(page)).toContainText(out)
+    await expect(button(page, words.download)).toHaveAccessibleDescription(new RegExp(`^${out}`))
+    expect(await heights()).toEqual(before)
+    // What it says is so.
+    await result.fill('103')
+    const { text } = await download(page, testInfo)
+    expect(JSON.parse(text).results).toContainEqual({
+      performerId: priya.id,
+      measureId: 'tickets',
+      value: copied ? 102 : 101,
+    })
+    await expect(reminder(page)).toContainText(out)
+
+    await result.fill(copied ? '102' : '101')
+    await typeInCell(page, peopleCopy.nameField(1), tom.name)
+    await expect(reminder(page)).not.toContainText(out)
+  }
+  // On a phone, where the button is.
+  await page.setViewportSize({ width: 375, height: 812 })
+  await typeInCell(page, peopleCopy.nameField(1), '')
+  await expect(page.locator('footer .files > p')).toContainText(out)
+})
+
 test('with storage blocked, a team can still be opened and downloaded', async ({
   page,
 }, testInfo) => {
@@ -279,7 +335,7 @@ test('the reminder says when a copy was downloaded, and once that the team has c
   await start(page, baseURL)
   const other = await context.newPage()
   await other.goto('./')
-  const none = words.backup(north, null, true)
+  const none = words.backup(north, null, true, false)
   await expect(reminder(page)).toHaveText(none)
   expect(await stored(page, COPY_KEY)).toBeNull()
 

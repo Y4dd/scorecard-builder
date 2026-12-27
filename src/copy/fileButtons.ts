@@ -84,12 +84,16 @@ export const fileButtonsCopy = {
     return `${name} ${here.slice(0, 10)} ${here.slice(11, 19).replaceAll(':', '.')}.${type}`
   },
 
-  /** The reminder. `stored`: the browser has this version, and it isn't only on the page. */
-  backup: (team: Scenario, copy: LastCopy | null, stored: boolean) => {
-    const place = stored ? 'This team is only in this browser' : 'This team is only on this page'
-    const safari = stored
-      ? ' Safari deletes it after seven days of browsing without a visit to this page.'
-      : ''
+  /** The reminder. `stored`: the browser has this version, and it isn't only on the page. `behind`: the team has
+   * changes that can't be saved, so a copy lacks them. That comes first, right beside the button. */
+  backup: (team: Scenario, copy: LastCopy | null, stored: boolean, behind: boolean) => {
+    const out = 'A copy downloaded now leaves out your latest changes, which aren’t saved yet. '
+    const where = stored ? 'This team is only in this browser' : 'This team is only on this page'
+    const place = `${behind ? out : ''}${where}`
+    const safari =
+      stored && !behind
+        ? ' Safari deletes it after seven days of browsing without a visit to this page.'
+        : ''
     if (!copy) return `${place}, and you haven’t downloaded a copy.${safari}`
     const on = day.format(new Date(copy.at))
     if (copy.updatedAt === team.updatedAt) {

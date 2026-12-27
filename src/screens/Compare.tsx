@@ -105,7 +105,7 @@ export function Compare({
       <>
         <section class="nobody">
           {title}
-          <LeftOut {...comparison} />
+          <LeftOut {...comparison} stale={own?.blocked} />
         </section>
         {comparison.leftOut.length > 0 && <HideNames {...names} />}
         {notice}
@@ -118,7 +118,7 @@ export function Compare({
     <>
       <div class="money">
         <Costs comparison={comparison} period={period} />
-        {comparison.leftOut.length > 0 && <LeftOut {...comparison} />}
+        {comparison.leftOut.length > 0 && <LeftOut {...comparison} stale={own?.blocked} />}
       </div>
       {notice}
     </>

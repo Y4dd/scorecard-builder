@@ -111,6 +111,45 @@ test('“Make this mine” gives the name the focus from another screen’s addr
   await expect(name(page)).toBeFocused()
 })
 
+const [tom] = sampleScenario.performers
+const type130 = (page: Page) => typeInCell(page, peopleCopy.field(tom, 1, 'Tickets closed'), '130')
+for (const [who, change, screens, fillIn, words] of [
+  [
+    'one person',
+    { results: sampleScenario.results.slice(1) },
+    ['compare', 'summary'],
+    type130,
+    '1 person is left out of both plans and their costs. No result for Tickets closed: Tom Walsh.',
+  ],
+  ['everyone', { results: [] }, ['compare', 'summary'], type130, compareCopy.nobody],
+  [
+    'a team without people',
+    { performers: [], results: [] },
+    ['compare', 'scores', 'summary'],
+    (page: Page) => button(page, peopleCopy.add).click(),
+    compareCopy.noPeople,
+  ],
+] as const) {
+  test(`what is missing for ${who} is said of the last version while the latest can’t be saved`, async ({
+    page,
+    baseURL,
+  }) => {
+    const mine: Scenario = { ...team('North desk'), ...structuredClone(change) } as Scenario
+    await placeScenario(page, baseURL as string, TEAM_KEY, mine)
+    await page.goto('./#people')
+    // The name first, so what is filled in after it can't be saved.
+    await rename(page, '')
+    await fillIn(page)
+    for (const screen of screens) {
+      await link(page, navCopy.screens[screen]).click()
+      const said = page.locator(`main.${screen} .left-out`)
+      await expect(said).toContainText(`Without your latest changes: ${words}`)
+      // It leads to where that is filled in by now.
+      await expect(said.getByRole('link')).toHaveCount(0)
+    }
+  })
+}
+
 test('looking at the sample leaves the saved team as it is', async ({ page, baseURL }) => {
   await open(page, baseURL)
   const before = await stored(page)
