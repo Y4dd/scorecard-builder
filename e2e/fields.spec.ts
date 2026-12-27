@@ -223,8 +223,10 @@ test('a question can be asked again the moment it is answered', async ({ page, b
   // None of those answers was a yes.
   await expect(row(page, rating.name)).toBeVisible()
   await leave.press('Enter')
+  // Closed by the browser alone, which nobody can do with a key or a click. Then the app knows it only from
+  // the `close` event, a moment after the window is hidden, so wait until it is out of the page.
   await asked.evaluate((dialog: HTMLDialogElement) => dialog.close())
-  await expect(asked).toHaveCount(0)
+  await expect(page.locator('dialog')).toHaveCount(0)
   await leave.press('Enter')
   await expect(asked).toBeVisible()
 })
