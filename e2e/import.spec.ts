@@ -253,7 +253,7 @@ test('a decimal comma read as thousands gets a question, with the number as it w
   const question =
     'Handling time: 5875 is far above the baseline of 7, so it scores 0. Is it the right number, in the right column?'
   expect(ada.at(-1)).toBe(question)
-  expect(ben).not.toContain(question)
+  expect(ben.at(-1)).toBe('6.25')
   // It stops nothing, and the grid asks the same.
   await button(page, 'Replace everyone').click()
   await expect(page.locator('.people-grid tbody').first().locator('.mark')).toHaveText(question)

@@ -20,7 +20,7 @@ export function csvProblemText({ code, row, column, cell = '', mark, firstRow }:
     noPeople: 'There are no people in it, only column names.',
     quotes: 'a quote mark (") here has no partner, so the cells can’t be told apart.',
     unknownColumn:
-      'no measure has this name. Rename the column to match a measure, or delete the column.',
+      'no measure has this name. If this team needs the column, rename it. If not, delete it.',
     missingColumn: `this column is missing.${cell && ` ${typed} is read as the measure with that name.`}`,
     columnTwice: 'there is more than one column with this name.',
     outside: `${cell ? `${typed} is in a column without a name` : 'this row has more cells than row 1'}. If a number is split over two cells, write it without a comma, such as 1250.`,
@@ -62,7 +62,7 @@ export function csvProblemLines(problems: readonly CsvProblem[]): string[] {
       if (problem !== unknown[0]) return []
       const names = list.format(unknown.map(({ column }) => `“${column}”`))
       return [
-        `Row 1, ${names}: no measure has these names. Rename each column to match a measure, or delete it.`,
+        `Row 1, ${names}: no measure has these names. Rename the columns this team needs, and delete the others.`,
       ]
     }
     const same = kinds.get(kind(problem)) ?? []

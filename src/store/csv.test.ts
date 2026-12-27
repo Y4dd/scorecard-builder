@@ -247,11 +247,20 @@ test('columns that no measure is named after are told once, with what to do', ()
     return csvProblemLines(answer.problems)
   }
   assert.deepEqual(said(',Calls'), [
-    'Row 1, Calls: no measure has this name. Rename the column to match a measure, or delete the column.',
+    'Row 1, Calls: no measure has this name. If this team needs the column, rename it. If not, delete it.',
   ])
   assert.deepEqual(said(',Calls,Hold time,role,Notes'), [
-    'Row 1, “Calls”, “Hold time”, and “Notes”: no measure has these names. Rename each column to match a measure, or delete it.',
+    'Row 1, “Calls”, “Hold time”, and “Notes”: no measure has these names. Rename the columns this team needs, and delete the others.',
     'Row 1, role: there is more than one column with this name.',
+  ])
+  // One of them can be a column that the team needs, so the advice can't be only to delete it.
+  const answer = read(
+    'Employee,role,bonus_opportunity,Tickets closed,Solved first time,Customer rating\nAda Moss,Agent,500,130,62,4.1',
+  )
+  assert.ok('problems' in answer)
+  assert.deepEqual(csvProblemLines(answer.problems), [
+    'Row 1, Employee: no measure has this name. If this team needs the column, rename it. If not, delete it.',
+    'Row 1, name: this column is missing.',
   ])
 })
 
