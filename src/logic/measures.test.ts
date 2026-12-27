@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sampleScenario } from '../data/sampleScenario.ts'
-import { newMeasure, plansOn, resultsOf, withoutMeasure } from './measures.ts'
+import {
+  hasSmallWeight,
+  newMeasure,
+  plansOn,
+  resultsOf,
+  spread,
+  withoutMeasure,
+} from './measures.ts'
 import { validate } from './validate.ts'
 
 test('a new measure needs only a name, a baseline and a goal', () => {
@@ -47,4 +54,55 @@ test('a threshold plan needs its measure', () => {
     plansOn(sampleScenario, 'tickets').map(({ name }) => name),
     ['Plan A'],
   )
+})
+
+test('the spread is the lowest, middle and highest result, and how many are short of the baseline', () => {
+  const [tickets, solved, rating] = sampleScenario.measures
+  assert.deepEqual(spread(sampleScenario, tickets), {
+    count: 10,
+    lowest: 85,
+    middle: 110,
+    highest: 130,
+    short: 0,
+  })
+  assert.deepEqual(spread(sampleScenario, solved), {
+    count: 10,
+    lowest: 58,
+    middle: 72.5,
+    highest: 85,
+    short: 1,
+  })
+  // The other way round, a result above the baseline is the one that scores 0. One at it isn't short.
+  assert.equal(spread(sampleScenario, { ...rating, baseline: 4.5, goal: 4 })?.short, 3)
+})
+
+test('a spread of few results, of none, and before the figures are there', () => {
+  const [tickets] = sampleScenario.measures
+  const reached = (values: number[], measure = tickets) =>
+    spread(
+      {
+        ...sampleScenario,
+        results: values.map((value, i) => ({
+          performerId: `p${i}`,
+          measureId: measure.id,
+          value,
+        })),
+      },
+      measure,
+    )
+  assert.equal(reached([]), null)
+  assert.deepEqual(reached([90]), { count: 1, lowest: 90, middle: 90, highest: 90, short: 0 })
+  // One that isn't typed yet doesn't count.
+  assert.equal(reached([100, Number.NaN, 70, 90])?.middle, 90)
+  assert.equal(reached([100, Number.NaN, 70, 90])?.count, 3)
+  assert.equal(reached([90], { ...tickets, goal: Number.NaN })?.short, null)
+  assert.equal(reached([90], { ...tickets, goal: tickets.baseline })?.short, null)
+})
+
+test('a weight is small above 0% and under 10%', () => {
+  const [tickets] = sampleScenario.measures
+  const small = [0, 1, 33.3, 99, 100, 1000, Number.NaN].map((weightTenths) =>
+    hasSmallWeight({ ...tickets, weightTenths }),
+  )
+  assert.deepEqual(small, [false, true, false, true, false, false, false])
 })

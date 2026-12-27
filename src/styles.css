@@ -784,7 +784,7 @@ th:first-child {
   font-size: inherit;
 }
 
-.sources h4 {
+.point h4 {
   margin: 0;
   font-weight: var(--strong);
   line-height: 1.3;
@@ -803,13 +803,13 @@ th:first-child {
   margin-top: 8px;
 }
 
-.sources section {
+:is(.sources, .measures) section {
   padding-top: 20px;
   margin-top: var(--gap);
   border-top: var(--row-rule);
 }
 
-.sources h3 {
+:is(.sources, .measures) h3 {
   margin-bottom: 12px;
 }
 
@@ -900,7 +900,7 @@ th:first-child {
     grid-column: 2;
   }
 
-  .sources section {
+  :is(.sources, .measures) section {
     display: grid;
     grid-template-columns: 280px minmax(0, 1fr);
     column-gap: 40px;

@@ -1,6 +1,7 @@
 import { NEAR } from '../logic/compare.ts'
+import { FEWEST_MEASURES, MOST_MEASURES, SMALL_WEIGHT } from '../logic/measures.ts'
 import { footerCopy } from './app.ts'
-import { score } from './compare.ts'
+import { score, weight } from './compare.ts'
 
 // Every finding here comes from docs/evidence.md, in no stronger words than there, and only from
 // sources it marks "checked". src/copy/sources.test.ts holds the list below to that file.
@@ -44,6 +45,8 @@ export const sources = {
   griffith: ['Griffith & Neely 2009', 'https://doi.org/10.1086/596324'],
   ittner: ['Ittner, Larcker & Meyer 2003', 'https://doi.org/10.2308/accr.2003.78.3.725', 'summary'],
   dahl: ['Dahl & Pierce 2020', 'https://doi.org/10.5465/amd.2018.0007'],
+  hekman: ['Hekman et al. 2010', 'https://doi.org/10.5465/amj.2010.49388763'],
+  christ: ['Christ et al. 2016', 'https://doi.org/10.1016/j.aos.2016.03.003', 'summary'],
   dewi: ['Dewi & Nusraningrum 2020', 'https://doi.org/10.22441/ihasj.2020.v3i1.05'],
 } as const satisfies Record<string, Source>
 
@@ -59,6 +62,10 @@ export const freeCopies: Partial<Record<SourceId, readonly [address: string, wha
   ],
   griffith: ['https://discovery.ucl.ac.uk/id/eprint/16498/1/16498.pdf', 'free copy'],
   dahl: ['https://vbn.aau.dk/ws/files/338215745/AMD_2018_0007.final.pdf', 'free copy'],
+  hekman: [
+    'https://leeds-faculty.colorado.edu/dahe7472/AMJ%20Best%20Paper%20Finalist%202011.pdf',
+    'free copy',
+  ],
 }
 
 export interface Point {
@@ -133,6 +140,35 @@ const rules: Point[] = [
   },
 ]
 
+/** Also on the Measures screen. The questions are those in docs/evidence.md, word for word. */
+const checklist: Point[] = [
+  {
+    title: 'Can the person control this result?',
+    text: 'One practitioner’s advice is to measure only what the person largely controls.',
+    sources: [['Advice from practice, not a study:', ['abernathy2012']]],
+  },
+  {
+    title: 'Could someone raise the number without doing better work?',
+    text: 'At one software vendor, salespeople timed deals and gave discounts to benefit from an accelerating commission. At one insurer, agents signed up more unsuitable customers after the sales thresholds and the bonuses for meeting them went up.',
+    sources: [['', ['larkin', 'freeman']]],
+  },
+  {
+    title: 'Do part-time staff and people on leave have the same chance to score?',
+    text: 'This is a point of fairness, not a research finding. One practitioner advises giving everyone an equal chance to earn the maximum, without naming these groups.',
+    sources: [['Advice from practice, not a study:', ['abernathy2012']]],
+  },
+  {
+    title: 'If it is a customer rating, could it be biased by gender or race?',
+    text: 'In a US medical group, a staged bookstore video and golf clubs, customers tended to rate women and nonwhite staff, or the places they worked, lower.',
+    sources: [['', ['hekman']]],
+  },
+  {
+    title: 'Could this measure get feedback instead of pay?',
+    text: 'In two experiments, paying for one part of a task and giving feedback on the other could beat paying for both. The summary doesn’t say how feedback does with no pay at all.',
+    sources: [['', ['christ']]],
+  },
+]
+
 export const sourcesCopy = {
   title: footerCopy.sources,
   back: footerCopy.back,
@@ -142,7 +178,8 @@ export const sourcesCopy = {
   ],
   limits: 'Before you rely on this',
   rules: 'What the tool does, and why',
-  points: { limits, rules },
+  checklist: 'Questions to ask about each measure',
+  points: { limits, rules, checklist },
   support: 'Support:',
   summaryOnly: '(summary only)',
   /** Only a screen reader reads it, after a free copy's own words: alone, they don't say of what. */
@@ -153,15 +190,13 @@ export const sourcesCopy = {
     sources: [['', ['dewi']]],
   } satisfies Omit<Point, 'title'>,
   choices: 'This tool’s own choices',
-  // shortcut: the first three aren't in the tool yet, drop that sentence once a team can be entered (Phase 2)
-  choicesHint:
-    'These are conventions, not science. The first three will apply when you can enter your own team, which isn’t possible yet.',
+  choicesHint: 'These are conventions, not science.',
   choicesList: [
-    'A scorecard has two to five measures.',
-    'A weight under 10% gets a warning.',
+    `A scorecard has ${FEWEST_MEASURES} to ${MOST_MEASURES} measures. With fewer or more, the Measures screen shows a note, and it works all the same.`,
+    `A weight above 0% and under ${weight(SMALL_WEIGHT)} gets a note on the Measures screen.`,
     'A new plan starts without a minimum score.',
     'A result at the baseline scores 0, and so does one short of it.',
-    'A score is capped at 120.',
+    'A score is capped at 120, unless you change the measure’s cap.',
     'Scores rise in a straight line from the baseline, through 100 at the goal, to the cap.',
     `A near-miss is ${score(NEAR)} score points or less short of a threshold or a minimum.`,
     'A high total score is one in the top quarter of the team.',

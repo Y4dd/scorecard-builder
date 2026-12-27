@@ -4,6 +4,11 @@ import { rawScore, toScoreUnits, totalScore } from './rounding.ts'
 /** The direction isn't stored: a goal above the baseline means higher is better. */
 export const higherIsBetter = ({ baseline, goal }: Measure) => goal > baseline
 
+/** Whether a result falls short of the baseline, on whichever side that is. Then it scores 0. */
+// From the result itself: a hair below the baseline rounds to a raw score of 0.
+export const isBelowBaseline = (value: number, measure: Measure) =>
+  higherIsBetter(measure) ? value < measure.baseline : value > measure.baseline
+
 /**
  * What a result scores on its measure, between 0 and the measure's cap, in score units, and whether
  * a limit applied.
@@ -13,8 +18,7 @@ export function measureScore(value: number, measure: Measure) {
   const cap = toScoreUnits(measure.cap)
   return {
     score: Math.min(Math.max(raw, 0), cap),
-    // From the result itself: a hair below the baseline rounds to a raw score of 0.
-    belowBaseline: higherIsBetter(measure) ? value < measure.baseline : value > measure.baseline,
+    belowBaseline: isBelowBaseline(value, measure),
     capped: raw > cap,
   }
 }

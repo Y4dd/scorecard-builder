@@ -1,11 +1,21 @@
 import { useRef, useState } from 'preact/hooks'
 import { NumberField, TextField } from '../components/Field.tsx'
+import { Points } from '../components/Points.tsx'
 import { Question } from '../components/Question.tsx'
+import { weight } from '../copy/compare.ts'
 import { fieldError } from '../copy/fields.ts'
 import { measuresCopy } from '../copy/measures.ts'
-import { newMeasure, plansOn, resultsOf, withoutMeasure } from '../logic/measures.ts'
+import { sourcesCopy } from '../copy/sources.ts'
+import {
+  hasDirection,
+  newMeasure,
+  plansOn,
+  resultsOf,
+  spread,
+  withoutMeasure,
+} from '../logic/measures.ts'
 import type { Problem } from '../logic/validate.ts'
-import type { Measure } from '../types.ts'
+import type { Measure, Scenario } from '../types.ts'
 import type { ScreenProps } from './props.ts'
 import './measures.css'
 
@@ -15,6 +25,8 @@ export function Measures({ heading, scenario, problems, onChange }: ScreenProps)
   const [leaving, setLeaving] = useState<Measure | null>(null)
   const list = useRef<HTMLDivElement>(null)
   const add = useRef<HTMLButtonElement>(null)
+  const total = measures.reduce((sum, { weightTenths }) => sum + weightTenths, 0)
+  const addsUp = !problems.some(({ code }) => code === 'weight')
   const users = leaving ? plansOn(scenario, leaving.id) : []
 
   function answer(yes: boolean) {
@@ -38,11 +50,15 @@ export function Measures({ heading, scenario, problems, onChange }: ScreenProps)
           {text}
         </p>
       ))}
+      <p class="intro">
+        {measuresCopy.choice} <a href="#sources">{sourcesCopy.title}</a>
+      </p>
       <div ref={list}>
         {measures.map((measure) => (
           <MeasureRow
             key={measure.id}
             measure={measure}
+            scenario={scenario}
             problems={problems}
             onChange={(changes) =>
               onChange({
@@ -54,18 +70,45 @@ export function Measures({ heading, scenario, problems, onChange }: ScreenProps)
           />
         ))}
       </div>
-      <button
-        ref={add}
-        type="button"
-        class="add"
-        onClick={() => {
-          onChange({ ...scenario, measures: [...measures, newMeasure(crypto.randomUUID())] })
-          // The new row is there by now, because the store draws the page at once.
-          list.current?.lastElementChild?.querySelector('input')?.focus()
-        }}
-      >
-        {measuresCopy.add}
-      </button>
+      <div class="under">
+        <button
+          ref={add}
+          type="button"
+          class="add"
+          onClick={() => {
+            onChange({ ...scenario, measures: [...measures, newMeasure(crypto.randomUUID())] })
+            // The new row is there by now, because the store draws the page at once.
+            list.current?.lastElementChild?.querySelector('input')?.focus()
+          }}
+        >
+          {measuresCopy.add}
+        </button>
+        <p class="total">
+          {addsUp ? (
+            <>
+              <span>{measuresCopy.total}</span>{' '}
+              <span>
+                <strong>{weight(total)}</strong>.
+              </span>{' '}
+              <strong>{measuresCopy.off(total)}</strong>
+            </>
+          ) : (
+            <strong>{measuresCopy.noTotal}</strong>
+          )}
+        </p>
+      </div>
+      {measuresCopy.notes(measures).map((note) => (
+        <p key={note} class="notice">
+          {note}
+        </p>
+      ))}
+      <section>
+        <h3>{sourcesCopy.checklist}</h3>
+        <div>
+          <p class="hint">{measuresCopy.checklistHint}</p>
+          <Points of={sourcesCopy.points.checklist} />
+        </div>
+      </section>
       {leaving && (
         <Question
           words={
@@ -82,16 +125,19 @@ export function Measures({ heading, scenario, problems, onChange }: ScreenProps)
 
 function MeasureRow({
   measure,
+  scenario,
   problems,
   onChange,
   onRemove,
 }: {
   measure: Measure
+  scenario: Scenario
   problems: readonly Problem[]
   onChange: (changes: Partial<Measure>) => void
   onRemove: () => void
 }) {
   const error = (field: Problem['field']) => fieldError(problems, field, { measure })
+  const reached = spread(scenario, measure)
   return (
     <fieldset class="measure" aria-label={measure.name.trim() || measuresCopy.unnamed}>
       <TextField
@@ -151,6 +197,18 @@ function MeasureRow({
         error={error('baselinePeriods')}
         onChange={(baselinePeriods) => onChange({ baselinePeriods })}
       />
+      <div class="facts">
+        {hasDirection(measure) && <p>{measuresCopy.direction(measure)}</p>}
+        <p>
+          {reached ? (
+            measuresCopy.spread(reached, measure, scenario.performers.length)
+          ) : (
+            <>
+              {measuresCopy.noResults} <a href="#people">{measuresCopy.toPeople}</a>
+            </>
+          )}
+        </p>
+      </div>
       <button type="button" onClick={onRemove}>
         {measuresCopy.remove}
         <span class="unseen">{measuresCopy.removeWhich(measure)}</span>

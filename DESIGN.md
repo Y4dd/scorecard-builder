@@ -188,6 +188,13 @@ On the sheet, no panel: a 2px rule above the first row and a 1px line between ro
 - **Where there are kinds,** such as plans, there is an Add button for each, side by side. A row's kind is its heading and doesn't change. What the row comes to stands under its fields as a sentence in the body size, with the plan's square if it is one of the two compared.
 - **Something that is still needed** can't be removed. The button stays, and the question is replaced by the reason, with a way to where it can be changed.
 
+### Measures screen
+Rows of fields, one per measure. What the tool works out isn't in a field, so it stands on the sheet at the small size, in the same ink: which way is better, and what the team reached.
+- **On a laptop** a row has two lines. First the name, unit, baseline, goal, weight, cap and checkbox, then what the baseline rests on, with the facts beside it and Remove at the end. On a phone the facts come after the fields, and Remove last.
+- **The total** is on the line of the Add button, under the weights it adds up, in bold with what is missing or over. Nothing stands after it when it is 100%.
+- **A note** is a small sentence under the total, for a team that breaks one of the tool's own conventions. It says that it is a convention, and stops nothing.
+- **The checklist** comes last and looks like a section of the Sources page, because it is for reading: `Points` (`src/components/Points.tsx`) draws both.
+
 ### Left out
 Who can't be compared, right under the costs they aren't in: how many in bold, then what is missing and for whom, then a link to where it is filled in. It is one paragraph at the small size, because every line of it moves the chart down. When nobody can be compared, it takes the place of the whole comparison, with each part on its own line, and only "Hide names" and the notice stay.
 

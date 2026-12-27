@@ -64,7 +64,7 @@ The backup prompt: the line under the header says that the team is only in this 
 
 **Acceptance.** Automated: a scenario exported and opened again is identical, in three engines; the file keeps the names while they are hidden; broken JSON, another program's JSON, a newer version and a scenario `validate()` refuses each change nothing and give a message; replacing asks first; exporting makes no network request. Manual (the user): none.
 
-### P2-T3: The Measures screen and checklist
+### P2-T3: The Measures screen and checklist [built 2026-12-26, manual check pending]
 **Depends on:** P2-T1. **Model:** Opus.
 
 **First, the fields.** Design text fields, number and money cells, errors beside a field, adding and removing a row, and the question asked before something is deleted, with the `impeccable` skill and by `DESIGN.md`'s rules (white means yours, no red). Put them in `src/components/` and describe them in `DESIGN.md`, because T4 and T6 build on them. A number field keeps what was typed until it is a number, shows its error beside it, and is never silently rounded. Push this part as soon as it is approved.
@@ -79,6 +79,16 @@ The backup prompt: the line under the header says that the team is only in this 
 - **`fieldError(problems, 'goal', { measure })`** (`src/copy/fields.ts`) gives the short words for one field, with `{ performer }`, `{ plan }`, both, or `{ place }` for the compared plans. `problemText` stays for the line under the header, which has to say where.
 - **After a row is removed,** move the focus: its button is gone. The store draws the page before `onChange` returns, so the new page is there on the next line.
 - **Reading a number** is in `src/logic/typed.ts`, shared with the CSV reader.
+
+**Built, decisions:**
+- **Fields.** An error waits until the field is left, because half a number isn't an error, and goes as soon as it is put right. A new row shows at once what it needs. The words at a field are short ones of their own, because the full sentence, which has to say where, is under the header. A % sign may be typed after any plain number or weight, with or without % as the unit, and money takes none. Nothing has a Save button: each key saves the team if it is valid.
+- **Removing** always asks. While a threshold plan pays on the measure, the same window says so, names the plan and leads to Plans, so the button never does nothing.
+- **The question window** (`Question`, for every screen) answers in the click or the Escape itself, not from the browser's `close` event. That event comes a moment after the focus is back on the button, and an Enter in between was lost. A caller has to take the question away in `onAnswer` at once, without waiting for anything.
+- **What the team reached** counts only the results that are numbers. The middle of an even count is halfway between two results, and exact. While the baseline or the goal is missing, or they are equal, neither the direction nor the count below the baseline is given. For a lower-is-better measure it says "above the baseline".
+- **The checklist** has the evidence file's five questions word for word, with the sources named there, and a unit test holds it to that file. The part-time question says that it is a point of fairness, not a finding. It is on the Sources page too, from the same text.
+- **The Sources page** no longer says that three rules are still to come: all three are in the tool now, the one about new plans through T6.
+- **The scoring** is called the tool's own choice above the rows, with a link to the sources, and the baseline is explained as P0-T8 asked: a result at it earns nothing on that measure.
+- **Known limits:** more than about five measures make a long page on a phone, which the phase allows, and measures can't be reordered, because nobody asked for it.
 
 ### P2-T4: The People and data screen
 **Depends on:** P2-T3. **Model:** Opus.

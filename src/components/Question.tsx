@@ -12,7 +12,7 @@ export interface QuestionWords {
 
 /**
  * Asks before something is replaced or deleted. It opens where it is mounted, so mount it when the
- * question comes up and take it away in `onAnswer`. Escape is a no.
+ * question comes up and take it away in `onAnswer`, at once. Escape is a no.
  */
 export function Question({
   words: { title, text, yes, no },

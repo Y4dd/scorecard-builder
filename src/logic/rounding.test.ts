@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   distance,
+  halfway,
   payoutCents,
   rawScore,
   SCORE_UNITS,
@@ -167,4 +168,11 @@ test(`${cases} random payouts match the exact one and the one worked out from th
     scoreTies > cases / 1000 && centTies > cases / 1000,
     `too few ties: ${scoreTies}, ${centTies}`,
   )
+})
+
+test('halfway between two figures is as on paper', () => {
+  assert.equal(halfway(108, 112), 110)
+  assert.equal(halfway(1.1, 2.2), 1.65) // (1.1 + 2.2) / 2 is 1.6500000000000001
+  assert.equal(halfway(-3, 4), 0.5)
+  assert.equal(halfway(4.35, 4.35), 4.35)
 })

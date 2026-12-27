@@ -220,6 +220,8 @@ test('a question can be asked again the moment it is answered', async ({ page, b
       await expect(asked).toHaveCount(0)
     }
   }
+  // None of those answers was a yes.
+  await expect(row(page, rating.name)).toBeVisible()
   await leave.press('Enter')
   await asked.evaluate((dialog: HTMLDialogElement) => dialog.close())
   await expect(asked).toHaveCount(0)

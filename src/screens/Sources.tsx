@@ -1,6 +1,7 @@
 import type { Ref } from 'preact'
+import { Citations, Points } from '../components/Points.tsx'
 import { noticesCopy } from '../copy/app.ts'
-import { freeCopies, type Point, type Source, sources, sourcesCopy } from '../copy/sources.ts'
+import { sourcesCopy } from '../copy/sources.ts'
 
 const { points, matrix } = sourcesCopy
 
@@ -24,18 +25,10 @@ export function Sources({
       {sourcesCopy.intro.map((text) => (
         <p key={text}>{text}</p>
       ))}
-      {(['limits', 'rules'] as const).map((part) => (
+      {(['limits', 'rules', 'checklist'] as const).map((part) => (
         <section key={part}>
           <h3>{sourcesCopy[part]}</h3>
-          <div>
-            {points[part].map((point) => (
-              <div key={point.title} class="point">
-                <h4>{point.title}</h4>
-                <p>{point.text}</p>
-                <Citations {...point} />
-              </div>
-            ))}
-          </div>
+          <Points of={points[part]} />
         </section>
       ))}
       <section>
@@ -66,43 +59,5 @@ export function Sources({
         </div>
       </section>
     </>
-  )
-}
-
-function Citations({ support, sources: lists }: Pick<Point, 'support' | 'sources'>) {
-  return (
-    <div class="citations">
-      {support && (
-        <p>
-          {sourcesCopy.support} {support}
-        </p>
-      )}
-      {lists.map(([kind, ids]) => (
-        <p key={kind}>
-          {kind}{' '}
-          {ids.map((id, i) => {
-            const [name, address, read]: Source = sources[id]
-            const free = freeCopies[id]
-            return (
-              <span key={id}>
-                {i > 0 && '; '}
-                <a href={address}>{name}</a>
-                {read && ` ${sourcesCopy.summaryOnly}`}
-                {free && (
-                  <>
-                    {' ('}
-                    <a href={free[0]}>
-                      {free[1]}
-                      <span class="unseen">{sourcesCopy.copyOf(name)}</span>
-                    </a>
-                    )
-                  </>
-                )}
-              </span>
-            )
-          })}
-        </p>
-      ))}
-    </div>
   )
 }

@@ -9,7 +9,8 @@
   border-top: var(--head-rule);
 }
 
-/* A row of fields per measure, and what its baseline rests on under them. */
+/* A row of fields per measure, and under them what its baseline rests on and what the team reached. The
+   name (1) and where the baseline came from (8) take a line each. */
 .measure {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -29,17 +30,34 @@
 }
 
 .measure > :nth-child(1),
-.measure > :nth-child(8) {
+.measure > :nth-child(8),
+.measure > :nth-child(9),
+.measure > .facts {
   grid-column: 1 / -1;
-}
-
-.measure > :nth-child(9) {
-  grid-column: span 4;
 }
 
 /* Never narrower than its word. */
 .measure > button {
-  justify-self: end;
+  justify-self: start;
+}
+
+.facts > p {
+  font-size: var(--small);
+}
+
+.facts p + p {
+  margin-top: 4px;
+}
+
+/* The button under the last row, and the total under the weights. */
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  padding-top: 16px;
+  font-size: var(--small);
+  border-top: var(--head-rule);
 }
 
 .check {
@@ -55,44 +73,79 @@
 }
 
 /* On the line of the fields beside it, whose labels are above them. */
-.measure > .check,
-.measure > button {
+.measure > .check {
   margin-top: calc(1.45em + 4px);
+}
+
+/* A note names measures, and a name can be one long word. */
+.measures > .notice {
+  overflow-wrap: anywhere;
+}
+
+.measures section .hint {
+  margin: 0 0 12px;
 }
 
 @media (pointer: coarse) {
   .check,
-  .measure > button,
-  .measures .add {
+  .measures button {
     min-height: 44px;
   }
 }
 
 /* In ems, which are the reader's own text size here: large text takes the narrower layouts. */
 @media (max-width: 22em) {
-  .measure > *,
-  .measure > :nth-child(9) {
+  .measure > * {
     grid-column: span 3;
   }
 }
 
 @media (min-width: 56.25em) {
-  .measure {
+  .measure,
+  .under {
+    display: grid;
     grid-template-columns: minmax(0, 3.2fr) minmax(0, 1.2fr) repeat(6, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .measure > *,
-  .measure > :nth-child(1) {
+  .measure > :nth-child(1),
+  .measure > :nth-child(8) {
     grid-column: span 1;
   }
 
   .measure > .check,
-  .measure > :nth-child(8),
   .measure > :nth-child(9) {
     grid-column: span 2;
   }
 
+  .measure > .facts {
+    grid-column: span 4;
+  }
+
   .measure > button {
     grid-column: -2;
+    justify-self: end;
+    margin-top: calc(1.45em + 4px);
+  }
+
+  .under > button {
+    justify-self: start;
+  }
+
+  /* Each part under the fields it adds up. */
+  .total {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 2 / -1;
+  }
+
+  .total > :first-child,
+  .total > :last-child {
+    grid-column: span 3;
+  }
+
+  .total > span:first-child {
+    text-align: right;
   }
 }

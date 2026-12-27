@@ -1,5 +1,15 @@
 import type { QuestionWords } from '../components/Question.tsx'
+import {
+  FEWEST_MEASURES,
+  hasSmallWeight,
+  MOST_MEASURES,
+  SMALL_WEIGHT,
+  type spread,
+} from '../logic/measures.ts'
+import { higherIsBetter } from '../logic/score.ts'
+import { FULL_WEIGHT } from '../logic/weights.ts'
 import type { Measure, ThresholdPlan } from '../types.ts'
+import { figure, weight } from './compare.ts'
 
 const named = ({ name }: Measure) => name.trim() || 'this measure'
 
@@ -8,8 +18,11 @@ export const measuresCopy = {
   title: 'Measures',
   intro: [
     'Each result gets a score: 0 at the baseline, 100 at the goal, and on in a straight line up to the cap. The weight is how much that score counts toward the total.',
+    'The baseline is where earning starts, not necessarily the team’s usual result. A result at the baseline, or short of it, earns nothing on that measure.',
     '“Counts volume” is for a measure of how much gets done, not how well.',
   ],
+  /** Before a link to the sources. */
+  choice: 'This scoring is the tool’s own choice, not science.',
   name: 'Name',
   unit: 'Unit',
   baseline: 'Baseline',
@@ -19,6 +32,54 @@ export const measuresCopy = {
   countsVolume: 'Counts volume',
   source: 'Where the baseline came from',
   periods: 'Periods it rests on',
+  /** Which way is better, from two different figures. */
+  direction: (measure: Measure) =>
+    `${higherIsBetter(measure) ? 'Higher' : 'Lower'} is better: ${figure(measure.baseline)} scores 0 and ${figure(measure.goal)} scores 100.`,
+  noResults: 'Nobody has a result yet.',
+  toPeople: 'Enter the results',
+  /** What the team reached, to judge the baseline and the goal by. */
+  spread: (
+    { count, lowest, middle, highest, short }: NonNullable<ReturnType<typeof spread>>,
+    measure: Measure,
+    people: number,
+  ) => {
+    const of = count < people ? `${count} of ${people}` : count
+    const reached = `Results of ${of} ${people === 1 ? 'person' : 'people'}: lowest ${figure(lowest)}, middle ${figure(middle)}, highest ${figure(highest)}.`
+    if (short === null) return reached
+    const side = higherIsBetter(measure) ? 'below' : 'above'
+    if (short === 0) return `${reached} Of those, none is ${side} the baseline.`
+    const [is, scores] = short === 1 ? ['is', 'scores'] : ['are', 'score']
+    return `${reached} Of those, ${short} ${is} ${side} the baseline and ${scores} 0.`
+  },
+
+  total: 'The weights total',
+  /** How far the total is from 100%. Nothing when it is right. */
+  off: (units: number) => {
+    if (units === FULL_WEIGHT) return ''
+    const by = weight(Math.abs(units - FULL_WEIGHT))
+    return units < FULL_WEIGHT ? `${by} is missing.` : `That is ${by} too much.`
+  },
+  noTotal: 'The weights can’t be added up yet.',
+
+  /** What breaks this tool's own conventions. It stops nothing. */
+  notes: (measures: readonly Measure[]) => {
+    const { length } = measures
+    const small = measures
+      .filter(hasSmallWeight)
+      .map(
+        (measure) =>
+          `${measure.name.trim() || 'A measure without a name'} has ${weight(measure.weightTenths)}`,
+      )
+    const own = 'That is its own convention, not science.'
+    return [
+      (length < FEWEST_MEASURES || length > MOST_MEASURES) &&
+        `This tool suggests ${FEWEST_MEASURES} to ${MOST_MEASURES} measures. ${own} This team has ${length}.`,
+      small.length > 0 &&
+        `This tool suggests a weight of ${weight(SMALL_WEIGHT)} or more, or 0%. ${own} ${small.join(', ')}.`,
+    ].filter((note) => note !== false)
+  },
+  checklistHint: 'To think about, not to fill in. Nothing here is saved.',
+
   /** For a screen reader, until it has a name. */
   unnamed: 'New measure',
   add: 'Add a measure',

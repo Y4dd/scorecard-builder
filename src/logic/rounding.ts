@@ -37,6 +37,12 @@ export function distance(a: number, b: number): number {
   return Number(x > y ? x - y : y - x) / Number(one)
 }
 
+/** The middle of two typed figures, as on paper: of 1.1 and 2.2 it is 1.65, not 1.6500000000000001. */
+export function halfway(a: number, b: number): number {
+  const [x, y, one] = exactly(a, b, 1)
+  return Number(x + y) / Number(2n * one)
+}
+
 /** Where a result falls between baseline (0) and goal (100), before the floor of 0 and the cap. In score units. */
 export function rawScore(result: number, baseline: number, goal: number): number {
   const [r, b, g] = exactly(result, baseline, goal)

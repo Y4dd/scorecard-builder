@@ -95,9 +95,10 @@ test('every link to a study is marked checked, and all the limits and choices ar
   page,
 }) => {
   await page.goto('./#sources')
-  const { limits, rules } = sourcesCopy.points
-  await expect(page.locator('h4')).toHaveText([...limits, ...rules].map(({ title }) => title))
-  await expect(page.locator('.point > p')).toHaveText([...limits, ...rules].map(({ text }) => text))
+  const { limits, rules, checklist } = sourcesCopy.points
+  const points = [...limits, ...rules, ...checklist]
+  await expect(page.locator('h4')).toHaveText(points.map(({ title }) => title))
+  await expect(page.locator('.point > p')).toHaveText(points.map(({ text }) => text))
   await expect(page.locator('.sources li')).toHaveText(sourcesCopy.choicesList)
 
   const evidence = readFileSync('docs/evidence.md', 'utf8').split('\n')
