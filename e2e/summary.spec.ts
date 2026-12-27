@@ -137,6 +137,37 @@ test('paper has the Summary in place of Compare, with the notice', async ({ page
   await expect(page.getByRole('note')).toBeVisible()
 })
 
+test('it says what isn’t the team’s own yet, also on paper and with names hidden', async ({
+  page,
+  baseURL,
+}) => {
+  const [planA, planB] = sampleScenario.plans
+  const line = page.locator('.sheet .not-own')
+  await page.goto('./#sample-summary')
+  await expect(page.locator('.sheet')).toBeVisible()
+  await expect(line).toHaveCount(0) // the box with the team says that all of it is invented
+
+  // Everyone has a result of their own, but still the sample's name.
+  const results = sampleScenario.results.map((one) => ({ ...one, value: one.value + 1 }))
+  const measures = sampleScenario.measures.map((one) => ({ ...one, unit: '', cap: 130, goal: 150 }))
+  const own = { ...sampleScenario, name: 'North desk', measures, results }
+  await placeScenario(page, baseURL as string, TEAM_KEY, own)
+  await page.goto('./')
+  await page.getByLabel(compareCopy.hideNames).check()
+  await page.emulateMedia({ media: 'print' })
+  await expect(line).toBeVisible()
+  await expect(line).toHaveText(
+    'Not the team’s own yet: 10 people and Plan A, from this tool’s invented sample.',
+  )
+
+  const plans = [{ ...planA, threshold: 100 }, planB] as Scenario['plans']
+  const performers = own.performers.map((one, i) => ({ ...one, name: `Colleague ${i + 1}` }))
+  await placeScenario(page, baseURL as string, TEAM_KEY, { ...own, performers, plans })
+  await page.reload()
+  await expect(page.locator('.about')).toContainText('North desk')
+  await expect(line).toHaveCount(0)
+})
+
 test('it names the period in full, and the day', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 26, 18))
   await page.goto('./#summary')

@@ -98,10 +98,12 @@ export function largeTeam(size: number): Scenario {
 
 /**
  * `size` people compared, with everything the printed page can have apart from the what-if line: one more
- * person who is left out, a plan that pays for volume alone, and a reason under almost everyone.
+ * person who is left out, a plan that pays for volume alone, a reason under almost everyone, and Tom Walsh,
+ * who is still the sample's.
  */
 export function fullTeam(size: number): Scenario {
-  const team = largeTeam(size + 1)
+  const text = JSON.stringify(largeTeam(size + 1)).replaceAll('"person-7"', '"tom"')
+  const team: Scenario = JSON.parse(text)
   return {
     ...team,
     measures: team.measures.map((one) => ({ ...one, countsVolume: one.id === 'revenue' })),

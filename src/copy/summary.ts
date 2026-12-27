@@ -1,6 +1,7 @@
 import type { Comparison, PersonComparison } from '../logic/compare.ts'
 import { appName } from './app.ts'
 import { figure, list, money, quarterOf } from './compare.ts'
+import { leftoversCopy } from './leftovers.ts'
 import { paySum, shortfalls } from './working.ts'
 
 // The words that only the Summary has. It is read on paper, later, by people who may not know the tool, so
@@ -51,6 +52,10 @@ export const summaryCopy = {
   day: (date: Date) => day.format(date),
   whatIf: 'What-if weights.',
   whatIfText: 'They were tried out on the Compare screen and aren’t the team’s own.',
+  /** What is still the sample's, as in the line above the screens (leftovers.ts), in words for paper. */
+  notOwn: 'Not the team’s own yet:',
+  notOwnText: (parts: ReturnType<typeof leftoversCopy.parts>) =>
+    `${leftoversCopy.list.format(parts.map(({ text }) => text))}, from this tool’s invented sample.`,
   measures: 'Measures',
   measure: 'Measure',
   weight: 'Weight',

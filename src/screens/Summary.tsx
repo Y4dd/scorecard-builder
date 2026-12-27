@@ -16,6 +16,7 @@ import {
   volumeWarning,
   weight,
 } from '../copy/compare.ts'
+import type { leftoversCopy } from '../copy/leftovers.ts'
 import { shortLossReason, summaryCopy } from '../copy/summary.ts'
 import { plain } from '../copy/terms.ts'
 import { compare } from '../logic/compare.ts'
@@ -42,6 +43,7 @@ export function Summary({
   heading,
   scenario,
   sample,
+  leftover,
   moves: { weighting, moved },
   names,
   open,
@@ -50,6 +52,8 @@ export function Summary({
   /** With names hidden, it has none. */
   scenario: Scenario
   sample: boolean
+  /** What in an own team is still the sample's. */
+  leftover: ReturnType<typeof leftoversCopy.parts>
   moves: SliderMoves
   names: NamesHidden
   /** It is the open screen, not only there for paper. */
@@ -110,6 +114,11 @@ export function Summary({
             </div>
           </dl>
 
+          {leftover.length > 0 && (
+            <p class="not-own">
+              <strong>{summaryCopy.notOwn}</strong> {summaryCopy.notOwnText(leftover)}
+            </p>
+          )}
           {moved && (
             <p class="what-if">
               <strong>{summaryCopy.whatIf}</strong> {summaryCopy.whatIfText}

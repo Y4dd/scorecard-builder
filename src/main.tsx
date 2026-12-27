@@ -12,6 +12,7 @@ import { Explanations } from './components/Term.tsx'
 import { UnreadableNotice } from './components/UnreadableNotice.tsx'
 import { appName, footerCopy, navCopy, privacy } from './copy/app.ts'
 import { hideNames } from './copy/compare.ts'
+import { leftoversCopy } from './copy/leftovers.ts'
 import { measuresCopy } from './copy/measures.ts'
 import { peopleCopy } from './copy/people.ts'
 import { plansCopy } from './copy/plans.ts'
@@ -20,6 +21,7 @@ import { sourcesCopy } from './copy/sources.ts'
 import { summaryCopy } from './copy/summary.ts'
 import { teamCopy } from './copy/team.ts'
 import { sampleScenario } from './data/sampleScenario.ts'
+import { leftovers } from './logic/leftovers.ts'
 import { Compare } from './screens/Compare.tsx'
 import { Measures } from './screens/Measures.tsx'
 import { useMoves } from './screens/moves.ts'
@@ -244,6 +246,8 @@ function App({ saved }: { saved: Saved }) {
             heading={heading}
             scenario={visible}
             sample={sampleShows}
+            // From the team with its names, because a sample's name counts too.
+            leftover={sampleShows ? [] : leftoversCopy.parts(leftovers(compared))}
             moves={moves}
             names={names}
             open={summary}
