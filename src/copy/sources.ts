@@ -118,7 +118,7 @@ const rules: Point[] = [
     ],
   },
   {
-    title: 'The comparison replays a past quarter and isn’t a forecast',
+    title: 'The comparison replays a past period and isn’t a forecast',
     text: 'One period is a noisy guide to someone’s usual results, and unusually high or low results tend to be followed by more ordinary ones. People can also work differently once the plan changes.',
     support: 'strong.',
     sources: [['', ['sturman', 'barnett', 'freeman']]],
