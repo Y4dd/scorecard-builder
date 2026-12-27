@@ -42,6 +42,8 @@ Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3
 Decisions up to the end of Phase 2 are in [`docs/decisions/kickoff.md`](docs/decisions/kickoff.md) and in [`phase-0.md`](docs/decisions/phase-0.md), [`phase-1.md`](docs/decisions/phase-1.md) and [`phase-2.md`](docs/decisions/phase-2.md) beside it, at the end of each. They are still in force.
 
 - 2026-12-26: **The user set the goal "Finish the entire plan"**, without waiting for answers. So Phase 2 starts before the managers' test, and Form, the recommended theme, becomes the only one. The four candidates can still be opened at commit `d5456ba`, and the user can change the pick. Each release still needs its own yes.
+- 2026-12-27: **A typed value counts once its field is left.** It is saved and shown in results then, no longer at each key, so half a number is never saved. This replaces "as soon as the whole scenario is valid" in Phase 2 and "each key saves the team" in P2-T2.
+- 2026-12-27: **The sample's bonus opportunity counts as the sample's** while everyone who came with it still has it and no compared plan pays that amount. Known limit: a team that really offers $500 sees the line too.
 - 2026-12-26: **Figures that leave out the latest changes say so** (P3-T4), on Compare, Scores, the Summary and the printout, while something entered can't be saved. The three screens go on showing the last saved version.
 - 2026-12-26: **"Make this mine" copies the sample without its period** (P3-T4), so nobody's results are labeled with the sample's quarter.
 - 2026-12-26: **`docs/architecture.md` no longer copies the core types** (P3-T4). They are in `src/types.ts`.
