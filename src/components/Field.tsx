@@ -1,5 +1,5 @@
 import type { ComponentChildren, Ref } from 'preact'
-import { useId, useState } from 'preact/hooks'
+import { useId, useRef, useState } from 'preact/hooks'
 import { numberKinds } from '../copy/fields.ts'
 import './field.css'
 
@@ -13,6 +13,10 @@ interface FieldProps {
   describedBy?: string
   field?: Ref<HTMLInputElement>
 }
+
+/** Escape in a field puts back what was there. With an explanation open over the page, it closes that first. */
+export const isUndo = ({ key, isComposing }: KeyboardEvent) =>
+  key === 'Escape' && !isComposing && !document.querySelector(':popover-open')
 
 /** A field for text. What is typed goes out at each key, and is saved once the field is left (main.tsx). */
 export function TextField({
@@ -36,6 +40,9 @@ export function TextField({
   // there goes as soon as it is put right.
   const [waits, setWaits] = useState(false)
   const shown = waits ? undefined : error
+  /** What it showed before somebody typed in it, and what they typed. The store takes the team back (main.tsx),
+   * but to the team, two texts that aren't numbers are the same. */
+  const typing = useRef<{ before: string; text: string } | null>(null)
   return (
     <div class={cell ? 'field cell' : 'field'}>
       {!cell && <label for={id}>{label}</label>}
@@ -57,9 +64,20 @@ export function TextField({
         }
         onInput={(event) => {
           if (!error) setWaits(true)
-          onChange(event.currentTarget.value)
+          const text = event.currentTarget.value
+          typing.current = { before: typing.current?.before ?? value, text }
+          onChange(text)
         }}
-        onBlur={() => {
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') typing.current = null
+          // Not when another tab has changed it since.
+          if (!isUndo(event) || typing.current?.text !== value) return
+          onChange(typing.current.before)
+          typing.current = null
+        }}
+        onBlur={(event) => {
+          // It is still the one in use when another window takes the focus.
+          if (event.currentTarget !== document.activeElement) typing.current = null
           setWaits(false)
           onLeave?.()
         }}

@@ -336,6 +336,69 @@ test('a tab in which somebody is typing asks too, and never undoes another tab�
   assert.equal(inStorage(), 'Newer')
 })
 
+test('typing can be taken back as if it had never been', () => {
+  const { storage, open, inStorage } = browser(text('Mine'))
+  const store = open()
+  const [was, before] = [store.saved, storage.getItem(TEAM_KEY)]
+  store.undo() // nothing was typed
+  assert.equal(store.saved, was)
+
+  for (const typed of [team('Min'), invalid('Mine')]) {
+    store.typing()
+    store.change(typed)
+    store.undo()
+    // The same version, with its time, so no copy looks older than it is.
+    assert.equal(store.saved.team, was.team)
+    assert.equal(store.saved.valid, was.valid)
+    assert.deepEqual(store.saved.problems, [])
+    store.leave()
+    assert.equal(storage.getItem(TEAM_KEY), before)
+  }
+
+  // Also when the page was hidden on the way.
+  store.typing()
+  store.change(team('Min'))
+  store.keep()
+  assert.equal(inStorage(), 'Min')
+  store.undo()
+  assert.deepEqual(JSON.parse(storage.getItem(TEAM_KEY) ?? ''), team('Mine'))
+  assert.equal(store.saved.valid, was.valid)
+})
+
+test('taking typing back leaves earlier changes and problems as they were', () => {
+  const { open, inStorage } = browser(text('Mine'))
+  const store = open()
+  store.change(invalid('Next'))
+  const { team: draft, problems } = store.saved
+  store.typing()
+  store.change(team('Nex')) // which happens to put the problem right
+  store.undo()
+  assert.deepEqual([store.saved.team, store.saved.problems], [draft, problems])
+  assert.deepEqual([store.saved.valid?.name, inStorage()], ['Mine', 'Mine'])
+
+  // What was finished stays.
+  store.typing()
+  store.change(team('Finished'))
+  store.leave()
+  store.undo()
+  assert.deepEqual([store.saved.team?.name, inStorage()], ['Finished', 'Finished'])
+})
+
+test('taking typing back never replaces another tab’s version', () => {
+  const { open, inStorage } = browser(text('Mine'))
+  const [a, b] = [open(), open()]
+  a.typing()
+  a.change(team('Min'))
+  b.change(team('From B'))
+  a.check()
+  a.undo()
+  a.leave()
+  assert.ok(a.saved.conflict)
+  assert.equal(inStorage(), 'From B')
+  a.takeOther()
+  assert.equal(a.saved.team?.name, 'From B')
+})
+
 test('the other tab’s version can be gone by the time it is chosen', () => {
   const { storage, open } = browser(text('Mine'))
   const [a, b] = [open(), open()]

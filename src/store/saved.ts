@@ -65,8 +65,8 @@ export function openStore(storage: () => Storage, onChange: (saved: Saved) => vo
   /** The stored text this tab last read or wrote. It never overwrites any other. */
   let seen: string | null = null
   let saved = load()
-  /** While somebody types in a field: the last valid version from before that. */
-  let before: Scenario | null = null
+  /** While somebody types in a field: how everything was before that. */
+  let before: Saved | null = null
 
   function load(): Saved {
     const nothing = { problems: [], failed: false, conflict: false }
@@ -161,13 +161,15 @@ export function openStore(storage: () => Storage, onChange: (saved: Saved) => vo
     set(problems.length > 0 ? { team, problems } : { team, valid: team, problems, ...save(team) })
   }
 
+  /** The last valid version from before the typing, saved again if `keep` has put another in its place. */
+  const untyped = ({ valid }: Saved): Partial<Saved> =>
+    valid && valid !== saved.valid ? { valid, ...save(valid) } : {}
+
   /** Saves what is typed so far, or takes back what was saved of it if it has a problem by now. */
   function keep() {
     if (!before) return
     if (saved.team && isPending(saved)) put(saved.team)
-    else if (saved.problems.length > 0 && saved.valid !== before) {
-      set({ valid: before, ...save(before) })
-    }
+    else if (saved.problems.length > 0 && saved.valid !== before.valid) set(untyped(before))
   }
 
   return {
@@ -181,13 +183,20 @@ export function openStore(storage: () => Storage, onChange: (saved: Saved) => vo
     // shortcut: a browser that crashes loses what was typed in the field in use, though the line under the
     // header says "Saved" by then, save it under a key of its own if anyone meets that
     typing() {
-      before ??= saved.valid
+      before ??= saved
     },
     /** Call when the page may be gone soon, while the field stays in use. */
     keep,
     /** Call when the field is left, or its value finished in another way. */
     leave() {
       keep()
+      before = null
+    },
+    /** Takes back what was typed since the field was entered, or since a value in it was finished. */
+    undo() {
+      if (!before) return
+      const { team, problems } = before
+      set({ team, problems, ...untyped(before) })
       before = null
     },
     /** Puts another team in place, such as one from a file. */

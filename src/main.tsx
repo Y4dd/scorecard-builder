@@ -4,6 +4,7 @@ import './styles.css'
 import './shell.css'
 import { render } from 'preact'
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { isUndo } from './components/Field.tsx'
 import { FileButtons } from './components/FileButtons.tsx'
 import { Leftovers } from './components/Leftovers.tsx'
 import { MakeMine } from './components/MakeMine.tsx'
@@ -359,8 +360,9 @@ addEventListener(
 )
 // A checkbox is ticked before its click is told, and the page drawn in between would untick it.
 addEventListener('change', (event) => !isOn(event, TEXT_FIELD) && store.leave())
-addEventListener('keydown', ({ key, isComposing }) => {
-  if (key === 'Enter' && !isComposing) store.leave()
+addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing) store.leave()
+  if (isUndo(event)) store.undo()
 })
 addEventListener('hashchange', store.leave)
 // When another window takes the focus from this one, the field is still the one in use here.

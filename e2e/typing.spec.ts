@@ -73,9 +73,10 @@ const hide = (page: Page, hidden: boolean) =>
 
 /** As when another window takes the focus from this one: the field is still the one in use here. */
 const otherWindow = (page: Page) =>
-  page.evaluate(() =>
-    document.activeElement?.dispatchEvent(new FocusEvent('focusout', { bubbles: true })),
-  )
+  page.evaluate(() => {
+    document.activeElement?.dispatchEvent(new FocusEvent('blur'))
+    document.activeElement?.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
+  })
 
 /** Reloads, and leaves the page when the browser asks. True when it asked. */
 async function reload(page: Page) {
@@ -88,20 +89,27 @@ async function reload(page: Page) {
   return asked
 }
 
+const fields: [what: string, Editor, (page: Page) => ReturnType<Page['getByLabel']>, string][] = [
+  ['a baseline', 'measures', inRow(tickets.name, measuresCopy.baseline), '9o5'],
+  ['a goal', 'measures', goal, '9o5'],
+  ['a measure’s cap', 'measures', inRow(tickets.name, measuresCopy.cap), '130o'],
+  ['a number of periods', 'measures', inRow(tickets.name, measuresCopy.periods), '9o5'],
+  ['a bonus opportunity', 'people', cellOf(peopleCopy.bonus), '9o5'],
+  ['a result', 'people', result, '9o5'],
+  ['an actual payout', 'people', cellOf(peopleCopy.plan(paid)), '9o5'],
+  ['a threshold', 'plans', inRow(planA.name, plansCopy.threshold(tickets.unit)), '9o5'],
+  ['a payout', 'plans', inRow(planA.name, plansCopy.payout), '9o5'],
+  ['a plan’s cap', 'plans', inRow(planB.name, plansCopy.cap), '90o'],
+  ['a minimum', 'plans', inRow(planB.name, plansCopy.minimum), '9o5'],
+]
+const names: [what: string, Editor, (page: Page) => ReturnType<Page['getByLabel']>][] = [
+  ['the team’s name', 'measures', name],
+  ['a measure’s name', 'measures', inRow(tickets.name, measuresCopy.name)],
+  ['a person’s name', 'people', inGrid(peopleCopy.nameField(1))],
+  ['a plan’s name', 'plans', inRow(planA.name, plansCopy.name)],
+]
+
 test.describe('half a value', () => {
-  const fields: [what: string, Editor, (page: Page) => ReturnType<Page['getByLabel']>, string][] = [
-    ['a baseline', 'measures', inRow(tickets.name, measuresCopy.baseline), '9o5'],
-    ['a goal', 'measures', goal, '9o5'],
-    ['a measure’s cap', 'measures', inRow(tickets.name, measuresCopy.cap), '130o'],
-    ['a number of periods', 'measures', inRow(tickets.name, measuresCopy.periods), '9o5'],
-    ['a bonus opportunity', 'people', cellOf(peopleCopy.bonus), '9o5'],
-    ['a result', 'people', result, '9o5'],
-    ['an actual payout', 'people', cellOf(peopleCopy.plan(paid)), '9o5'],
-    ['a threshold', 'plans', inRow(planA.name, plansCopy.threshold(tickets.unit)), '9o5'],
-    ['a payout', 'plans', inRow(planA.name, plansCopy.payout), '9o5'],
-    ['a plan’s cap', 'plans', inRow(planB.name, plansCopy.cap), '90o'],
-    ['a minimum', 'plans', inRow(planB.name, plansCopy.minimum), '9o5'],
-  ]
   for (const [what, screen, field, typed] of fields) {
     test(`${what} is neither saved nor shown`, async ({ page, baseURL }) => {
       await open(page, baseURL, screen)
@@ -121,12 +129,6 @@ test.describe('half a value', () => {
     })
   }
 
-  const names: [what: string, Editor, (page: Page) => ReturnType<Page['getByLabel']>][] = [
-    ['the team’s name', 'measures', name],
-    ['a measure’s name', 'measures', inRow(tickets.name, measuresCopy.name)],
-    ['a person’s name', 'people', inGrid(peopleCopy.nameField(1))],
-    ['a plan’s name', 'plans', inRow(planA.name, plansCopy.name)],
-  ]
   for (const [what, screen, field] of names) {
     test(`${what} cleared letter by letter is neither saved nor shown`, async ({
       page,
@@ -440,4 +442,127 @@ test('leaving a field in which nothing was typed saves nothing', async ({ page, 
   await link(page, navCopy.screens.compare).click()
   await hide(page, true)
   expect(await stored(page)).toBe(before)
+})
+
+test.describe('Escape', () => {
+  const every = [
+    ...fields,
+    ...names.map(([what, screen, field]) => [what, screen, field, 'S'] as const),
+    ['a weight', 'measures', inRow(tickets.name, measuresCopy.weight), '4o'] as const,
+    ['the period', 'people', inGrid(peopleCopy.period), '2'] as const,
+  ]
+  for (const [what, screen, field, typed] of every) {
+    test(`${what} is what it was again`, async ({ page, baseURL }) => {
+      await open(page, baseURL, screen)
+      const before = await stored(page)
+      const input = await field(page).elementHandle()
+      const value = await input?.inputValue()
+      await input?.selectText()
+      await page.keyboard.type(typed)
+      expect(await input?.inputValue()).toBe(typed)
+      await page.keyboard.press('Escape')
+      expect(await input?.inputValue()).toBe(value)
+      expect(await input?.evaluate((el) => el === document.activeElement)).toBe(true)
+      await page.keyboard.press('Tab')
+      expect(await input?.inputValue()).toBe(value)
+      await expect(state(page)).toHaveText(teamCopy.saved)
+      // To the letter, so with its time: the team counts as unchanged.
+      expect(await stored(page)).toBe(before)
+      expect(await reload(page)).toBe(false)
+    })
+  }
+
+  test('what isn’t a number leaves what the field showed', async ({ page, baseURL }) => {
+    await open(page, baseURL, 'measures')
+    // The same number, written in another way.
+    await goal(page).fill('120.0')
+    await goal(page).press('Escape')
+    await expect(goal(page)).toHaveValue('120')
+
+    // Two texts that aren't numbers are the same to the team.
+    await goal(page).fill('9o5')
+    await goal(page).press('Tab')
+    await goal(page).focus()
+    await page.keyboard.press('Escape')
+    await expect(goal(page)).toHaveValue('9o5')
+    await page.keyboard.type('x')
+    await page.keyboard.press('Escape')
+    await expect(goal(page)).toHaveValue('9o5')
+    await expect(goal(page)).toHaveAttribute('aria-invalid', 'true')
+
+    await button(page, measuresCopy.add).click()
+    const added = page.getByRole('group').last().getByLabel(measuresCopy.goal, { exact: true })
+    for (const lookAway of [() => {}, otherWindow]) {
+      await added.fill('abc')
+      await lookAway(page)
+      await added.press('Escape')
+      await expect(added).toHaveValue('')
+    }
+  })
+
+  test('never replaces what another tab has saved since', async ({ page, baseURL, context }) => {
+    await open(page, baseURL, 'people')
+    await result(page).selectText()
+    await page.keyboard.type('9')
+    await otherWindow(page) // so the 9 is saved, and the other tab builds on it
+    const other = await context.newPage()
+    await other.goto('./#people')
+    await typeInCell(other, peopleCopy.field(tom, 1, tickets.name), '140')
+    await expect(result(page)).toHaveValue('140')
+    await page.keyboard.press('Escape')
+    await expect(result(page)).toHaveValue('140')
+    await page.keyboard.press('Tab')
+    expect(ticketsOf(await storedTeam(page))).toBe(140)
+  })
+
+  test('takes back what was kept while another tab was looked at', async ({ page, baseURL }) => {
+    await open(page, baseURL, 'people')
+    const before = await storedTeam(page)
+    await result(page).selectText()
+    await page.keyboard.type('9')
+    await hide(page, true)
+    expect(ticketsOf(await storedTeam(page))).toBe(9)
+    await hide(page, false)
+    await page.keyboard.press('Escape')
+    await expect(result(page)).toHaveValue('130')
+    // With its time, so the team counts as unchanged.
+    expect(await storedTeam(page)).toEqual(before)
+  })
+
+  test('leaves what Enter finished, and other changes', async ({ page, baseURL }) => {
+    await open(page, baseURL, 'measures')
+    await goal(page).fill('125')
+    await goal(page).press('Enter')
+    await goal(page).press('Escape')
+    await expect(goal(page)).toHaveValue('125')
+    await goal(page).fill('12')
+    await goal(page).press('Escape')
+    await expect(goal(page)).toHaveValue('125')
+
+    // A click on a box saves the value and leaves its field in use. What the click changed stays.
+    const box = page.getByRole('group', { name: solved.name }).getByRole('checkbox')
+    await goal(page).fill('130')
+    await box.check()
+    expect((await storedTeam(page)).measures[0].goal).toBe(130)
+    await expect(goal(page)).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(goal(page)).toHaveValue('125')
+    await expect(box).toBeChecked()
+    const { measures } = await storedTeam(page)
+    expect([measures[0].goal, measures[1].countsVolume]).toEqual([125, true])
+  })
+
+  test('closes an explanation first', async ({ page, baseURL }) => {
+    await open(page, baseURL, 'measures')
+    await goal(page).selectText()
+    await page.keyboard.type('9')
+    await page.locator('.intro .term').first().click()
+    const opened = page.locator('.explanation:popover-open')
+    await expect(opened).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(opened).toHaveCount(0)
+    await expect(goal(page)).toHaveValue('9')
+    await page.keyboard.press('Escape')
+    await expect(goal(page)).toHaveValue('120')
+  })
 })
