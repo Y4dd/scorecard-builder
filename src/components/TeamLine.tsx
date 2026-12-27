@@ -58,23 +58,31 @@ export function TeamLine({
     if (!copy.current) return
     const page = document.documentElement
     const over = copy.current
+    // Otherwise the page stays where it is: somebody can have scrolled away from what has the focus.
+    const isUnder = (el: Element) => {
+      const [{ top, bottom }, cover] = [el.getBoundingClientRect(), over.getBoundingClientRect()]
+      return top < cover.bottom && bottom > cover.top
+    }
     const size = new ResizeObserver(() => {
       page.style.setProperty('--in-sight', `${over.offsetHeight}px`)
-      const inUse = document.activeElement as Element
-      const { top, bottom } = inUse.getBoundingClientRect()
-      // Not when somebody has scrolled away from it.
-      if (bottom > 0 && top < innerHeight) show(inUse)
+      const inUse = document.activeElement
+      if (inUse && isUnder(inUse)) show(inUse)
     })
     size.observe(over)
-    // It can have been scrolled under the line since. A slider stays where it is while it moves.
-    const showTyped = ({ target }: Event) =>
-      (target as Element).matches('[type="text"]') && show(target as Element)
-    addEventListener('input', showTyped)
-    addEventListener('keyup', showFocused)
+    // It can have been scrolled there since. A slider stays where it is while it moves.
+    const typed = ({ target }: Event) => {
+      const field = target as Element
+      if (field.matches('[type="text"]') && isUnder(field)) show(field)
+    }
+    // Not for every Enter: one that opened another screen leaves the focus on a title that can be far above.
+    const reached = (event: KeyboardEvent) =>
+      (event.key === 'Tab' || isUnder(event.target as Element)) && showFocused(event)
+    addEventListener('input', typed)
+    addEventListener('keyup', reached)
     return () => {
       size.disconnect()
-      removeEventListener('input', showTyped)
-      removeEventListener('keyup', showFocused)
+      removeEventListener('input', typed)
+      removeEventListener('keyup', reached)
       page.style.removeProperty('--in-sight')
     }
   }, [inSight])

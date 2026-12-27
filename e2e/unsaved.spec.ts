@@ -49,17 +49,19 @@ const sizes = [laptop, phone, { ...laptop, name: 'with large text', large: true 
 
 /** What has the focus is in the window, with nothing that stays in view over it. Playwright's WebKit can leave its
  * edge outside, also while everything is saved. */
-const isClear = (page: Page) =>
-  page.evaluate(() => {
+const isClear = (page: Page, covers: string) =>
+  page.evaluate(async (covers) => {
+    // The line comes a frame after the page has scrolled, and the page makes room in the next.
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
     const { top, bottom } = (document.activeElement as Element).getBoundingClientRect()
-    const over = [...document.querySelectorAll('.in-sight, .fits thead th')].some((el) => {
+    const over = [...document.querySelectorAll(covers)].some((el) => {
       const cover = el.getBoundingClientRect()
       return cover.top < bottom - 1 && cover.bottom > top + 1
     })
     return !over && bottom > 0 && top < innerHeight
-  })
-const expectClear = (page: Page, what: string) =>
-  expect.poll(() => isClear(page), { message: what }).toBe(true)
+  }, covers)
+const expectClear = (page: Page, what: string, covers = '.in-sight, .fits thead th') =>
+  expect.poll(() => isClear(page, covers), { message: what }).toBe(true)
 
 /** From now on, the browser has no room to save in, until `makeRoom`. */
 const fill = (page: Page) =>
@@ -84,7 +86,8 @@ for (const size of sizes) {
       await expect(state(page)).not.toBeInViewport()
       await expect(inSight(page)).toHaveCount(0)
 
-      await field.scrollIntoViewIfNeeded()
+      // Off the edges: on a phone the line at the top grows by two lines, and WebKit doesn't scroll along.
+      await field.evaluate((el) => el.scrollIntoView({ block: 'center' }))
       await field.fill('3o')
       await expect(inSight(page)).toBeInViewport({ ratio: 1 })
       await expect(inSight(page)).toHaveText(
@@ -156,11 +159,11 @@ for (const size of sizes) {
         await place(edge)
         await page.keyboard.type('x')
         await expect(inSight(page)).toBeVisible()
-        await expectClear(page, `it comes, ${edge}`)
+        await expectClear(page, `it comes, ${edge}`, '.in-sight')
         // Scrolled there by hand, with the line in sight already.
         await place(edge)
         await page.keyboard.type('y')
-        await expectClear(page, `typed on, ${edge}`)
+        await expectClear(page, `typed on, ${edge}`, '.in-sight')
         await field.selectText()
       }
     })
@@ -172,7 +175,8 @@ for (const size of sizes) {
         const field = page.getByLabel(labels[screen], { exact: true }).last()
         await field.fill('x')
         await field.press('Tab')
-        let seen = 0
+        await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+        await expect(inSight(page)).toBeVisible()
         for (const key of ['Tab', 'Shift+Tab']) {
           await page.getByLabel(teamCopy.name).focus()
           for (let i = 1; i <= 45; i++) {
@@ -180,14 +184,45 @@ for (const size of sizes) {
             // Past the last or the first, the focus is the browser's own.
             if (await page.evaluate(() => document.activeElement === document.body)) break
             await expectClear(page, `${key}, ${i} times`)
-            seen += await inSight(page).count()
           }
         }
-        expect(seen, 'fields reached while it was in sight').toBeGreaterThan(0)
       })
     }
   })
 }
+
+test('the page moves only for a field that is under it', async ({ page, baseURL }) => {
+  await open(page, baseURL, 'people', laptop)
+  const field = cell(page, 15, wait.name)
+  await field.focus()
+  // Close under the headings, where a field that gets the focus from the keyboard would have more room.
+  await field.evaluate((el) => {
+    const heading = document.querySelector('.people-grid thead th') as Element
+    el.scrollIntoView({ block: 'center' }) // so that the headings are at the top of the window
+    scrollBy(0, el.getBoundingClientRect().top - heading.getBoundingClientRect().bottom - 8)
+  })
+  const at = await page.evaluate(() => scrollY)
+  await page.keyboard.type('xy')
+  await expect(inSight(page)).toBeVisible()
+  await expectClear(page, 'the field in use')
+  expect(await page.evaluate(() => scrollY)).toBe(at)
+})
+
+test('Compare is as it was left, however long a key is held on the way back', async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL, 'compare', laptop)
+  await page.evaluate(() => scrollTo(0, 700))
+  const link = (name: string) => page.getByRole('link', { name, exact: true })
+  await page.evaluate(() => {
+    location.hash = 'people'
+  })
+  await typeInCell(page, `${team.performers[0].name}, ${wait.name}`, 'x')
+  await link(navCopy.screens.compare).press('Enter', { delay: 300 })
+  expect(await page.evaluate(() => scrollY)).toBe(700)
+  await expect(inSight(page)).toBeVisible()
+})
 
 test('beside the table, it leaves the sliders and the way to apply them clear', async ({
   page,
