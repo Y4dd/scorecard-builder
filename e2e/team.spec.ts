@@ -524,6 +524,8 @@ test('a button that leaves with its message hands the focus on', async ({
 
   // A version this page can't read leaves no team, and on the sources no other screen takes over.
   await link(page, footerCopy.sources).press('Enter')
+  // The screen takes the focus when it opens, and with it a key that comes too early.
+  await expect(page.getByRole('heading', { level: 2 }).first()).toBeFocused()
   await name(page).fill('')
   await other.evaluate(
     ([key, text]) => localStorage.setItem(key, text),
