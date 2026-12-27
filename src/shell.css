@@ -81,14 +81,22 @@
   }
 }
 
-/* On a phone, the links of an own team stay on one line. */
+/* On a phone of 360 pixels or more, the six links of an own team stay on one line. They are the size of the
+   tables there. */
 @media screen and (max-width: 479px) {
   nav {
-    margin-right: -6px;
+    margin-right: -4px;
   }
 
   nav a {
-    padding-inline: 6px;
+    padding-inline: 4px;
+    font-size: 0.8125rem;
+  }
+}
+
+@media screen and (max-width: 374px) {
+  nav a {
+    font-size: 0.75rem;
   }
 }
 

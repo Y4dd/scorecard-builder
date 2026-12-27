@@ -1,0 +1,194 @@
+/* The Scores screen, inside main.scores. */
+.scores {
+  container: scores / inline-size;
+}
+
+.scores .intro {
+  max-width: 58ch;
+  margin-top: 8px;
+}
+
+.scores .moved {
+  margin-top: 12px;
+  font-weight: var(--strong);
+}
+
+.above-table {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  align-items: center;
+  margin-top: 20px;
+  font-size: var(--small);
+}
+
+.above-table .hide-names {
+  margin-top: 0;
+}
+
+/* Or the words in it that only a screen reader gets would widen the page. */
+.scores .scrolls {
+  position: relative;
+}
+
+/* Two columns for each measure. A digit takes 0.58rem, and a cell's own space is half a rem. */
+.score-table {
+  --name: 8rem;
+  --figure: 5rem;
+  --result: max(var(--figure), var(--longest) * 0.6rem + 0.5rem);
+  --all: calc(var(--name) + var(--measures) * (var(--result) + var(--figure)) + var(--figure));
+  min-width: var(--all);
+  margin-top: 8px;
+  table-layout: fixed;
+  /* With shared borders, the line under headings that stay in view would scroll away. */
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.score-table .person {
+  width: var(--name);
+}
+
+.score-table .result {
+  width: var(--result);
+}
+
+.score-table :is(th, td) {
+  overflow-wrap: break-word;
+  vertical-align: top;
+}
+
+.score-table tbody + tbody > tr:first-child > * {
+  border-top: var(--row-rule);
+}
+
+/* Why a score is what it is. It may go on to the left, under the result. */
+.score-table td > span {
+  display: grid;
+  justify-content: end;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.score-table :is(.mark p, .working td > div) {
+  position: sticky;
+  left: 16px;
+  max-width: calc(100cqi - 20px);
+}
+
+/* Whose row it is stays in view when the figures scroll sideways. They would show again to the left of it,
+   in the space of the box, so its color goes on there. */
+.score-table :is(thead tr > :first-child, tbody th) {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--ground);
+  box-shadow: -16px 0 var(--ground);
+}
+
+.score-table thead th {
+  vertical-align: bottom;
+  background: var(--ground);
+}
+
+/* The line is under the second row of headings. */
+.score-table thead [colspan] {
+  padding-bottom: 0;
+  border: 0;
+}
+
+/* The first row ends before the totals. The rows that scroll under it would show there. */
+.score-table thead tr:first-child::after {
+  display: table-cell;
+  content: "";
+  background: var(--ground);
+}
+
+/* A measure's two columns stand together under its line. */
+.score-table thead [colspan] {
+  padding-left: 12px;
+}
+
+.score-table thead [colspan] > div {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.score-table thead [colspan] span {
+  display: block;
+  font-weight: normal;
+}
+
+/* A heading that sorts. It looks like a heading, because white is for what can be changed. */
+.score-table thead button {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 24px;
+  padding: 0;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.score-table thead button:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.score-table thead svg {
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5px;
+}
+
+/* Nor is a heading that gets the focus under the names. */
+.score-table thead tr:last-child button {
+  scroll-margin-left: calc(var(--name) + 24px);
+}
+
+.score-table [aria-sort] svg {
+  fill: currentcolor;
+  stroke: none;
+}
+
+@media (pointer: coarse) {
+  .score-table thead button {
+    min-height: 44px;
+  }
+}
+
+/* On a laptop. In rem, so large text counts. 61rem is what 1024 pixels leave, and what
+   Scores.tsx calls `fits` has room in it. Then nothing scrolls sideways, and the headings stay in view too. */
+@container scores (min-width: 61rem) {
+  .score-table {
+    --name: 9rem;
+    /* A score such as 116.6667 fits in 4.7rem. Wider columns when there are few, but not so wide that a row
+       is hard to follow. */
+    --figure: clamp(4.7rem, (100cqi - var(--name)) / (2 * var(--measures) + 1), 6.5rem);
+  }
+
+  .fits {
+    overflow: visible;
+  }
+
+  .fits .score-table {
+    width: min(100%, var(--all));
+    min-width: 0;
+  }
+
+  .fits .score-table thead {
+    position: sticky;
+    top: -1px;
+    z-index: 3;
+  }
+
+  /* What gets the focus isn't under the headings. shortcut: enough for a measure's name of four lines,
+     set it from their height if measures get longer names */
+  .fits .score-table tbody button {
+    scroll-margin-block: 11rem 2rem;
+  }
+}

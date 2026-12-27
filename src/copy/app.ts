@@ -25,6 +25,7 @@ export const navCopy = {
     measures: 'Measures',
     people: 'People',
     plans: 'Plans',
+    scores: 'Scores',
     summary: 'Summary',
   },
 }

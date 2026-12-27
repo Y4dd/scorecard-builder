@@ -1,6 +1,7 @@
 import { useId, useState } from 'preact/hooks'
 import { change, highScoreMark, money, nearMissMark, score } from '../copy/compare.ts'
 import type { Comparison, PersonComparison } from '../logic/compare.ts'
+import { NameButton } from './NameButton.tsx'
 import { Swatch } from './Swatch.tsx'
 import { Working } from './Working.tsx'
 
@@ -32,17 +33,7 @@ export function PersonRows(props: PersonRowsProps) {
     <tbody class={group.name}>
       <tr>
         <th scope="row">
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={open ? id : undefined}
-            onClick={() => setOpen(!open)}
-          >
-            <svg class="chevron" width="8" height="10" aria-hidden="true">
-              <path d="M2 1l4 4-4 4" />
-            </svg>
-            {performer.name}
-          </button>
+          <NameButton name={performer.name} open={open} opens={id} onClick={() => setOpen(!open)} />
         </th>
         <td>{score(total)}</td>
         <td>{money(payouts[0])}</td>
@@ -59,7 +50,7 @@ export function PersonRows(props: PersonRowsProps) {
           </td>
         </tr>
       ))}
-      {open && <Working {...props} id={id} />}
+      {open && <Working {...props} id={id} columns={5} />}
     </tbody>
   )
 }

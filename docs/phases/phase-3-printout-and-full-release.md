@@ -22,12 +22,14 @@ Everything in the specification's "Later versions".
 
 **Order:** T2 first, since what it needs landed first, and T1 beside it as soon as P2-T4 lands. Then T3, then T4. Check budget: 12 of 45 minutes, plus the last look before the release.
 
-### P3-T1: The Scores screen
+### P3-T1: The Scores screen [built 2026-12-26, manual check pending]
 **Depends on:** P2-T4, P2-T7. **Model:** Opus.
 
 One row per person: the result and the score on each measure, and the weighted total. Any column sorts, both ways, by a button in its heading, and the order is said to screen readers. The headings show each measure's weight, baseline and goal, so a score can be checked at sight. A score of 0 below the baseline and a score held at the cap say so in words. Incomplete people stand last in every order, with what is missing named and no total. Opening a person shows the working from Compare (`src/components/Working.tsx`), not a second one. The screen uses the saved weights and says so when Compare's sliders are moved and not applied. Names follow the app's hide-names switch, which T2 moves up from Compare.
 
 **Acceptance.** Automated: every score and total matches the kickoff table; each column sorts in both directions with ties in a steady order; acceptance test 11 on this screen; no name stays on the page once names are hidden; keyboard and accessibility checks pass at desktop and phone width; thirty people and five measures fit a laptop's width. Manual (the user): taste, can you check one score at sight, 4 minutes.
+
+**Built:** a measure has two columns, so its result and its score each sort. The table opens with the highest total first. The first click on a figure's heading puts the highest first, on the names A to Z, and the next click turns it round. People who are level keep the order they were entered in, both ways, and the Incomplete keep it at the end. Names sort by the number in them, so "Person 10" follows "Person 9" when names are hidden. The order is `aria-sort` on the heading and one sentence above the table, which everyone sees. What a score is worked out from is in the heading, and the reason for a limit is under the score. Opening someone shows Compare's working for the saved weights, with the reason for a loss, but without the sentences on near-misses, which belong to marks that only Compare has. Someone with every result but no amount for what was paid has a total here and can be opened: the last step says which amount is missing. An Incomplete person can't be opened, because there is no sum to show, and the line under them names what is missing. Five measures fit from 1024 pixels with results of up to seven characters, such as 274,400, and fewer measures with longer ones. Where they don't fit, they scroll sideways beside the names. The look is in `DESIGN.md` ("Table").
 
 ### P3-T2: The one-page Summary [built 2026-12-26, manual check pending]
 **Depends on:** P2-T6, P2-T7. **Model:** Opus.

@@ -14,6 +14,7 @@ import { hideNames } from './copy/compare.ts'
 import { measuresCopy } from './copy/measures.ts'
 import { peopleCopy } from './copy/people.ts'
 import { plansCopy } from './copy/plans.ts'
+import { scoresCopy } from './copy/scores.ts'
 import { sourcesCopy } from './copy/sources.ts'
 import { summaryCopy } from './copy/summary.ts'
 import { teamCopy } from './copy/team.ts'
@@ -23,6 +24,7 @@ import { Measures } from './screens/Measures.tsx'
 import { useMoves } from './screens/moves.ts'
 import { People } from './screens/People.tsx'
 import { Plans } from './screens/Plans.tsx'
+import { Scores } from './screens/Scores.tsx'
 import { Sources } from './screens/Sources.tsx'
 import { Summary } from './screens/Summary.tsx'
 import { isUnsaved, openStore, type Saved } from './store/saved.ts'
@@ -34,6 +36,8 @@ const titles = {
   measures: measuresCopy.title,
   people: peopleCopy.title,
   plans: plansCopy.title,
+  scores: scoresCopy.title,
+  'sample-scores': scoresCopy.title,
   summary: summaryCopy.title,
   'sample-summary': summaryCopy.title,
   sources: sourcesCopy.title,
@@ -45,7 +49,11 @@ type Editor = keyof typeof editors
  */
 type Place = 'sample' | 'compare' | keyof typeof titles
 
-const sampleScreens = { sample: navCopy.screens.compare, 'sample-summary': navCopy.screens.summary }
+const sampleScreens = {
+  sample: navCopy.screens.compare,
+  'sample-scores': navCopy.screens.scores,
+  'sample-summary': navCopy.screens.summary,
+}
 
 const isEditor = (name: string): name is Editor => Object.hasOwn(editors, name)
 
@@ -53,9 +61,10 @@ const isEditor = (name: string): name is Editor => Object.hasOwn(editors, name)
 function placeAt(hash: string, hasTeam: boolean): Place {
   const name = hash.slice(1)
   if (name === 'sources') return name
-  const summary = name.endsWith('summary')
-  if (!hasTeam || name.startsWith('sample')) return summary ? 'sample-summary' : 'sample'
-  if (summary) return 'summary'
+  const sample = !hasTeam || name.startsWith('sample')
+  if (name.endsWith('scores')) return sample ? 'sample-scores' : 'scores'
+  if (name.endsWith('summary')) return sample ? 'sample-summary' : 'summary'
+  if (sample) return 'sample'
   return isEditor(name) ? name : 'compare'
 }
 
@@ -86,6 +95,9 @@ function App({ saved }: { saved: Saved }) {
 
   const comparing = place === 'sample' || place === 'compare'
   const summary = place === 'summary' || place === 'sample-summary'
+  const scoring = place === 'scores' || place === 'sample-scores'
+  /** Nothing is edited here, and it prints the Summary. */
+  const onlyShows = comparing || scoring || summary
   const onSample = place.startsWith('sample')
   const sampleShows =
     !valid || onSample || (place === 'sources' && behind.current?.place === 'sample')
@@ -96,7 +108,7 @@ function App({ saved }: { saved: Saved }) {
       scrollByHand()
       if (last.current === 'sample' || last.current === 'compare') {
         behind.current = { place: last.current, scroll: scrollY }
-      } else if (last.current === 'sample-summary' && behind.current?.place !== 'sample') {
+      } else if (last.current.startsWith('sample-') && behind.current?.place !== 'sample') {
         // Opened by its address, or the sources would lead from the sample to the own team.
         behind.current = { place: 'sample', scroll: 0 }
       }
@@ -151,7 +163,7 @@ function App({ saved }: { saved: Saved }) {
   const back = sampleShows ? '#sample' : '#compare'
   return (
     <>
-      <header class={comparing || summary ? 'screen-only' : undefined}>
+      <header class={onlyShows ? 'screen-only' : undefined}>
         <h1 ref={top} tabIndex={-1}>
           {appName}
         </h1>
@@ -216,7 +228,7 @@ function App({ saved }: { saved: Saved }) {
         />
       </main>
       {/* On paper it takes the place of every screen that only shows. */}
-      {(comparing || summary) && (
+      {onlyShows && (
         <main class={summary ? 'summary' : 'summary paper-only'}>
           <Summary
             heading={heading}
@@ -225,6 +237,17 @@ function App({ saved }: { saved: Saved }) {
             moves={moves}
             names={names}
             open={summary}
+          />
+        </main>
+      )}
+      {scoring && (
+        <main class="scores screen-only">
+          <Scores
+            heading={heading}
+            scenario={visible}
+            sample={sampleShows}
+            moves={moves}
+            names={names}
           />
         </main>
       )}

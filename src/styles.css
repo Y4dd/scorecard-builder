@@ -695,7 +695,7 @@ th:first-child {
   position: relative;
 }
 
-.payouts tbody th button {
+.name-button {
   display: flex;
   gap: 6px;
   align-items: baseline;
@@ -709,19 +709,19 @@ th:first-child {
 }
 
 /* All of the name's cell can be pressed. */
-.payouts tbody th button::after {
+.name-button::after {
   position: absolute;
   inset: 0;
   content: "";
 }
 
-.payouts tbody th button:hover {
+.name-button:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 @media screen and (pointer: coarse) {
-  .payouts tbody th {
+  :is(.payouts, .score-table) tbody th {
     height: 44px;
   }
 }

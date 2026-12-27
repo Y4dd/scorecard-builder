@@ -1,14 +1,30 @@
 import { lossReason, paySum, resultLine, scoreSum, totalSum, workingCopy } from '../copy/working.ts'
+import type { PersonComparison } from '../logic/compare.ts'
+import type { Plan } from '../types.ts'
 import type { PersonRowsProps } from './PersonRows.tsx'
 import { Swatch } from './Swatch.tsx'
 import { Explained } from './Term.tsx'
 
+/** Someone with a total whom the plans aren't compared for, and the plans that lack an amount for them. */
+type Unpaid = Pick<PersonComparison, 'scores' | 'total'> & { unpaid: readonly Plan[] }
+
 /** The steps behind one person's payouts, and the reason for a loss, as a row under theirs. */
-export function Working({ person, plans, weights, id }: PersonRowsProps & { id: string }) {
-  const reason = lossReason(person, plans, weights)
+export function Working({
+  person,
+  plans,
+  weights,
+  id,
+  columns,
+}: Omit<PersonRowsProps, 'person'> & {
+  person: PersonComparison | Unpaid
+  id: string
+  /** How many the table has. */
+  columns: number
+}) {
+  const reason = 'unpaid' in person ? null : lossReason(person, plans, weights)
   return (
     <tr class="working" id={id}>
-      <td colSpan={5}>
+      <td colSpan={columns}>
         <div>
           {reason && (
             <p class="reason">
@@ -34,15 +50,19 @@ export function Working({ person, plans, weights, id }: PersonRowsProps & { id: 
             </li>
             <li>
               <strong>{workingCopy.payStep}</strong>
-              {([0, 1] as const).map((i) => (
-                <p key={plans[i].id} class="sum">
-                  <span>
-                    <Swatch plan={i} />
-                    {plans[i].name}
-                  </span>
-                  <span>{paySum(person, plans, i)}</span>
-                </p>
-              ))}
+              {'unpaid' in person ? (
+                <p>{workingCopy.unpaid(person.unpaid)}</p>
+              ) : (
+                ([0, 1] as const).map((i) => (
+                  <p key={plans[i].id} class="sum">
+                    <span>
+                      <Swatch plan={i} />
+                      {plans[i].name}
+                    </span>
+                    <span>{paySum(person, plans, i)}</span>
+                  </p>
+                ))
+              )}
             </li>
           </ol>
           <p class="hint">{workingCopy.rounding}</p>

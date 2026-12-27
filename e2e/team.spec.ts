@@ -37,7 +37,8 @@ const link = (page: Page, words: string) => page.getByRole('link', { name: words
 const title = (page: Page) => page.locator('.result h2')
 const question = (page: Page) => page.getByRole('dialog')
 /** Those that show and don't edit. */
-const SAMPLE_SCREENS = [navCopy.screens.compare, navCopy.screens.summary]
+const { compare, scores, summary } = navCopy.screens
+const SAMPLE_SCREENS = [compare, scores, summary]
 
 /** Tries to close the page, and stays when the browser asks. Fails when it doesn't ask. */
 async function stayWhenAsked(page: Page) {

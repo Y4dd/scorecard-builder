@@ -63,13 +63,16 @@ export const peopleCopy = {
     }
   },
 
+  incomplete: (missing: readonly { name: string }[]) =>
+    `Incomplete, so left out of both plans: no result for ${list.format(missing.map(peopleCopy.measure))}.`,
+
   /** What stands under a row: sentences, and the measures or plans that each is about, by id. */
   remarks: ({ missing, short, unpaid }: ReturnType<typeof remarksOn>) => [
     ...(missing.length > 0
       ? [
           {
             about: missing.map(({ id }) => id),
-            text: `Incomplete, so left out of both plans: no result for ${list.format(missing.map(peopleCopy.measure))}.`,
+            text: peopleCopy.incomplete(missing),
           },
         ]
       : []),

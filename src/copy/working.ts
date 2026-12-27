@@ -1,7 +1,7 @@
 import type { Comparison, PersonComparison } from '../logic/compare.ts'
 import { rawScore, toScoreUnits } from '../logic/rounding.ts'
 import { higherIsBetter, type ScoredResult } from '../logic/score.ts'
-import { figure, money, pays, score, weight } from './compare.ts'
+import { figure, list, money, pays, score, weight } from './compare.ts'
 import type { Words } from './terms.ts'
 
 // The working behind a payout, and the reason for a loss. Both state results and rules, never anything
@@ -35,7 +35,10 @@ export function scoreSum(result: ScoredResult) {
 }
 
 /** From the scores to the total. Points per measure aren't shown, because rounding them changes payouts. */
-export const totalSum = ({ scores, total }: PersonComparison, weights: readonly number[]) =>
+export const totalSum = (
+  { scores, total }: Pick<PersonComparison, 'scores' | 'total'>,
+  weights: readonly number[],
+) =>
   `${scores.map((one, i) => `${score(one.score)} × ${weight(weights[i])}`).join(' + ')} = ${score(total)}`
 
 /** From the total, or a result, to what one plan pays. */
@@ -132,5 +135,8 @@ export const workingCopy = {
   ] satisfies Words,
   totalStep: 'Multiply each score by its weight, and add them up',
   payStep: 'Apply each plan’s rule',
+  /** In place of what the plans pay someone, when one of them is an actual payout nobody typed in. */
+  unpaid: (plans: readonly { name: string }[]) =>
+    `No amount is entered for ${list.format(plans.map(({ name }) => name))}, so the plans aren’t compared for this person.`,
   rounding: 'Scores and the total are rounded to 4 decimals, and pay to the cent.',
 }
