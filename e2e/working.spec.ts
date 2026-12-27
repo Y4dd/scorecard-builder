@@ -132,9 +132,9 @@ for (const [where, width, height, name, scrolled, follows] of [
   ['beside the list', 1366, 650, 'Jordan Blake', 1000, true],
   ['where the sliders begin to hold', 1366, 1000, 'Jordan Blake', 330, false],
   ['at the top of a tall window', 1366, 1000, 'Priya Nair', 0, false],
-  ['on a phone', 390, 664, 'Priya Nair', 1080, false],
+  ['on a phone', 390, 844, 'Priya Nair', 1080, false],
 ] as const) {
-  test(`${where}, the sliders keep their place when one is let go, and who is open is in view`, async ({
+  test(`${where}, with someone open, the sliders keep their place when one is let go`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height })
@@ -151,6 +151,7 @@ for (const [where, width, height, name, scrolled, follows] of [
     await page.mouse.move(x + long * 0.87, sliderBefore + 15, { steps: 5 })
     await expect(page.locator('.held')).toHaveCount(1)
     expect(await top(slider), 'while it moves').toBe(sliderBefore)
+    await expect(person(page, name), 'before').toBeInViewport({ ratio: 1 })
     const nameBefore = await top(person(page, name))
     await page.mouse.up()
     await expect(page.locator('.held')).toHaveCount(0)
@@ -159,6 +160,7 @@ for (const [where, width, height, name, scrolled, follows] of [
     expect(place + 1).toBe(name === 'Jordan Blake' ? 7 : 2)
     expect(Math.abs((await top(slider)) - sliderBefore), 'let go').toBeLessThan(2)
     if (follows) expect(Math.abs((await top(person(page, name))) - nameBefore)).toBeLessThan(2)
+    // On a phone she drops below the window: the sliders come first.
     if (width > 900) await expect(person(page, name)).toBeInViewport({ ratio: 1 })
   })
 }
