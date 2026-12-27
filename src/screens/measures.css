@@ -1,9 +1,4 @@
 /* The Measures screen, inside main.measures. */
-.measures .intro {
-  max-width: 58ch;
-  margin-top: 8px;
-}
-
 .measures .intro + div {
   margin-top: 20px;
   border-top: var(--head-rule);

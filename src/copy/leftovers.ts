@@ -9,7 +9,6 @@ export interface Part {
 /** The line above a result that isn't the team's own yet, because part of it is still the sample's. */
 export const leftoversCopy = {
   still: 'Still the sample’s:',
-  list: new Intl.ListFormat('en-US'),
   /** Each part with the screen to replace it on. In this order: the people's columns are the measures. */
   parts: ({ measures, people, plan }: ReturnType<typeof leftovers>): Part[] => [
     ...(measures ? [{ screen: 'measures', text: 'the measures' } as const] : []),

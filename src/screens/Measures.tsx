@@ -70,7 +70,6 @@ export function Measures({ heading, scenario, problems, onChange }: ScreenProps)
         <button
           ref={add}
           type="button"
-          class="add"
           onClick={() => {
             onChange({ ...scenario, measures: [...measures, newMeasure(crypto.randomUUID())] })
             // The new row is there by now, because the store draws the page at once.

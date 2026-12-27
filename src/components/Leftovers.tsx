@@ -1,3 +1,4 @@
+import { list } from '../copy/compare.ts'
 import { leftoversCopy } from '../copy/leftovers.ts'
 import { leftovers } from '../logic/leftovers.ts'
 import type { Scenario } from '../types.ts'
@@ -10,7 +11,7 @@ export function Leftovers({ team }: { team: Scenario }) {
   return (
     <p class="leftovers">
       <strong>{leftoversCopy.still}</strong>{' '}
-      {leftoversCopy.list.formatToParts(parts.map(({ text }) => text)).map(({ type, value }) => {
+      {list.formatToParts(parts.map(({ text }) => text)).map(({ type, value }) => {
         if (type === 'literal') return value
         const { screen } = parts[place++]
         return (

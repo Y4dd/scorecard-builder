@@ -114,7 +114,13 @@ h2 .hint {
   font-weight: normal;
 }
 
-/* A `ch` is the width of a zero, and wider than most letters: 58 hold about 75 characters. */
+/* What a screen is for, under its title. A `ch` is the width of a zero, and wider than most letters: 58
+   hold about 75 characters. */
+.intro {
+  max-width: 58ch;
+  margin-top: 8px;
+}
+
 .notice {
   max-width: 58ch;
   margin-top: 16px;
@@ -305,12 +311,12 @@ input[type="checkbox"] {
   border-radius: var(--radius);
 }
 
+/* Cut out of a border, because paper leaves a background out. */
 input[type="checkbox"]:checked::before {
-  width: 11px;
   height: 11px;
   clip-path: polygon(14% 44%, 0 60%, 42% 100%, 100% 18%, 84% 4%, 40% 68%);
   content: "";
-  background: var(--ink);
+  border-left: 11px solid var(--ink);
 }
 
 .weights,
@@ -559,6 +565,11 @@ td {
   .weight input,
   input[type="checkbox"] {
     appearance: auto;
+  }
+
+  /* The browser draws its own. */
+  input[type="checkbox"]:checked::before {
+    content: none;
   }
 
   /* Without this, Firefox shows only the handle. */
@@ -917,8 +928,8 @@ th:first-child {
   }
 }
 
-/* The sliders stay in view beside the chart and the table they change. */
-/* Rows on the right: costs, notice, the chart's heading, the chart, then what follows it. The result is
+/* The sliders stay in view beside the chart and the table they change.
+   Rows on the right: costs, notice, the chart's heading, the chart, then what follows it. The result is
    beside the first three, and the sliders start just above the bars, so they and the total cost fit in a
    small laptop's window. */
 @media screen and (min-width: 900px) {
@@ -992,42 +1003,41 @@ th:first-child {
   margin: 12mm;
 }
 
-/* Compare prints as the Summary, whose styles are in screens/summary.css. */
+/* The screens that only show print as the Summary, whose styles are in screens/summary.css. */
 @media print {
+  :root {
+    --text: 12px;
+    --small: 12px;
+    --h1: 15px;
+    --h3: 15px;
+    /* A shadow and an SVG's fill do print, so on paper neither has the sheet's color. */
+    --ground: transparent;
+    --bar-a: transparent;
+  }
+
   body {
-    font-size: 12px;
     line-height: 1.3;
   }
 
   /* Browsers leave backgrounds out unless asked, so nothing on paper may depend on one. */
-  body,
-  header,
-  fieldset {
+  header {
     color: var(--ink);
     background: none;
   }
 
   header,
-  main,
-  fieldset {
+  main {
     max-width: none;
     padding: 0;
-    border: 0;
   }
 
-  h1,
-  h3,
-  caption {
-    font-size: 15px;
-  }
-
-  .hint,
-  table {
-    font-size: 12px;
-  }
-
-  .screen-only {
+  .screen-only,
+  main button:not(.term) {
     display: none;
+  }
+
+  fieldset {
+    break-inside: avoid;
   }
 
   .term {

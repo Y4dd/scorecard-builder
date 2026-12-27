@@ -82,6 +82,7 @@ export const sampleScenario: Scenario = {
 export const copyOfSample = (name: string): Scenario => ({
   ...sampleScenario,
   name,
+  period: '',
   measures: sampleScenario.measures.map((measure) => ({ ...measure, baselineSource: '' })),
   updatedAt: new Date().toISOString(),
 })

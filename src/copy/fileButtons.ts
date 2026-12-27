@@ -1,9 +1,9 @@
 import type { ReadResult } from '../store/read.ts'
 import type { LastCopy, Saved } from '../store/saved.ts'
 import type { Scenario } from '../types.ts'
+import { day } from './compare.ts'
 import { problemText } from './validate.ts'
 
-const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
 const moment = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeStyle: 'short' })
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`

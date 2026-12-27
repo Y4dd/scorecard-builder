@@ -128,7 +128,7 @@ export function ImportCsv({
   )
 
   return (
-    <section class="import" aria-label={importCsvCopy.label}>
+    <section class="import screen-only" aria-label={importCsvCopy.label}>
       <p>{importCsvCopy.hint}</p>
       <div>
         <button type="button" onClick={choose}>

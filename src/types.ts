@@ -1,4 +1,4 @@
-// The core types (docs/architecture.md). How weights, scores and money are held: src/logic/weights.ts
+// The core types. How weights, scores and money are held: src/logic/weights.ts
 // and src/logic/rounding.ts.
 
 export interface Measure {

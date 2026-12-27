@@ -10,6 +10,8 @@ export function TeamLine({
   saved: { problems, failed, conflict },
   store,
   field,
+  showsResults,
+  namesHidden,
   children,
 }: {
   team: Scenario
@@ -17,11 +19,19 @@ export function TeamLine({
   store: Store
   /** For the field with the name. */
   field: Ref<HTMLInputElement>
+  /** The screen shows figures, which are those of the last version without problems. */
+  showsResults: boolean
+  namesHidden: boolean
   /** The rows below: the file buttons, unless they are in the footer, and what is still the sample's. */
   children: ComponentChildren
 }) {
-  const unsaved = conflict || failed ? teamCopy.notSaved : problems.length > 0 && teamCopy.notYet
-  const why = conflict ? teamCopy.conflict : failed ? teamCopy.failed : teamCopy.toFix(problems)
+  const stale = problems.length > 0
+  const unsaved = conflict || failed ? teamCopy.notSaved : stale && teamCopy.notYet
+  const why = conflict
+    ? teamCopy.conflict
+    : failed
+      ? teamCopy.failed
+      : stale && teamCopy.toFix(problems, namesHidden)
   const line = useRef<HTMLParagraphElement>(null)
 
   /** Does what a button says. One that leaves with its message hands the focus to the words that came. */
@@ -43,6 +53,7 @@ export function TeamLine({
           type="text"
           // Firefox could otherwise bring the last text back on a reload, without saving it.
           autocomplete="off"
+          spellcheck={false} // as in Field.tsx
           value={team.name}
           style={{ '--letters': team.name.length }}
           onInput={(event) => store.change({ ...team, name: event.currentTarget.value })}
@@ -51,7 +62,8 @@ export function TeamLine({
       <p ref={line} role="status" tabIndex={-1}>
         {unsaved ? (
           <>
-            <strong>{unsaved}</strong> {why}
+            <strong>{unsaved}</strong> {showsResults && stale && `${teamCopy.stale} `}
+            {why}
           </>
         ) : (
           teamCopy.saved

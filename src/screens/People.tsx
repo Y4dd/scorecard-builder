@@ -17,6 +17,7 @@ import {
   withResult,
 } from '../logic/people.ts'
 import type { Performer } from '../types.ts'
+import { showFocused } from './focused.ts'
 import type { ScreenProps, TeamProps } from './props.ts'
 import './people.css'
 
@@ -96,11 +97,7 @@ export function People({ heading, ...team }: ScreenProps) {
             event.preventDefault()
             setCells(text)
           }}
-          // Playwright's WebKit leaves a field that gets the focus under the headings or the names.
-          onKeyUp={({ key, target }) => {
-            if (key !== 'Enter' && key !== 'Tab') return
-            ;(target as Element).scrollIntoView({ block: 'nearest', inline: 'nearest' })
-          }}
+          onKeyUp={showFocused}
         >
           <thead>
             <tr>

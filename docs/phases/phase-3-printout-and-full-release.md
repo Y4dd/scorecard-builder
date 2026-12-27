@@ -81,12 +81,33 @@ What a manager takes to the meeting: the team, its period and the day it was pri
 
 Every other row is as the table has it, the sample's figures included.
 
-### P3-T4: Design round and version 1
+### P3-T4: Design round and version 1 [built 2026-12-26, manual check pending]
 **Depends on:** P3-T3. **Model:** Opus.
 
 One Impeccable audit of the whole app at desktop and phone width and on paper, with at most three fixes; the rest goes to `docs/backlog.md`. Then read the code as a newcomer would: unused exports, styles and copy, two ways of doing one thing, stale comments and `shortcut:` limits that no longer hold. Remove what isn't needed. Prepare the release and report the commit. The Main Agent asks the user for the yes.
 
 **Acceptance.** Automated: the full suite in three engines, and the smoke tests against the built page. Manual (the user): taste, a last look before the release, 3 minutes.
+
+**Built:** the audit, three fixes on paper, one bug fix, four faults from a code read and a clean-up.
+- **The audit** covered all eleven screens, the sample's four and an own team's seven (twelve people, five measures), at 1366 and 375 pixels and on paper: 19 of 20.
+
+  | Dimension | Score | Key finding |
+  |---|---|---|
+  | Accessibility | 4/4 | the engine finds nothing on any screen, at either width |
+  | Performance | 4/4 | 54 KB of script and 7 KB of styles, zipped; no images |
+  | Theming | 4/4 | every color and size comes from the theme, on paper too now |
+  | Responsive | 3/4 | nothing scrolls sideways from 320 pixels or at 200% text; on a phone, long names are cut in the chart |
+  | Implementation integrity | 4/4 | one system on every screen; the detector finds nothing |
+
+- **The three fixes** are all for the screens that print as they are. A ticked box printed empty, because the tick was a background; it is a border now. Buttons that do nothing on paper printed too, and are left out. A measure or a plan could be cut in two by the end of a page. Their small text is 12 pixels on paper now, as `DESIGN.md` has it, and Plan A's square prints empty everywhere, the Summary included. One test in `e2e/print.spec.ts` covers all three.
+- **A real bug behind the WebKit test that failed now and then:** a heading in Scores that got the focus by Tab could stay under the names. People had the cure already, so both use it now (`src/screens/focused.ts`). This is outside the three fixes, because a release needs a test run that can be trusted.
+- **Four faults from an independent read of the code,** which the Main Agent sent to this task because they shouldn't be in a release. Each was a failing test first.
+  - While a change can't be saved, Compare, Scores and the Summary show the last version that could be. Now they say so, on screen in the line under the header and on paper beside the notes on sample data and what-if weights. The Summary's lines stand a little closer for it (1.25 instead of 1.3), and ten people still fit one page, with 17 pixels to spare on Letter.
+  - With names hidden, the "Not saved yet" line could name somebody. Now it says "A person" where nothing is typed in.
+  - No field is checked for spelling, because Chrome's enhanced spell check would send names to Google. It is off unless somebody turns it on.
+  - "Make this mine" no longer keeps the sample's period, which nothing pointed out. It starts blank: "If this period repeated".
+- **The clean-up:** one list format and one date format instead of four and three, one rule for the line under a screen's title instead of four, two types no longer exported, and one class and one style that did nothing. `docs/architecture.md` had a copy of the core types and a planned file layout; it now points to `src/types.ts` and shows the layout there is. Exports that only a test uses stay, because the tests need them. All `shortcut:` limits were read, and all still hold.
+- **Not fixed:** five smaller findings are in `docs/backlog.md` under "Phase 3 audit".
 
 ---
 

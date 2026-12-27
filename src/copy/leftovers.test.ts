@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { sampleScenario } from '../data/sampleScenario.ts'
+import { list } from './compare.ts'
 import { leftoversCopy as copy } from './leftovers.ts'
 
 const [planA] = sampleScenario.plans
 const line = (...left: Parameters<typeof copy.parts>) => {
   const parts = copy.parts(...left)
-  const what = copy.list.format(parts.map(({ text }) => text))
+  const what = list.format(parts.map(({ text }) => text))
   return [`${copy.still} ${what}. ${copy.replace(parts.length)}`, parts.map(({ screen }) => screen)]
 }
 

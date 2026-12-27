@@ -3,7 +3,7 @@ import { useId, useState } from 'preact/hooks'
 import { numberKinds } from '../copy/fields.ts'
 import './field.css'
 
-export interface FieldProps {
+interface FieldProps {
   label: string
   /** In a table, whose headings name it. Then only a screen reader gets the label. */
   cell?: boolean
@@ -47,6 +47,9 @@ export function TextField({
         inputMode={inputMode}
         // Firefox could otherwise bring the last text back on a reload, without saving it.
         autocomplete="off"
+        // Chrome's enhanced spell check would send names to Google
+        // (https://support.google.com/chrome/answer/12027911).
+        spellcheck={false}
         value={value}
         aria-invalid={shown ? 'true' : undefined}
         aria-describedby={

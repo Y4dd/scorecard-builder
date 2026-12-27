@@ -2,10 +2,9 @@ import type { QuestionWords } from '../components/Question.tsx'
 import type { countOf, remarksOn } from '../logic/people.ts'
 import { higherIsBetter } from '../logic/score.ts'
 import type { Performer } from '../types.ts'
-import { figure, sentence } from './compare.ts'
+import { figure, list, sentence } from './compare.ts'
 import { measuresCopy } from './measures.ts'
 
-const list = new Intl.ListFormat('en-US')
 const nameOf = ({ name }: { name: string }, unnamed: string) => name.trim() || unnamed
 
 /** What people have, as "30 results and 1 actual payout", or nothing when they have none. */

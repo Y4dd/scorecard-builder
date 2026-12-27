@@ -3,11 +3,6 @@
   container: scores / inline-size;
 }
 
-.scores .intro {
-  max-width: 58ch;
-  margin-top: 8px;
-}
-
 .scores .moved {
   margin-top: 12px;
   font-weight: var(--strong);

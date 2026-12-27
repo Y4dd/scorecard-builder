@@ -45,7 +45,8 @@ export function problemText({
       : ['person', 'people']
   const messages: Record<Problem['code'], string> = {
     noName: where ? `Every ${one} needs a name.` : 'The team needs a name.',
-    nameTwice: `${sentence(`Two or more ${many} are named ${where}`)} Give each a name of its own.`,
+    // The name itself is blank only while names are hidden.
+    nameTwice: `${performer?.name === '' ? 'Two or more people have the same name.' : sentence(`Two or more ${many} are named ${where}`)} Give each a name of its own.`,
     csvName: `A measure can’t be named ${where}, because a CSV file has a column of its own with that name.`,
     idTwice: `${where}: another ${one} has the same id.`,
     weightTotal: `The weights total ${weight(totalTenths)}. They must total 100%.`,

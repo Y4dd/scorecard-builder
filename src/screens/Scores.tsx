@@ -13,6 +13,7 @@ import { type Comparison, compare } from '../logic/compare.ts'
 import type { ScoredResult } from '../logic/score.ts'
 import { type ScoreRow, scoreRows, sortRows } from '../logic/scores.ts'
 import type { Scenario } from '../types.ts'
+import { showFocused } from './focused.ts'
 import type { SliderMoves } from './moves.ts'
 import './scores.css'
 
@@ -125,6 +126,7 @@ export function Scores({
           class="score-table"
           aria-label={scoresCopy.table}
           style={{ '--measures': measures.length, '--longest': longest }}
+          onKeyUp={showFocused}
         >
           <colgroup>
             <col class="person" />

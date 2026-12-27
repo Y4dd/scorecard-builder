@@ -4,9 +4,11 @@ import { readFile } from 'node:fs/promises'
 import { type BrowserContext, expect, type Page, test } from '@playwright/test'
 import { appName, footerCopy, navCopy, privacy } from '../src/copy/app.ts'
 import { compareCopy } from '../src/copy/compare.ts'
+import { importCsvCopy } from '../src/copy/importCsv.ts'
 import { leftoversCopy } from '../src/copy/leftovers.ts'
 import { measuresCopy } from '../src/copy/measures.ts'
 import { peopleCopy } from '../src/copy/people.ts'
+import { plansCopy } from '../src/copy/plans.ts'
 import { sourcesCopy } from '../src/copy/sources.ts'
 import { summaryCopy } from '../src/copy/summary.ts'
 import { teamCopy } from '../src/copy/team.ts'
@@ -87,6 +89,9 @@ test('“Make this mine” starts a saved team that no longer calls itself inven
 
   await name(page).fill('North desk')
   await expect(title(page)).toHaveText('North desk')
+  // The sample's period isn't the team's, and nothing would say so.
+  await expect(page.locator('.lead')).toContainText('If this period repeated')
+  await expect(page.locator('.about')).toContainText('Not entered')
   const before = await stored(page)
   await page.reload()
   await expect(name(page)).toHaveValue('North desk')
@@ -159,7 +164,9 @@ test('a team with a problem isn’t saved, says why, and asks before the page is
   await name(page).click()
   await name(page).press('End')
   for (const _ of 'North desk') await page.keyboard.press('Backspace')
-  await expect(state(page)).toHaveText(`${teamCopy.notYet} The team needs a name.`)
+  await expect(state(page)).toHaveText(
+    `${teamCopy.notYet} ${teamCopy.stale} The team needs a name.`,
+  )
   // The last name that could be saved stays saved, and Compare keeps to it.
   await expect(title(page)).toHaveText('N')
   expect(await storedName(page)).toBe('N')
@@ -176,6 +183,96 @@ test('a team with a problem isn’t saved, says why, and asks before the page is
   await page.reload()
   await expect(title(page)).toHaveText('South desk')
   expect(asked).toBe(false)
+})
+
+test('figures without the latest changes say so, on every screen that shows them and on paper', async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL)
+  const onScreen = state(page).getByText(teamCopy.stale)
+  const onPaper = page.locator('.sheet').getByText(`${summaryCopy.stale} ${teamCopy.stale}`)
+  await link(page, navCopy.screens.people).click()
+  await button(page, peopleCopy.add).click()
+  await link(page, navCopy.screens.plans).click()
+  await page.getByLabel(plansCopy.threshold('tickets')).fill('100')
+  await expect(state(page)).toContainText(teamCopy.notYet)
+  await expect(onScreen).toHaveCount(0) // what is typed here is up to date
+  for (const screen of SAMPLE_SCREENS) {
+    await link(page, screen).click()
+    await expect(onScreen).toBeVisible()
+    await page.emulateMedia({ media: 'print' })
+    await expect(onPaper).toBeVisible()
+    await page.emulateMedia({ media: 'screen' })
+  }
+  expect(await accessibilityProblems(page)).toEqual([])
+  await link(page, compare).click()
+  await expect(page.locator('.compare .rule').first()).toContainText('110 or more')
+  await link(page, teamCopy.lookAtSample).click()
+  await expect(onPaper).toHaveCount(0)
+
+  await link(page, teamCopy.back).click()
+  await link(page, navCopy.screens.people).click()
+  await button(page, `${peopleCopy.remove} Person 11`).click()
+  await question(page).getByRole('button').last().click()
+  await link(page, compare).click()
+  await expect(page.locator('.compare .rule').first()).toContainText('100 or more')
+  await expect(onScreen).toHaveCount(0)
+  await expect(onPaper).toHaveCount(0)
+})
+
+test('with names hidden, what isn’t saved names nobody where nothing is typed in', async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL)
+  const field = (place: number, column: string) =>
+    page.getByLabel(peopleCopy.field(sampleScenario.performers[place - 1], place, column))
+  const [, , rating] = sampleScenario.measures
+  for (const [act, shown, hidden] of [
+    [
+      () => field(8, rating.name).fill('x'),
+      'Dana Reyes, Customer rating: the result must be a number.',
+      'A person, Customer rating: the result must be a number.',
+    ],
+    [
+      () => page.getByLabel(peopleCopy.nameField(8)).fill('Tom Walsh'),
+      'Two or more people are named Tom Walsh. Give each a name of its own. Then 1 more.',
+      'Two or more people have the same name. Give each a name of its own. Then 1 more.',
+    ],
+  ] as [() => Promise<void>, string, string][]) {
+    await page.goto('./#people')
+    await act()
+    await expect(state(page)).toHaveText(`${teamCopy.notYet} ${shown}`)
+    await link(page, compare).click()
+    await expect(state(page)).toContainText(shown)
+    await page.getByRole('checkbox', { name: compareCopy.hideNames }).check()
+    for (const screen of [...SAMPLE_SCREENS, compare, footerCopy.sources]) {
+      await link(page, screen).click()
+      await expect(state(page), screen).toContainText(hidden)
+    }
+    await link(page, navCopy.screens.people).click()
+    await expect(state(page)).toHaveText(`${teamCopy.notYet} ${shown}`)
+    await link(page, compare).click()
+    await page.getByRole('checkbox', { name: compareCopy.hideNames }).uncheck()
+  }
+})
+
+// Chrome's enhanced spell check sends what is typed in a field to Google.
+test('no field that takes text is checked for spelling', async ({ page, baseURL }) => {
+  await open(page, baseURL)
+  const fields = page.locator('input[type="text"], input:not([type]), textarea')
+  const { measures, people, plans } = navCopy.screens
+  for (const screen of [compare, measures, people, plans]) {
+    await link(page, screen).click()
+    if (screen === people) await button(page, importCsvCopy.paste).click()
+    await expect(fields.first()).toBeVisible()
+    const checked = await fields.evaluateAll((all) =>
+      all.filter((one) => one.getAttribute('spellcheck') !== 'false').map((one) => one.outerHTML),
+    )
+    expect(checked, screen).toEqual([])
+    if (screen === people) await page.keyboard.press('Escape')
+  }
 })
 
 test('leaving asks from the moment of the change, not a frame later', async ({ page, baseURL }) => {
@@ -318,7 +415,9 @@ test.describe('two tabs', () => {
       const other = await twoTabs(page, context, baseURL)
       await name(page).fill('')
       await name(other).fill('From the other tab')
-      await expect(state(page)).toHaveText(`${teamCopy.notSaved} ${teamCopy.conflict}`)
+      await expect(state(page)).toHaveText(
+        `${teamCopy.notSaved} ${teamCopy.stale} ${teamCopy.conflict}`,
+      )
       // Not even a valid change is saved before the answer.
       await name(page).fill('From this tab')
       await expect(state(page)).toContainText(teamCopy.conflict)

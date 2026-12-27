@@ -19,8 +19,8 @@ function install(name: string, license: string | undefined, files: Record<string
 }
 
 describe('notices', () => {
-  it('names every package the build takes code from today, and the two that Phase 2 adds', () => {
-    // As Vite 7.3.8 names them: probed with Papa Parse and Valibot imported.
+  it('names every package the build takes code from', () => {
+    // As Vite 7.3.8 names them.
     const here = process.cwd().replaceAll('\\', '/')
     const text = notices(
       [

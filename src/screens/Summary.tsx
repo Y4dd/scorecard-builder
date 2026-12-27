@@ -18,6 +18,7 @@ import {
 } from '../copy/compare.ts'
 import type { Part } from '../copy/leftovers.ts'
 import { shortLossReason, summaryCopy } from '../copy/summary.ts'
+import { teamCopy } from '../copy/team.ts'
 import { plain } from '../copy/terms.ts'
 import { compare } from '../logic/compare.ts'
 import type { Scenario } from '../types.ts'
@@ -43,6 +44,7 @@ export function Summary({
   heading,
   scenario,
   sample,
+  stale,
   leftover,
   moves: { weighting, moved },
   names,
@@ -52,6 +54,8 @@ export function Summary({
   /** With names hidden, it has none. */
   scenario: Scenario
   sample: boolean
+  /** The team has changes that `scenario` doesn't. */
+  stale: boolean
   /** What in an own team is still the sample's. */
   leftover: readonly Part[]
   moves: SliderMoves
@@ -117,6 +121,11 @@ export function Summary({
           {leftover.length > 0 && (
             <p class="not-own">
               <strong>{summaryCopy.notOwn}</strong> {summaryCopy.notOwnText(leftover)}
+            </p>
+          )}
+          {stale && (
+            <p class="stale">
+              <strong>{summaryCopy.stale}</strong> {teamCopy.stale}
             </p>
           )}
           {moved && (

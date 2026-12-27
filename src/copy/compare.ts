@@ -136,6 +136,7 @@ const largest = (what: string, [first, ...level]: readonly PersonComparison[]): 
 }
 
 export const list = new Intl.ListFormat('en-US')
+export const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
 
 /** With a period at the end, unless a name there has brought its own, such as "Dana Lee Jr." */
 export function sentence(text: string) {

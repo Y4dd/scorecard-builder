@@ -38,7 +38,7 @@ export interface CsvProblem {
 }
 
 /** The people in a file. A person without a result for a measure had a blank cell there. */
-export interface CsvTeam {
+interface CsvTeam {
   performers: Performer[]
   results: Result[]
   /** By performer id, null for a blank cell. Null as a whole when the file has no amounts at all. */

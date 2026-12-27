@@ -1,6 +1,6 @@
 /* The one page that prints, from every screen that shows and doesn't edit. In a wide window it looks as it
    will on paper. In a narrow one its parts stand under each other.
-   Ten people with five measures and every note fill one Letter page to 8 pixels, so a new part has to take
+   Ten people with five measures and every note fill one Letter page to 17 pixels, so a new part has to take
    the place of another. e2e/print.spec.ts checks it. */
 @media screen {
   .paper-only {
@@ -109,10 +109,6 @@
   white-space: nowrap;
 }
 
-.volume-note a {
-  color: inherit;
-}
-
 /* Paper can't be clicked. */
 .volume-note a::after {
   content: ", " attr(href);
@@ -128,7 +124,7 @@
     --h3: 17px;
     --small: 12px;
 
-    line-height: 1.3;
+    line-height: 1.25;
   }
 
   .front {
@@ -146,8 +142,9 @@
     margin-top: 10px;
   }
 
-  /* Two notes about whose figures these are read as one. */
-  .not-own + .what-if {
+  /* The notes about whose figures these are read as one. */
+  .not-own + :is(.stale, .what-if),
+  .stale + .what-if {
     margin-top: 2px;
   }
 

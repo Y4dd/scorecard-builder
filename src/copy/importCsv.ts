@@ -1,11 +1,10 @@
 import type { QuestionWords } from '../components/Question.tsx'
 import type { countOf } from '../logic/people.ts'
 import type { Plan } from '../types.ts'
-import { sentence } from './compare.ts'
+import { list, sentence } from './compare.ts'
 import { peopleCopy, resultsAndPayouts } from './people.ts'
 
 const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`
-const list = new Intl.ListFormat('en-US')
 const plain = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 21, useGrouping: false })
 
 /** Every word about importing people from a spreadsheet, apart from what is wrong with a cell (csv.ts). */

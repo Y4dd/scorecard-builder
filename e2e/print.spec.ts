@@ -1,9 +1,15 @@
 import { once } from 'node:events'
 import { createServer } from 'node:net'
 import { expect, firefox, type Page, test } from '@playwright/test'
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
+import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs'
+import { navCopy } from '../src/copy/app.ts'
 import { compareCopy, periodInFull } from '../src/copy/compare.ts'
+import { importCsvCopy } from '../src/copy/importCsv.ts'
+import { measuresCopy } from '../src/copy/measures.ts'
+import { peopleCopy } from '../src/copy/people.ts'
+import { plansCopy } from '../src/copy/plans.ts'
 import { summaryCopy } from '../src/copy/summary.ts'
+import { teamCopy } from '../src/copy/team.ts'
 import { TEAM_KEY } from '../src/store/saved.ts'
 import type { Scenario } from '../src/types.ts'
 import { fullTeam } from './fixtures.ts'
@@ -16,9 +22,11 @@ const PAPERS = [
 ]
 type Paper = (typeof PAPERS)[number]
 
-/** A page of a PDF: its size, and its text line by line from the top, each with how far up it stands. */
+/** A page of a PDF: its size, the colors it fills shapes and text with, one after the other, and its text
+ * line by line from the top, each with how far up it stands. */
 interface Printed {
   size: number[]
+  fills: string[]
   lines: { text: string; up: number }[]
 }
 
@@ -31,6 +39,10 @@ for (const paper of PAPERS) {
     const team = fullTeam(10)
     await printing(page, baseURL as string, browserName, paper, async (page, print) => {
       await store(page, team)
+      // Somebody without a name yet, so the line about changes that aren't saved is there.
+      await page.getByRole('link', { name: peopleCopy.title, exact: true }).click()
+      await page.getByRole('button', { name: peopleCopy.add }).click()
+      await page.getByRole('link', { name: navCopy.screens.compare, exact: true }).click()
       // Not applied, so the line about what-if weights is there too, and most totals have four decimals.
       await moveSlider(page, 'Net promoter score', 27)
       const [fromCompare, ...more] = await print()
@@ -39,6 +51,7 @@ for (const paper of PAPERS) {
       for (const part of [
         team.name,
         `${summaryCopy.notOwn} the name or results of 1 person`,
+        `${summaryCopy.stale} ${teamCopy.stale}`,
         summaryCopy.whatIf,
         '9 people lose',
         '1 person is left out',
@@ -101,6 +114,57 @@ for (const paper of PAPERS) {
     })
   })
 }
+
+test('the screens that are edited print whole, without their buttons', async ({
+  page,
+  baseURL,
+  browserName,
+}) => {
+  const team = fullTeam(10)
+  const measures = team.measures.map((measure) => ({ ...measure, countsVolume: false }))
+  await printing(page, baseURL as string, browserName, PAPERS[0], async (page, print) => {
+    const open = async (title: string) => {
+      await page.getByRole('link', { name: title, exact: true }).click()
+      await expect(page.getByRole('heading', { name: title })).toBeFocused()
+    }
+    const inkIn = (pages: Printed[]) =>
+      pages.flatMap(({ fills }) => fills).filter((color) => color === INK).length
+
+    await store(page, { ...team, measures })
+    await open(measuresCopy.title)
+    const pages = await print()
+    await page.getByLabel(measuresCopy.countsVolume).first().check()
+    expect(inkIn(await print()), 'the tick').toBeGreaterThan(inkIn(pages))
+    const { unit, baseline, goal } = measuresCopy
+    const rows = pages.map(({ lines }) => [
+      lines.filter(({ text }) => text === `${unit} ${baseline} ${goal}`).length,
+      lines.filter(({ text }) => text.startsWith('Results of ')).length,
+    ])
+    for (const [starts, ends] of rows) expect(ends, 'a row on two pages').toBe(starts)
+    expect(rows.reduce((sum, [starts]) => sum + starts, 0)).toBe(measures.length)
+
+    const all = [...pages]
+    await open(peopleCopy.title)
+    all.push(...(await print()))
+    await open(plansCopy.title)
+    all.push(...(await print()))
+    await open(summaryCopy.title)
+    all.push(...(await print()))
+    const text = all.flatMap(({ lines }) => lines.map((line) => line.text)).join('\n')
+    expect(text).toContain(`${measuresCopy.total} 100%.`)
+    expect(text).toContain(plansCopy.kinds.threshold)
+    for (const button of ['Add ', peopleCopy.remove, importCsvCopy.file, importCsvCopy.paste]) {
+      expect(text).not.toContain(button)
+    }
+    // As in the empty square, and beside names that stay in view on a screen.
+    const colors = new Set(all.flatMap(({ fills }) => fills))
+    expect([...colors], 'the sheet’s color').not.toContain(SHEET)
+  })
+})
+
+/** The colors of the ink and of the sheet, in src/themes/form.css. */
+const INK = '#10243f'
+const SHEET = '#d9e8f3'
 
 /** 12 millimetres, in points. */
 const MARGIN = (12 / 25.4) * 72
@@ -191,6 +255,7 @@ async function readPdf(pdf: Buffer): Promise<Printed[]> {
   for (let number = 1; number <= document.numPages; number++) {
     const page = await document.getPage(number)
     const { items } = await page.getTextContent()
+    const { fnArray, argsArray } = await page.getOperatorList()
     const words = items.flatMap((item) =>
       'str' in item && item.str.trim()
         ? [{ text: item.str, left: item.transform[4], up: item.transform[5] }]
@@ -204,6 +269,7 @@ async function readPdf(pdf: Buffer): Promise<Printed[]> {
     }
     pages.push({
       size: page.view.slice(2),
+      fills: fnArray.flatMap((fn, i) => (fn === OPS.setFillRGBColor ? [argsArray[i][0]] : [])),
       lines: lines.map(({ up, words }) => ({
         up,
         text: words

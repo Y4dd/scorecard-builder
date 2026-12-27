@@ -1,9 +1,8 @@
 import type { Problem } from '../logic/validate.ts'
 import type { Unreadable } from '../store/saved.ts'
 import { TEAM_KEY, UNREADABLE_KEY } from '../store/saved.ts'
+import { day } from './compare.ts'
 import { problemText } from './validate.ts'
-
-const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
 
 /** "Make this mine", the line under the header, and what is said about saved data. */
 export const teamCopy = {
@@ -18,11 +17,19 @@ export const teamCopy = {
   saved: 'Saved in this browser.',
   notYet: 'Not saved yet.',
   notSaved: 'Not saved.',
-  /** Only the first problem, because there can be one per person. */
-  toFix: (problems: readonly Problem[]) => {
-    const [first, ...more] = new Set(problems.map(problemText))
-    return more.length > 0 ? `${first} Then ${more.length} more.` : first
+  /** Only the first problem, because there can be one per person. With names hidden, it names nobody. */
+  toFix: (problems: readonly Problem[], namesHidden: boolean) => {
+    // By their full words, so that hiding the names doesn't change how many there are.
+    const different = new Map(problems.map((problem) => [problemText(problem), problem]))
+    const [first, ...more] = different.values()
+    const { performer } = first
+    const text = problemText(
+      namesHidden && performer ? { ...first, performer: { ...performer, name: '' } } : first,
+    )
+    return more.length > 0 ? `${text} Then ${more.length} more.` : text
   },
+  /** Where a result shows, on paper too, while the team has changes that can't be saved. */
+  stale: 'These figures leave out the team’s latest changes.',
   failed:
     'This browser didn’t keep it: its storage may be full or turned off. Your changes are on this page until you close it.',
   retry: 'Try again',

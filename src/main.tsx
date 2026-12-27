@@ -219,7 +219,14 @@ function App({ saved }: { saved: Saved }) {
         <UnreadableNotice key={item.key} item={item} store={store} />
       ))}
       {!onSample && team && (
-        <TeamLine team={team} saved={saved} store={store} field={name}>
+        <TeamLine
+          team={team}
+          saved={saved}
+          store={store}
+          field={name}
+          showsResults={onlyShows}
+          namesHidden={namesHidden && !Screen}
+        >
           {!filesLast && files}
           {/* Not where a team is typed in: there it would come and go above the field in use. */}
           {onlyShows && <Leftovers team={compared} />}
@@ -257,6 +264,7 @@ function App({ saved }: { saved: Saved }) {
             heading={heading}
             scenario={visible}
             sample={sampleShows}
+            stale={!sampleShows && saved.problems.length > 0}
             // From the team with its names, because a sample's name counts too.
             leftover={sampleShows ? [] : leftoversCopy.parts(leftovers(compared))}
             moves={moves}

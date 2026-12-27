@@ -1,7 +1,7 @@
 import type { Comparison, PersonComparison } from '../logic/compare.ts'
 import { appName } from './app.ts'
-import { figure, money, quarterOf } from './compare.ts'
-import { leftoversCopy, type Part } from './leftovers.ts'
+import { day, figure, list, money, quarterOf } from './compare.ts'
+import type { Part } from './leftovers.ts'
 import { largestShortfall, paySum } from './working.ts'
 
 // The words that only the Summary has. It is read on paper, later, by people who may not know the tool, so
@@ -26,8 +26,6 @@ export function shortLossReason(
   return rule.type === 'scorecard' && !rule.atPlanCap && shortfall ? `${sum} ${shortfall}` : sum
 }
 
-const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'long' })
-
 export const summaryCopy = {
   title: 'Summary',
   print: 'Print',
@@ -42,6 +40,8 @@ export const summaryCopy = {
   },
   printed: `Printed with ${appName}`,
   day: (date: Date) => day.format(date),
+  /** Before the sentence in team.ts. */
+  stale: 'Not up to date.',
   whatIf: 'What-if weights.',
   whatIfText: 'They were tried out on the Compare screen and aren’t the team’s own.',
   /** What is still the sample's, as in the line above the screens (leftovers.ts), in words for paper. */
@@ -53,7 +53,7 @@ export const summaryCopy = {
         ? `the ${text.startsWith('1 ') ? 'name' : 'names'} or results of ${text}`
         : text,
     )
-    return `${leftoversCopy.list.format(what)}, from this tool’s invented sample.`
+    return `${list.format(what)}, from this tool’s invented sample.`
   },
   measures: 'Measures',
   measure: 'Measure',
