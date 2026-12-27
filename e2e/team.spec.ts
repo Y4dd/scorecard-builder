@@ -645,6 +645,21 @@ for (const [width, isPhone] of [
   })
 }
 
+test('however long the name is, the line under the header keeps its height', async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL)
+  for (const width of [1280, 1024, 768]) {
+    await page.setViewportSize({ width, height: 650 })
+    await name(page).fill('Desk')
+    const height = (await line(page).boundingBox())?.height
+    await name(page).fill('A team with quite a long name, '.repeat(6))
+    await expect(state(page)).toContainText(teamCopy.saved)
+    expect((await line(page).boundingBox())?.height, `at ${width} pixels`).toBe(height)
+  }
+})
+
 test('what is still the sample’s is said on every screen that shows a result, and nowhere else', async ({
   page,
 }) => {

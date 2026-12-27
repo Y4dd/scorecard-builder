@@ -26,7 +26,7 @@ export const measuresCopy = {
     ['goal', 'goal'],
     ', and on in a straight line up to the ',
     ['cap', 'cap'],
-    '. The weight is how much that score counts toward the total. Tick “Counts volume” for a measure of how much gets done, not how well.',
+    '. The weight is how much it counts toward the total. Tick “Counts volume” for measures of how much gets done, not how well.',
   ] satisfies Words,
   /** Under the measures, before a link to the sources. */
   choice: 'This scoring is the tool’s own choice, not science.',

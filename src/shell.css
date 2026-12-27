@@ -60,7 +60,9 @@
     max-width: 100%;
   }
 
-  /* As wide as the name. */
+  /* As wide as the name.
+     shortcut: a digit's width for each letter, so a long name in capitals or in Chinese is still cut, use
+     `field-sizing: content` once every browser has it */
   .team input {
     width: max(24ch, var(--letters) * 1ch + 18px);
     min-width: 0;
@@ -90,10 +92,10 @@
 }
 
 /* Only as far as the words beside it still fit, or a longer name would push them to a line of their own and
-   the page down. While they say what isn't saved and why, they need the room. */
+   the page down. While they say what isn't saved and why, they need the room. 17 of the 49 pixels are a scrollbar's, which 100vw counts in. */
 @media screen and (min-width: 480px) {
   .team input {
-    max-width: max(24ch, min(1040px, 100vw - 32px) - 32rem);
+    max-width: max(24ch, min(1040px, 100vw - 49px) - 32rem);
   }
 
   .team:has(> [role="status"] > strong) input {
