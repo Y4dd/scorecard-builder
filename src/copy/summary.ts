@@ -46,15 +46,8 @@ export const summaryCopy = {
   whatIfText: 'They were tried out on the Compare screen and aren’t the team’s own.',
   /** What is still the sample's, as in the line above the screens (leftovers.ts), in words for paper. */
   notOwn: 'Not the team’s own yet:',
-  notOwnText: (parts: readonly Part[]) => {
-    // The people can be real by now, with results that aren't.
-    const what = parts.map(({ screen, text }) =>
-      screen === 'people'
-        ? `the ${text.startsWith('1 ') ? 'name' : 'names'} or results of ${text}`
-        : text,
-    )
-    return `${list.format(what)}, from this tool’s invented sample.`
-  },
+  notOwnText: (parts: readonly Part[]) =>
+    `${list.format(parts.map(({ text, paper }) => paper ?? text))}, from this tool’s invented sample.`,
   measures: 'Measures',
   measure: 'Measure',
   weight: 'Weight',

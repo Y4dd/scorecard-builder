@@ -22,6 +22,7 @@ export function leftovers(team: Scenario) {
       ),
     ),
     people: performers.filter((one) => isTheirs(one, team)).length,
+    bonusCents: theirBonus(team),
     plan: plans.find(
       (plan) =>
         plan.type === 'threshold' &&
@@ -36,6 +37,25 @@ export function leftovers(team: Scenario) {
         ),
     ),
   }
+}
+
+/**
+ * The sample's bonus opportunity, while everybody who came with the sample still has it, a scorecard pays a
+ * share of it, and no compared plan pays that amount too. The team pays another amount then, or the actual ones,
+ * so this one was likely overlooked. It is in a column that a typed name and result don't touch.
+ */
+// shortcut: a team that really wants to offer this amount beside a plan that pays another is told so for good,
+// on paper too, unless its people come from a file or are added new, save that it was seen if anyone meets that
+function theirBonus({ performers, plans, comparePlanIds }: Scenario) {
+  const [{ bonusOpportunityCents: cents }] = sample.performers
+  const came = performers.filter(({ id }) => sample.performers.some((theirs) => theirs.id === id))
+  const compared = plans.filter(({ id }) => comparePlanIds.includes(id))
+  const overlooked =
+    came.length > 0 &&
+    came.every((one) => one.bonusOpportunityCents === cents) &&
+    compared.some(({ type }) => type === 'scorecard') &&
+    !compared.some((plan) => plan.type === 'threshold' && plan.payoutCents === cents)
+  return overlooked ? cents : undefined
 }
 
 /** Somebody with the sample's name, or with another name typed over it and the sample's results. */

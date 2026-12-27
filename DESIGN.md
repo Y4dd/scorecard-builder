@@ -231,7 +231,7 @@ One page to take to a meeting (`src/screens/Summary.tsx`). On a laptop it shows 
 - **The reason** under everyone who loses is a mark of one line: the sum, then the measure that takes the most off the total, or those that are level.
 - **What isn't the team's own** has a line each, right under the boxes: what is still the sample's, in words for somebody who never saw the tool, that the latest changes aren't in the figures, and weights that are only tried out. The weights are named in the column's heading too.
 - **It is read later, by others,** so the period is named in full, a source has its address, and no word needs a click to be explained. Under the plans, one sentence says how a total score comes about.
-- **It is full:** ten people with five measures and every note leave 16px of a Letter page. A new part has to take the place of another.
+- **It is full:** ten people with five measures and every note leave 16px of a Letter page, and 1px while the line about what is still the sample's takes two lines. A new part has to take the place of another.
 
 ### Left out
 Who can't be compared, right under the costs they aren't in: how many in bold, then what is missing and for whom, then a link to where it is filled in. It is one paragraph at the small size, because on a laptop every line of it moves the chart down. When nobody can be compared, it takes the place of the whole comparison, with each part on its own line, and only "Hide names" and the notice stay.

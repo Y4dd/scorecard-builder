@@ -55,3 +55,32 @@ test('Plan A is the sample’s while its rule is untouched and it is compared', 
   assert.equal(left({ plans, comparePlanIds: ['paid', planB.id] })[2], undefined)
   assert.equal(left({ plans })[2], 'Plan A')
 })
+
+test('the bonus opportunity is the sample’s while nobody’s is changed and the current plan pays another amount', () => {
+  assert.ok(planA.type === 'threshold')
+  const pays300 = { ...planA, payoutCents: 30_000 }
+  const bonus = (changes: Partial<Scenario>) => leftovers({ ...mine, ...changes }).bonusCents
+  assert.equal(bonus({ plans: [pays300, planB] }), 50_000)
+  // The same amount as the plan's: the team may well pay that. Plan A says so itself while it is untouched.
+  assert.equal(bonus({}), undefined)
+  assert.equal(bonus({ plans: [{ ...planA, threshold: 100 }, planB] }), undefined)
+
+  // Names and results of their own change nothing about it. One other amount does.
+  const [tom, ...others] = mine.performers.map((one, i) => ({ ...one, name: `Colleague ${i}` }))
+  const team = { plans: [pays300, planB], results: [] }
+  assert.equal(bonus({ ...team, performers: [tom, ...others] }), 50_000)
+  const typed = { ...tom, bonusOpportunityCents: 60_000 }
+  assert.equal(bonus({ ...team, performers: [typed, ...others] }), undefined)
+  // Somebody new doesn't. Without anybody who came with the sample, every amount is the team's own.
+  const added = { ...typed, id: 'new' }
+  assert.equal(bonus({ ...team, performers: [tom, added] }), 50_000)
+  assert.equal(bonus({ ...team, performers: [{ ...tom, id: 'new' }] }), undefined)
+  assert.equal(bonus({ ...team, performers: [] }), undefined)
+
+  // Beside what people were paid, there is no plan with an amount of its own.
+  const paid = { id: 'paid', name: 'Current bonus', type: 'actual', payoutsCents: {} } as const
+  const plans = [pays300, planB, paid]
+  assert.equal(bonus({ plans, comparePlanIds: ['paid', planB.id] }), 50_000)
+  // No scorecard is compared, so no result rests on it.
+  assert.equal(bonus({ plans, comparePlanIds: ['paid', planA.id] }), undefined)
+})

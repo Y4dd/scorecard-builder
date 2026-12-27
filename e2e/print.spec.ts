@@ -12,7 +12,7 @@ import { summaryCopy } from '../src/copy/summary.ts'
 import { teamCopy } from '../src/copy/team.ts'
 import { TEAM_KEY } from '../src/store/saved.ts'
 import type { Scenario } from '../src/types.ts'
-import { fullTeam } from './fixtures.ts'
+import { fullTeam, mostlySample } from './fixtures.ts'
 import { fontsReady, moveSlider } from './helpers.ts'
 
 // Paper sizes in centimetres, and in the points a PDF uses.
@@ -50,7 +50,7 @@ for (const paper of PAPERS) {
       const text = fromCompare.lines.map((line) => line.text).join('\n')
       for (const part of [
         team.name,
-        `${summaryCopy.notOwn} the name or results of 1 person`,
+        `${summaryCopy.notOwn} the name or results of 1 person and the bonus opportunity of $500`,
         `${summaryCopy.stale} ${teamCopy.stale}`,
         summaryCopy.whatIf,
         '9 people lose',
@@ -68,6 +68,32 @@ for (const paper of PAPERS) {
       await page.getByRole('link', { name: summaryCopy.title, exact: true }).click()
       await expect(page.getByRole('button', { name: summaryCopy.print })).toBeVisible()
       expect(await print()).toEqual([fromCompare])
+    })
+  })
+
+  test(`the longest list of what is the sample’s leaves one ${paper.format} page`, async ({
+    page,
+    baseURL,
+    browserName,
+  }) => {
+    await printing(page, baseURL as string, browserName, paper, async (page, print) => {
+      await store(page, mostlySample())
+      await page.getByRole('link', { name: peopleCopy.title, exact: true }).click()
+      await page.getByRole('button', { name: peopleCopy.add }).click()
+      await page.getByRole('link', { name: navCopy.screens.compare, exact: true }).click()
+      await moveSlider(page, 'Tickets closed', 27)
+      const pages = await print()
+      const text = pages.map(({ lines }) => lines.map((line) => line.text).join('\n')).join('\n')
+      for (const part of [
+        'the measures, the names or results of 10 people, and the bonus opportunity of $500',
+        summaryCopy.stale,
+        summaryCopy.whatIf,
+        '1 person is left out',
+        'Hong et al., 2018, https://doi.org',
+      ]) {
+        expect(text).toContain(part)
+      }
+      expect(pages).toHaveLength(1)
     })
   })
 

@@ -2,6 +2,8 @@
 // in print.spec.ts.
 import { expect, type Page, test } from '@playwright/test'
 import { compareCopy } from '../src/copy/compare.ts'
+import { peopleCopy } from '../src/copy/people.ts'
+import { plansCopy } from '../src/copy/plans.ts'
 import { summaryCopy } from '../src/copy/summary.ts'
 import { teamCopy } from '../src/copy/team.ts'
 import { weightsCopy } from '../src/copy/weights.ts'
@@ -16,6 +18,7 @@ import {
   moveSlider,
   placeScenario,
   sideways,
+  typeInCell,
 } from './helpers.ts'
 
 const link = (page: Page, name: string) => page.getByRole('link', { name, exact: true })
@@ -166,6 +169,24 @@ test('it says what isn’t the team’s own yet, also on paper and with names hi
   await page.reload()
   await expect(page.locator('.about')).toContainText('North desk')
   await expect(line).toHaveCount(0)
+
+  // Now Plan A pays another amount than Plan B pays shares of, which is still the sample's.
+  await page.emulateMedia({ media: 'screen' })
+  await page.goto('./#plans')
+  await typeInCell(page.locator('.plan').first(), plansCopy.payout, '300')
+  await page.goto('./#summary')
+  await expect(line).toHaveText(
+    'Not the team’s own yet: the bonus opportunity of $500, from this tool’s invented sample.',
+  )
+  await expect(page.locator('.leftovers').getByRole('link')).toHaveText([
+    'the bonus opportunity of $500',
+  ])
+  await page.locator('.leftovers').getByRole('link').click()
+  await typeInCell(page, peopleCopy.field(performers[0], 1, peopleCopy.bonus), '400')
+  await page.goto('./#summary')
+  await expect(page.locator('.sheet')).toBeVisible()
+  await expect(line).toHaveCount(0)
+  await expect(page.locator('.leftovers')).toHaveCount(0)
 })
 
 test('it names the period in full, and the day', async ({ page }) => {

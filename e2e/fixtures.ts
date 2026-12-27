@@ -99,7 +99,7 @@ export function largeTeam(size: number): Scenario {
 /**
  * `size` people compared, with everything the printed page can have apart from the what-if line: one more
  * person who is left out, a plan that pays for volume alone, a reason under almost everyone, and Tom Walsh,
- * who is still the sample's.
+ * who is still the sample's, as is his bonus opportunity.
  */
 export function fullTeam(size: number): Scenario {
   const text = JSON.stringify(largeTeam(size + 1)).replaceAll('"person-7"', '"tom"')
@@ -107,6 +107,9 @@ export function fullTeam(size: number): Scenario {
   return {
     ...team,
     measures: team.measures.map((one) => ({ ...one, countsVolume: one.id === 'revenue' })),
+    performers: team.performers.map((one) =>
+      one.id === 'tom' ? { ...one, bonusOpportunityCents: 50_000 } : one,
+    ),
     results: team.results.filter(
       ({ performerId, measureId }) => performerId !== 'person-2' || measureId !== 'rating',
     ),
@@ -122,6 +125,27 @@ export function fullTeam(size: number): Scenario {
       { ...newScorecard, minScore: 50 },
     ],
     comparePlanIds: ['old', newScorecard.id],
+  }
+}
+
+/** As full, with three of the measures and all but one person still the sample's: the longest that the line
+ * about it gets on paper. */
+export function mostlySample(): Scenario {
+  const full = fullTeam(10)
+  const { measures, performers } = sampleScenario
+  let text = JSON.stringify(full).replaceAll('"tom"', '"person-7"')
+  const rename = (from: string, to: string) => {
+    text = text.replaceAll(JSON.stringify(from), JSON.stringify(to))
+  }
+  for (const [i, { id }] of measures.entries()) rename(full.measures[i + 2].id, id)
+  for (const [i, { id }] of performers.entries()) rename(`person-${i + 1}`, id)
+  const team: Scenario = JSON.parse(text)
+  return {
+    ...team,
+    measures: team.measures.map((one, i) =>
+      i < 2 ? one : { ...measures[i - 2], weightTenths: one.weightTenths, countsVolume: false },
+    ),
+    performers: team.performers.map((one, i) => performers[i] ?? one),
   }
 }
 

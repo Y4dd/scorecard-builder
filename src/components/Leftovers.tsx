@@ -15,7 +15,7 @@ export function Leftovers({ team }: { team: Scenario }) {
         if (type === 'literal') return value
         const { screen } = parts[place++]
         return (
-          <a key={screen} href={`#${screen}`}>
+          <a key={value} href={`#${screen}`}>
             {value}
           </a>
         )
