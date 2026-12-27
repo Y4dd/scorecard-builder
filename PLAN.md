@@ -58,6 +58,7 @@ Decisions up to the end of Phase 2 are in [`docs/decisions/kickoff.md`](docs/dec
 ## Open questions
 Every decision waiting on the user, one line each, deleted once answered: the question, the answer you recommend, and the tasks it blocks.
 
+- **May commit `440c6d8` go live as an update to version 1?** *Yes. It keeps "Not saved yet" in sight on a long page, keeps a mistyped number, and says what an import without actual payouts leads to. The sample's page is the same. Its checks passed.* Blocks: nothing.
 - **Should the chart's grid lines be darker?** *Yes: white lines on pale blue are hard to follow down to the dollar amounts. It changes the theme, so it is yours to say.* Blocks: nothing.
 - **May the Main Agent change how sessions watch CI, in the `task-session` and `main-agent` skills?** *Yes: one sentence in each, to ask GitHub once a minute instead of every 3 seconds and to read the run's result at the end. The shared request limit ran out, and a failed run was taken for a passed one. Auto mode blocked the edit.* Blocks: nothing.
 - **Where should the feedback link go?** *A short form you own, such as Google Forms, because most managers have no GitHub account. Until then, GitHub issues.* Blocks: nothing.
