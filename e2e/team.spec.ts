@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { type BrowserContext, expect, type Page, test } from '@playwright/test'
 import { appName, footerCopy, navCopy } from '../src/copy/app.ts'
 import { compareCopy } from '../src/copy/compare.ts'
+import { peopleCopy } from '../src/copy/people.ts'
 import { sourcesCopy } from '../src/copy/sources.ts'
 import { teamCopy } from '../src/copy/team.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
@@ -373,6 +374,17 @@ test('from another screen, the comparison is as it was left', async ({ page, bas
   expect(await readPayouts(page)).toEqual(payouts)
   await expect(page.locator('.working')).toHaveCount(1)
   await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(300)
+})
+
+test('a screen asked for the moment the page is there is not missed', async ({ page, baseURL }) => {
+  // The page is drawn by then, and its next frame is still to come.
+  await page.addInitScript(() =>
+    addEventListener('DOMContentLoaded', () => {
+      location.hash = 'people'
+    }),
+  )
+  await open(page, baseURL)
+  await expect(page.getByRole('heading', { name: peopleCopy.title })).toBeVisible()
 })
 
 test('a screen leads back to the own team, even after a look at the sample', async ({

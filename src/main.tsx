@@ -3,7 +3,7 @@ import './themes/form.css'
 import './styles.css'
 import './shell.css'
 import { render } from 'preact'
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { FileButtons } from './components/FileButtons.tsx'
 import { MakeMine } from './components/MakeMine.tsx'
 import { TeamLine } from './components/TeamLine.tsx'
@@ -75,7 +75,8 @@ function App({ saved }: { saved: Saved }) {
   const sampleShows =
     !valid || place === 'sample' || (place === 'sources' && behind.current?.place === 'sample')
 
-  useEffect(() => {
+  // Not in an effect that waits for the next frame: a change of address before that was missed.
+  useLayoutEffect(() => {
     addEventListener('hashchange', () => {
       scrollByHand()
       if (last.current === 'sample' || last.current === 'compare') {
