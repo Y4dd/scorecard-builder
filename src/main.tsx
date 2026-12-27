@@ -98,6 +98,8 @@ function App({ saved }: { saved: Saved }) {
   /** Which comparison is behind the other screens, and how far down it was left. */
   const behind = useRef<{ place: Place; scroll: number } | null>(null)
   const last = useRef<Place>(place)
+  /** The screen that led to the sources was one of the sample's, so they lead back to the sample. */
+  const fromSample = useRef(false)
   /** "Make this mine" was just used, so the new team's name is the first thing to change. */
   const made = useRef(false)
   /** How many teams were put in place. */
@@ -109,8 +111,7 @@ function App({ saved }: { saved: Saved }) {
   /** Nothing is edited here, and it prints the Summary. */
   const onlyShows = comparing || scoring || summary
   const onSample = place.startsWith('sample')
-  const sampleShows =
-    !valid || onSample || (place === 'sources' && behind.current?.place === 'sample')
+  const sampleShows = !valid || onSample || (place === 'sources' && fromSample.current)
 
   // Not in an effect that waits for the next frame: a change of address before that was missed.
   useLayoutEffect(() => {
@@ -118,10 +119,8 @@ function App({ saved }: { saved: Saved }) {
       scrollByHand()
       if (last.current === 'sample' || last.current === 'compare') {
         behind.current = { place: last.current, scroll: scrollY }
-      } else if (last.current.startsWith('sample-') && behind.current?.place !== 'sample') {
-        // Opened by its address, or the sources would lead from the sample to the own team.
-        behind.current = { place: 'sample', scroll: 0 }
       }
+      fromSample.current = last.current.startsWith('sample')
       setHash(location.hash)
     })
     phone.addEventListener('change', () => setOnPhone(phone.matches))

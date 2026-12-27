@@ -494,6 +494,28 @@ test('a screen leads back to the own team, even after a look at the sample', asy
   await expect(title(page)).toHaveText('North desk')
 })
 
+test('the sources lead back to the team whose screen led there', async ({ page, baseURL }) => {
+  await open(page, baseURL)
+  const toSources = page.getByRole('main').getByRole('link', { name: sourcesCopy.title })
+  // The sample was the last comparison shown, but the own team's measures led here.
+  await link(page, navCopy.screens.measures).click()
+  await link(page, teamCopy.lookAtSample).click()
+  await expect(title(page)).toContainText(sampleScenario.name)
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: measuresCopy.title })).toBeFocused()
+  await toSources.click()
+  await expect(page.getByRole('heading', { name: sourcesCopy.title })).toBeFocused()
+  await link(page, footerCopy.back).last().click()
+  await expect(title(page)).toHaveText('North desk')
+
+  // The other way round, with the sample's scores.
+  await page.goto('./#sample-scores')
+  await expect(link(page, teamCopy.back)).toBeVisible()
+  await page.goto('./#sources')
+  await link(page, footerCopy.back).last().click()
+  await expect(title(page)).toContainText(sampleScenario.name)
+})
+
 test('new weights start the sliders again and leave the rest as it was', async ({
   page,
   context,
