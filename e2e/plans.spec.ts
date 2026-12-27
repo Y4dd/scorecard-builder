@@ -4,6 +4,7 @@ import { expect, type Page, test } from '@playwright/test'
 import { navCopy } from '../src/copy/app.ts'
 import { compareCopy } from '../src/copy/compare.ts'
 import { fieldError } from '../src/copy/fields.ts'
+import { measuresCopy } from '../src/copy/measures.ts'
 import { plansCopy } from '../src/copy/plans.ts'
 import { teamCopy } from '../src/copy/team.ts'
 import { termCopy } from '../src/copy/terms.ts'
@@ -200,6 +201,74 @@ test('choosing the plan of the other menu swaps the two', async ({ page, baseURL
   // A new name is in the menus at once.
   await field(page, paid.name, plansCopy.name).fill('Paid in Q3')
   await expect(chosen(page, 1)).toHaveText('Paid in Q3')
+})
+
+test('arrow keys that pass over the other plan leave it where it was', async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL, withPaid)
+  await menu(page, 0).focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(chosen(page, 0)).toHaveText(planB.name)
+  await expect(chosen(page, 1)).toHaveText(planA.name)
+  await page.keyboard.press('ArrowDown')
+  await expect(chosen(page, 0)).toHaveText(paid.name)
+  await expect(chosen(page, 1)).toHaveText(planB.name)
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('ArrowUp')
+  await expect(chosen(page, 0)).toHaveText(planA.name)
+  await expect(chosen(page, 1)).toHaveText(planB.name)
+  // In the other menu, a choice counts from what is there by then.
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('ArrowDown')
+  await expect(chosen(page, 1)).toHaveText(planB.name)
+  await expect(chosen(page, 0)).toHaveText(planA.name)
+  await page.keyboard.press('ArrowDown')
+  await expect(chosen(page, 1)).toHaveText(paid.name)
+  await expect(chosen(page, 0)).toHaveText(planB.name)
+})
+
+test('the sentence never states what nobody typed', async ({ page, baseURL }) => {
+  await open(page, baseURL)
+  for (const payout of ['499.999', '4.125', '-500']) {
+    await typeInCell(row(page, planA.name), plansCopy.payout, payout)
+    await expect(field(page, planA.name, plansCopy.payout)).toHaveValue(payout)
+    await expect(sentence(page, planA.name)).toHaveText('')
+  }
+  await typeInCell(row(page, planA.name), plansCopy.payout, '499.99')
+  await expect(sentence(page, planA.name)).toContainText('Plan A pays $499.99 when Tickets closed')
+  // A measure without a baseline and a goal has no direction yet.
+  await goTo(page, 'measures')
+  await button(page, measuresCopy.add).click()
+  await page.keyboard.type('Error rate')
+  await goTo(page, 'plans')
+  await field(page, planA.name, plansCopy.measure).selectOption('Error rate')
+  await expect(sentence(page, planA.name)).toHaveText('')
+})
+
+test('the question keeps up with what another tab saves', async ({ page, context, baseURL }) => {
+  const one = { ...paid, payoutsCents: { tom: 10_000 } }
+  await open(page, baseURL, { ...sampleScenario, plans: [planA, planB, one] })
+  await remove(page, paid.name).press('Enter')
+  await expect(question(page)).toHaveAccessibleDescription(
+    '1 amount goes with it and can’t be brought back.',
+  )
+  const other = await context.newPage()
+  await other.goto('./#sources')
+  const save = (scenario: Scenario) =>
+    other.evaluate(([key, text]) => localStorage.setItem(key, text), [
+      TEAM_KEY,
+      JSON.stringify(scenario),
+    ] as const)
+  await save({ ...withPaid, plans: [planA, planB, { ...paid, name: 'Paid in Q3' }] })
+  await expect(question(page)).toHaveAccessibleName('Remove Paid in Q3?')
+  await expect(question(page)).toHaveAccessibleDescription(
+    '9 amounts go with it and can’t be brought back.',
+  )
+  await save(sampleScenario)
+  await expect(question(page)).toHaveCount(0)
 })
 
 test('a compared plan stays until another is in its place', async ({ page, baseURL }) => {

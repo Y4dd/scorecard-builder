@@ -7,7 +7,7 @@ import { planRule } from '../copy/compare.ts'
 import { fieldError } from '../copy/fields.ts'
 import { measuresCopy } from '../copy/measures.ts'
 import { plansCopy } from '../copy/plans.ts'
-import { amountsIn, newPlan, withCompared, withoutPlan } from '../logic/plans.ts'
+import { amountsIn, isUnclear, newPlan, withCompared, withoutPlan } from '../logic/plans.ts'
 import type { Problem } from '../logic/validate.ts'
 import type { Plan, Scenario } from '../types.ts'
 import type { ScreenProps } from './props.ts'
@@ -19,8 +19,15 @@ const placeOf = ({ comparePlanIds }: Scenario, { id }: Plan) =>
 
 export function Plans({ heading, scenario, problems, onChange }: ScreenProps) {
   const { plans, comparePlanIds } = scenario
-  /** The plan somebody wants to remove. */
-  const [leaving, setLeaving] = useState<Plan | null>(null)
+  /** The plan somebody wants to remove, by its id, because another tab can change it meanwhile. */
+  const [leavingId, setLeavingId] = useState<string | null>(null)
+  const leaving = plans.find(({ id }) => id === leavingId)
+  /**
+   * The menu somebody is choosing in, and the pair before the first choice there. Every choice counts
+   * from that pair, because arrow keys choose each plan on the way, and passing over the other menu's
+   * plan would leave the two swapped.
+   */
+  const visit = useRef<{ place: 0 | 1; pair: Scenario['comparePlanIds'] } | null>(null)
   const menus = [useRef<HTMLSelectElement>(null), useRef<HTMLSelectElement>(null)] as const
   const list = useRef<HTMLDivElement>(null)
   const add = useRef<HTMLButtonElement>(null)
@@ -29,7 +36,7 @@ export function Plans({ heading, scenario, problems, onChange }: ScreenProps) {
   const names = plansCopy.names(plans)
 
   function answer(yes: boolean) {
-    setLeaving(null)
+    setLeavingId(null)
     if (!yes || !leaving) return // the button that asked gets the focus back
     if (place === undefined) onChange(withoutPlan(scenario, leaving.id))
     // To what helps, or away from a button that is gone.
@@ -57,7 +64,14 @@ export function Plans({ heading, scenario, problems, onChange }: ScreenProps) {
             value={comparePlanIds[place]}
             options={plans.map(({ id }, i) => ({ value: id, label: names[i] }))}
             error={fieldError(problems, 'comparedPlan', { place })}
-            onChange={(id) => onChange(withCompared(scenario, place, id))}
+            onCome={() => {
+              visit.current = null
+            }}
+            onChange={(id) => {
+              if (visit.current?.place !== place) visit.current = { place, pair: comparePlanIds }
+              const { pair } = visit.current
+              onChange(withCompared({ ...scenario, comparePlanIds: pair }, place, id))
+            }}
           />
         ))}
       </div>
@@ -72,7 +86,7 @@ export function Plans({ heading, scenario, problems, onChange }: ScreenProps) {
             onChange={(next) =>
               onChange({ ...scenario, plans: plans.map((one) => (one === plan ? next : one)) })
             }
-            onRemove={() => setLeaving(plan)}
+            onRemove={() => setLeavingId(plan.id)}
           />
         ))}
       </div>
@@ -118,7 +132,7 @@ interface RowProps {
 
 function PlanRow({ name, onRemove, ...row }: RowProps & { name: string; onRemove: () => void }) {
   const { plan, scenario, problems, onChange } = row
-  const rule = planRule(plan, scenario)
+  const rule = isUnclear(plan, problems) ? [] : planRule(plan, scenario)
   return (
     <fieldset class="plan" aria-label={name}>
       <h3>{plansCopy.kinds[plan.type]}</h3>

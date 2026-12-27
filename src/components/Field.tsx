@@ -72,6 +72,7 @@ export function SelectField({
   field,
   value,
   options,
+  onCome,
   onChange,
 }: {
   label: ComponentChildren
@@ -79,6 +80,8 @@ export function SelectField({
   field?: Ref<HTMLSelectElement>
   value: string
   options: readonly { value: string; label: string }[]
+  /** Somebody comes to it, by keyboard or by pointer. Arrow keys can then choose several times. */
+  onCome?: () => void
   onChange: (value: string) => void
 }) {
   const id = useId()
@@ -93,6 +96,8 @@ export function SelectField({
         value={value}
         aria-invalid={error ? 'true' : undefined}
         aria-describedby={error && `${id}-error`}
+        onFocus={onCome}
+        onPointerDown={onCome}
         onChange={(event) => onChange(event.currentTarget.value)}
       >
         {!options.some((option) => option.value === value) && <option value={value} />}

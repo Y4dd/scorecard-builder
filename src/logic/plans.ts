@@ -1,5 +1,6 @@
 import type { ActualPlan, Plan, Scenario } from '../types.ts'
 import { actualPayout } from './payout.ts'
+import type { Problem } from './validate.ts'
 
 /** A new plan, whose name and own figures are still to be typed. */
 export function newPlan(type: Plan['type'], id: string): Plan {
@@ -18,6 +19,14 @@ export function withCompared(scenario: Scenario, place: 0 | 1, id: string): Scen
   else pair[place] = id
   return { ...scenario, comparePlanIds: pair }
 }
+
+/** Whether a figure that a plan's sentence states is wrong: one of its own, or a bonus it pays from.
+ * The sentence would then say what nobody typed, such as "$500" for 499.999. */
+export const isUnclear = (plan: Plan, problems: readonly Problem[]) =>
+  problems.some(
+    (problem) =>
+      problem.plan?.id === plan.id || (plan.type === 'scorecard' && problem.field === 'bonus'),
+  )
 
 /** How many people have an amount in a plan of actual payouts. */
 export const amountsIn = ({ performers }: Scenario, plan: ActualPlan) =>

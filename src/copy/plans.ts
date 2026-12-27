@@ -8,7 +8,7 @@ const named = ({ name }: Plan) => name.trim() || 'this plan'
 export const plansCopy = {
   title: 'Plans',
   intro:
-    'Describe how your team is paid now, and the plan you have in mind. Under each plan stands the sentence that Compare shows for it.',
+    'Describe how your team is paid now, and the plan you have in mind. Under each plan is the sentence Compare shows for it.',
   /** The two menus, read as one sentence: the first plan of the pair, then the second. */
   compared: ['Compare this plan', 'with this one in its place'],
   kinds: {
