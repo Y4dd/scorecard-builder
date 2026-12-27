@@ -6,8 +6,8 @@ import { resultOf } from './people.ts'
  * What an own team still has of the sample it started as. A result with any of it isn't the team's own yet.
  *
  * For the measures it takes all of them, because a team can keep one on purpose. Of the plans it is the one
- * with a bonus on one measure, which stands for how the team is paid now: a scorecard's cap and minimum are
- * only a proposal, which a team can keep as well.
+ * with a bonus on one measure, which stands for how the team is paid now: a scorecard's cap is only a proposal,
+ * which a team can keep as well, and the sample's minimum isn't copied (sampleScenario.ts).
  */
 export function leftovers(team: Scenario) {
   const { measures, performers, plans, comparePlanIds } = team

@@ -84,5 +84,9 @@ export const copyOfSample = (name: string): Scenario => ({
   name,
   period: '',
   measures: sampleScenario.measures.map((measure) => ({ ...measure, baselineSource: '' })),
+  // Nobody noticed that the sample's minimum paid their own people nothing.
+  plans: sampleScenario.plans.map((plan) =>
+    plan.type === 'scorecard' ? { ...plan, minScore: null } : plan,
+  ),
   updatedAt: new Date().toISOString(),
 })

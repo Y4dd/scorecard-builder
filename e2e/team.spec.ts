@@ -21,6 +21,7 @@ import {
   fontsReady,
   moveSlider,
   placeScenario,
+  readCosts,
   readPayouts,
   typeInCell,
 } from './helpers.ts'
@@ -86,9 +87,19 @@ test('“Make this mine” starts a saved team that no longer calls itself inven
   await expect(title(page)).toHaveText(teamCopy.newName)
   await expect(state(page)).toHaveText(teamCopy.saved)
   await expect(name(page)).toBeFocused()
-  expect(await readPayouts(page)).toEqual(payouts)
   await expect(page.getByRole('note')).toHaveText(compareCopy.notice)
   expect(await stored(page)).not.toMatch(/invented/i)
+
+  // Nor is the sample's minimum the team's. Without it, the figures are docs/decisions/kickoff.md's.
+  await expect(page.locator('.result')).toContainText('5 people gain')
+  await expect(page.locator('.result')).toContainText('5 people lose')
+  expect((await readCosts(page))[1][1]).toBe('$3,145.00')
+  await link(page, navCopy.screens.plans).click()
+  const minimum = page.getByLabel(plansCopy.minimum, { exact: true })
+  await expect(minimum).toHaveValue('')
+  await minimum.fill('50')
+  await link(page, compare).click()
+  expect(await readPayouts(page)).toEqual(payouts)
 
   await rename(page, 'North desk')
   await expect(title(page)).toHaveText('North desk')
