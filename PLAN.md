@@ -31,7 +31,7 @@ Someone who runs a team, knows spreadsheets and is new to scorecards. HR leads a
 |---|---|---|
 | 0 | De-risk: exact numbers, the Compare page in print, the data rule and real Safari, the evidence; then the stack, checks, gated release, simulated input and theme | closed 2026-12-26; Form is the theme unless the user picks another (P0-T7) |
 | 1 | The sample comparison: who gains, who loses, why, and live sliders. First release and the managers' test (priorities 1 to 3) | 7 of 8 built; the first release (P1-T8) needs the user's yes, then the managers' test |
-| 2 | Your own team: measures, people, CSV import, plans, saving and files (priority 4) | started 2026-12-26 |
+| 2 | Your own team: measures, people, CSV import, plans, saving and files (priority 4) | closed 2026-12-26; taste checks wait |
 | 3 | The Scores screen, the one-page printout and the full release (priority 5) | started 2026-12-26 |
 
 Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3 days a week).
@@ -39,19 +39,9 @@ Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3
 ---
 
 ## Decisions log
-Decisions up to the end of Phase 0 are in [`docs/decisions/kickoff.md`](docs/decisions/kickoff.md) and at the end of [`docs/decisions/phase-0.md`](docs/decisions/phase-0.md). They are still in force.
+Decisions up to the end of Phase 2 are in [`docs/decisions/kickoff.md`](docs/decisions/kickoff.md) and in [`phase-0.md`](docs/decisions/phase-0.md), [`phase-1.md`](docs/decisions/phase-1.md) and [`phase-2.md`](docs/decisions/phase-2.md) beside it, at the end of each. They are still in force.
 
-- 2026-12-26: **Gains and losses never get a color of their own** (P0-T7). A square repeats the bar of the plan that pays that person more, and the sign always stays.
-- 2026-12-26: **The font is Public Sans, in place of Inter** (P0-T7). `docs/architecture.md` has the new font row, plus `src/themes/` and `src/styles.css` in the code layout.
-- 2026-12-26: **People keep their places while a slider moves,** and the list re-sorts when it is let go, so one person can be followed. The user judges it in P1-T5's taste check.
-- 2026-12-26: **The volume warning sits below the sliders** (P1-T3), because it can come and go as they move, and nothing above a slider may change height.
-- 2026-12-26: **The printed page is nearly full** with ten people and five marks (P1-T3). Anything Phase 3 adds to it must replace something or be made smaller.
-- 2026-12-26: **A slider moved by hand lands on whole percents,** while the other weights keep tenths (P1-T5). Once a slider left on a tenth is moved, only Reset restores the start.
-- 2026-12-26: **The address's hash picks the screen** (P1-T6): `#sources`, and anything else shows Compare. Compare stays mounted behind the others, so its sliders and opened people survive. Phase 2's screens follow this.
 - 2026-12-26: **The user set the goal "Finish the entire plan"**, without waiting for answers. So Phase 2 starts before the managers' test, and Form, the recommended theme, becomes the only one. The four candidates can still be opened at commit `d5456ba`, and the user can change the pick. Each release still needs its own yes.
-- 2026-12-26: **An own team saves itself** whenever it is valid, with no Save button, and the sample has no edit screens (details in Phase 2's "Settled at the start").
-- 2026-12-26: **The sample has its own address, `#sample`** (P2-T1). The other screens' addresses show it while there is no team, so a shared link always opens on something.
-- 2026-12-26: **Screens read and change the team only through `src/screens/props.ts`** (P2-T1). The store saves each change once it has no problems, and the line under the header says why when it doesn't.
 
 ---
 

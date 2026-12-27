@@ -20,3 +20,13 @@ At all 303 positions, in all four themes, these lines keep their height, so the 
 **For Phase 2:** the new lines in `src/copy/compare.ts` and `src/logic/compare.ts` fit the sample's two plans, and `shortcut:` comments say what is missing. A long name would wrap above the sliders and move them.
 
 **Not checked:** a real phone, iPhone Safari, Windows high contrast on a real PC, or a screen reader. The other three themes were looked at only after the fixes.
+
+## Decisions log, moved from `PLAN.md` at the end of Phase 2
+
+- 2026-12-26: **Gains and losses never get a color of their own** (P0-T7). A square repeats the bar of the plan that pays that person more, and the sign always stays.
+- 2026-12-26: **The font is Public Sans, in place of Inter** (P0-T7). `docs/architecture.md` has the new font row, plus `src/themes/` and `src/styles.css` in the code layout.
+- 2026-12-26: **People keep their places while a slider moves,** and the list re-sorts when it is let go, so one person can be followed. The user judges it in P1-T5's taste check.
+- 2026-12-26: **The volume warning sits below the sliders** (P1-T3), because it can come and go as they move, and nothing above a slider may change height.
+- 2026-12-26: **The printed page is nearly full** with ten people and five marks (P1-T3). Anything Phase 3 adds to it must replace something or be made smaller.
+- 2026-12-26: **A slider moved by hand lands on whole percents,** while the other weights keep tenths (P1-T5). Once a slider left on a tenth is moved, only Reset restores the start.
+- 2026-12-26: **The address's hash picks the screen** (P1-T6): `#sources`, and anything else shows Compare. Compare stays mounted behind the others, so its sliders and opened people survive. Phase 2's screens follow this.
