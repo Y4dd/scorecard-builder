@@ -10,18 +10,25 @@ import { higherIsBetter } from '../logic/score.ts'
 import { FULL_WEIGHT } from '../logic/weights.ts'
 import type { Measure, ThresholdPlan } from '../types.ts'
 import { figure, weight } from './compare.ts'
+import type { Words } from './terms.ts'
 
 const named = ({ name }: Measure) => name.trim() || 'this measure'
 
 /** Every word on the Measures screen, apart from what is wrong with a field (src/copy/fields.ts). */
 export const measuresCopy = {
   title: 'Measures',
+  /** One paragraph, so that the first measure is in sight. What more there is to know opens from its terms.
+   * The weight isn't one: its explanation says how the sliders move together, and these fields don't. */
   intro: [
-    'Each result gets a score: 0 at the baseline, 100 at the goal, and on in a straight line up to the cap. The weight is how much that score counts toward the total.',
-    'The baseline is where earning starts, not necessarily the team’s usual result. A result at the baseline, or short of it, earns nothing on that measure.',
-    '“Counts volume” is for a measure of how much gets done, not how well.',
-  ],
-  /** Before a link to the sources. */
+    'Each result gets a score: 0 at the ',
+    ['baseline', 'baseline'],
+    ', 100 at the ',
+    ['goal', 'goal'],
+    ', and on in a straight line up to the ',
+    ['cap', 'cap'],
+    '. The weight is how much that score counts toward the total. “Counts volume” is for how much gets done, not how well.',
+  ] satisfies Words,
+  /** Under the measures, before a link to the sources. */
   choice: 'This scoring is the tool’s own choice, not science.',
   name: 'Name',
   unit: 'Unit',

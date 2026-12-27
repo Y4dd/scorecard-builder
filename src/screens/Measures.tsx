@@ -2,6 +2,7 @@ import { useRef, useState } from 'preact/hooks'
 import { NumberField, TextField } from '../components/Field.tsx'
 import { Points } from '../components/Points.tsx'
 import { Question } from '../components/Question.tsx'
+import { Explained } from '../components/Term.tsx'
 import { weight } from '../copy/compare.ts'
 import { fieldError } from '../copy/fields.ts'
 import { measuresCopy } from '../copy/measures.ts'
@@ -45,13 +46,8 @@ export function Measures({ heading, scenario, problems, onChange }: ScreenProps)
       <h2 ref={heading} tabIndex={-1}>
         {measuresCopy.title}
       </h2>
-      {measuresCopy.intro.map((text) => (
-        <p key={text} class="intro">
-          {text}
-        </p>
-      ))}
       <p class="intro">
-        {measuresCopy.choice} <a href="#sources">{sourcesCopy.title}</a>
+        <Explained words={measuresCopy.intro} />
       </p>
       <div ref={list}>
         {measures.map((measure) => (
@@ -102,6 +98,9 @@ export function Measures({ heading, scenario, problems, onChange }: ScreenProps)
           {note}
         </p>
       ))}
+      <p class="notice">
+        {measuresCopy.choice} <a href="#sources">{sourcesCopy.title}</a>
+      </p>
       <section>
         <h3>{sourcesCopy.checklist}</h3>
         <div>

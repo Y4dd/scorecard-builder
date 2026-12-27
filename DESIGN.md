@@ -195,7 +195,9 @@ On the sheet, no panel: a 2px rule above the first row and a 1px line between ro
 - **Something that is still needed** can't be removed. The button stays, and the question is replaced by the reason, with a way to where it can be changed.
 
 ### Measures screen
-Rows of fields, one per measure. What the tool works out isn't in a field, so it stands on the sheet at the small size, in the same ink: which way is better, and what the team reached.
+Rows of fields, one per measure. The first starts in the top half of a 1366 by 650 window, so one paragraph stands above it. More about the baseline, the goal and the cap opens from those words, and that the scoring is this tool's own choice stands under the total.
+
+What the tool works out isn't in a field, so it stands on the sheet at the small size, in the same ink: which way is better, and what the team reached.
 - **On a laptop** a row has two lines. First the name, unit, baseline, goal, weight, cap and checkbox, then what the baseline rests on, with the facts beside it and Remove at the end. On a phone the facts come after the fields, and Remove last.
 - **The total** is on the line of the Add button, under the weights it adds up, in bold with what is missing or over. Nothing stands after it when it is 100%.
 - **A note** is a small sentence under the total, for a team that breaks one of the tool's own conventions. It says that it is a convention, and stops nothing.
@@ -251,7 +253,7 @@ A white 18px square with a 1.5px ink border and an ink tick, its label on the ri
 The color of the text around it, always underlined.
 
 ### Term
-A word a newcomer may not know, with a dotted underline in the text's own color. It is a button without a button's look, because the solid underline is for links and white is for fields. It opens one or two sentences under the word, or above it where there is no room: on the sheet's color with a 1px ink edge, at the small size, at most 38 characters wide. Nothing on the page moves, one is open at a time, and a click elsewhere or Escape closes it. On a touch screen the word takes a tap up to 12px above and below it, except in Plan B's sentence, where terms can sit on neighboring lines and each keeps to its own line. In print it is plain text. It works on every screen, because the explanations are in the footer and not in one of them. The words are in `src/copy/terms.ts`; a text marks its terms with `Explained` (`src/components/Term.tsx`).
+A word a newcomer may not know, with a dotted underline in the text's own color. It is a button without a button's look, because the solid underline is for links and white is for fields. It opens one or two sentences under the word, or above it where there is no room: on the sheet's color with a 1px ink edge, at the small size, at most 38 characters wide. Nothing on the page moves, one is open at a time, and a click elsewhere or Escape closes it. On a touch screen the word takes a tap up to 12px above and below it, except in Plan B's sentence and above the measures, where terms can sit on neighboring lines and each keeps to its own line. In print it is plain text. It works on every screen, because the explanations are in the footer and not in one of them. The words are in `src/copy/terms.ts`; a text marks its terms with `Explained` (`src/components/Term.tsx`).
 
 ### Site icon
 The sign for the two plans: an empty square beside a filled one, Form Ink on white (`public/favicon.svg`).

@@ -167,11 +167,16 @@ test.describe('by touch', () => {
     await expect(opened(page)).toHaveCount(0)
   })
 
-  test('where the terms share lines, all of a word opens that word', async ({ page }) => {
-    await page.goto('./')
-    for (const width of [344, 360, 375, 390, 600, 1000]) {
+  test('where the terms share lines, all of a word opens that word', async ({ page, baseURL }) => {
+    await placeScenario(page, baseURL as string, TEAM_KEY, sampleScenario)
+    for (const [screen, width] of ['compare', 'measures'].flatMap((screen) =>
+      [344, 360, 375, 390, 600, 1000].map((width) => [screen, width] as const),
+    )) {
+      await page.goto(`./#${screen}`)
       await page.setViewportSize({ width, height: 664 })
-      for (const word of await page.locator('.rule .term').all()) {
+      const words = page.locator(`.${screen} :is(.rule, .intro) .term`)
+      await expect(words).toHaveCount(3)
+      for (const word of await words.all()) {
         await word.scrollIntoViewIfNeeded()
         const own = await word.evaluate((el) => {
           const { left, top, width, height } = el.getBoundingClientRect()
@@ -181,7 +186,7 @@ test.describe('by touch', () => {
             ),
           )
         })
-        expect(own, `${await word.textContent()} at ${width}`).toBe(true)
+        expect(own, `${await word.textContent()} on ${screen} at ${width}`).toBe(true)
       }
     }
   })

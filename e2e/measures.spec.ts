@@ -6,6 +6,7 @@ import { fieldError } from '../src/copy/fields.ts'
 import { measuresCopy } from '../src/copy/measures.ts'
 import { sourcesCopy } from '../src/copy/sources.ts'
 import { teamCopy } from '../src/copy/team.ts'
+import { termCopy } from '../src/copy/terms.ts'
 import { problemText } from '../src/copy/validate.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
 import { TEAM_KEY } from '../src/store/saved.ts'
@@ -32,7 +33,8 @@ const measuresOf = async (page: Page): Promise<Measure[]> =>
 const row = (page: Page, name: string) => page.getByRole('group', { name, exact: true })
 const facts = (page: Page, name: string) => row(page, name).locator('.facts p')
 const total = (page: Page) => page.locator('.total')
-const notes = (page: Page) => page.locator('.measures > .notice')
+/** Apart from the line that is always there, which leads to the sources. */
+const notes = (page: Page) => page.locator('.measures > .notice:not(:has(a))')
 const state = (page: Page) => page.getByRole('region', { name: teamCopy.label }).getByRole('status')
 
 /** Types a measure's every field in a new or renamed row, by keyboard alone, from the focused name on. */
@@ -92,6 +94,24 @@ test('the sample’s three measures are typed in by keyboard, from one row that 
     measuresCopy.direction(solved),
     measuresCopy.noResults,
   ])
+})
+
+test('the first measure starts in the top half of a small laptop, and nothing about the scoring is lost', async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 650 })
+  await open(page, baseURL)
+  await fontsReady(page)
+  expect((await page.locator('.measure').first().boundingBox())?.y).toBeLessThan(325)
+  const explained = page.locator('.intro .term')
+  await expect(explained).toHaveText(['baseline', 'goal', 'cap'])
+  await explained.first().click()
+  await expect(page.locator('.explanation:popover-open')).toHaveText(termCopy.baseline)
+  await expect(page.getByText(measuresCopy.choice).getByRole('link')).toHaveAttribute(
+    'href',
+    '#sources',
+  )
 })
 
 test('weights that total 90% aren’t saved, and the total is named', async ({ page, baseURL }) => {

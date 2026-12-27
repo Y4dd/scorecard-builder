@@ -461,8 +461,8 @@ td {
     content: "";
   }
 
-  /* Plan B's sentence can put one term right under another, so each keeps to its own line. */
-  .rule .term::after {
+  /* These can put one term right under another, so each keeps to its own line. */
+  :is(.rule, .intro) .term::after {
     inset-block: 0;
   }
 
