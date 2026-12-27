@@ -362,6 +362,8 @@ addEventListener(
 addEventListener('change', (event) => !isOn(event, TEXT_FIELD) && store.leave())
 addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.isComposing) store.leave()
+  // shortcut: the team's name isn't a TextField, so once a click that keeps it in use has finished it, Escape does
+  // nothing there, make it one if anyone meets that
   if (isUndo(event)) store.undo()
 })
 addEventListener('hashchange', store.leave)

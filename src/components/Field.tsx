@@ -71,6 +71,8 @@ export function TextField({
         onKeyDown={(event) => {
           if (event.key === 'Enter') typing.current = null
           // Not when another tab has changed it since.
+          // shortcut: what was typed, saved from here and then changed in another tab comes back as it was before
+          // both if somebody types on, clicks a box and then presses Escape, note each version if anyone does
           if (!isUndo(event) || typing.current?.text !== value) return
           onChange(typing.current.before)
           typing.current = null

@@ -263,7 +263,7 @@ export const compareCopy = {
   leftOut: (count: number) =>
     `${count === 1 ? '1 person is' : `${count} people are`} left out of both plans and their costs.`,
   /** Before who is left out, while changes that may fill it in can't be saved. */
-  without: 'Without your latest changes:',
+  outdated: 'Not up to date:',
   fillIn: 'Fill it in under People',
   nobody: 'Nobody can be compared yet, because something is missing for everyone.',
   noPeople: 'This team has no people yet.',

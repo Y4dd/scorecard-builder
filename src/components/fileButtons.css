@@ -22,12 +22,18 @@
   }
 
   .files > p > span,
+  .files > p::before,
   .files > p::after {
     grid-area: 1 / 1;
   }
 
+  .files > p::before {
+    visibility: hidden;
+    content: attr(data-saved);
+  }
+
   .files > p::after {
     visibility: hidden;
-    content: attr(data-other);
+    content: attr(data-held);
   }
 }

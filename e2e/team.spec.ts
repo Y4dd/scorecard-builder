@@ -154,7 +154,7 @@ for (const [who, change, screens, fillIn, words] of [
     for (const screen of screens) {
       await link(page, navCopy.screens[screen]).click()
       const said = page.locator(`main.${screen} .left-out`)
-      await expect(said).toContainText(`Without your latest changes: ${words}`)
+      await expect(said).toContainText(`Not up to date: ${words}`)
       // It leads to where that is filled in by now.
       await expect(said.getByRole('link')).toHaveCount(0)
     }

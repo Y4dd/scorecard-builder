@@ -1,6 +1,7 @@
 // Downloading a copy of the team, opening a file, and the line that says where the team is kept.
 import { readFile } from 'node:fs/promises'
 import { expect, type Page, type TestInfo, test } from '@playwright/test'
+import { navCopy } from '../src/copy/app.ts'
 import { compareCopy } from '../src/copy/compare.ts'
 import { fileButtonsCopy as words } from '../src/copy/fileButtons.ts'
 import { peopleCopy } from '../src/copy/people.ts'
@@ -257,52 +258,52 @@ test('the words beside the button say what a copy leaves out, and move nothing',
   baseURL,
 }, testInfo) => {
   await start(page, baseURL)
-  await page.goto('./#people')
-  await fontsReady(page)
   const out = 'A copy downloaded now leaves out your latest changes, which aren’t saved yet.'
-  const heights = async () => {
-    const all: number[] = []
-    // Every fifth width from the narrowest that has the words above the table.
-    for (let width = 480; width <= 1366; width += 5) {
-      await page.setViewportSize({ width, height: 650 })
-      all.push(
-        await page.locator('.files').evaluate((files) => files.getBoundingClientRect().height),
-      )
-    }
-    return all
-  }
   const [tom, priya] = north.performers
-  const result = page.getByLabel(peopleCopy.field(priya, 2, 'Tickets closed'))
-  for (const copied of [false, true]) {
-    if (copied) await download(page, testInfo)
-    // As after any change, so that only the new words can make a difference.
-    await result.fill(copied ? '102' : '101')
-    await result.press('Tab')
+  /** How high the row is at every width that it has in a window of 480 to 1366 pixels. */
+  const heights = () =>
+    page.locator('.files').evaluate((row: HTMLElement) => {
+      const all: number[] = []
+      for (let width = 430; width <= 1040; width++) {
+        row.style.flex = `0 0 ${width}px`
+        all.push(row.getBoundingClientRect().height)
+      }
+      row.style.flex = ''
+      return all
+    })
+
+  let copy = ''
+  for (const last of ['no file', 'a download', 'a file that was opened']) {
+    if (last === 'a download') copy = (await download(page, testInfo)).text
+    if (last === 'a file that was opened') {
+      await open(page, copy)
+      await button(page, 'Replace it').click()
+      await expect(reminder(page)).toContainText('in the file you opened')
+    }
+    await link(page, navCopy.screens.people).click()
+    await fontsReady(page)
     await expect(reminder(page)).not.toContainText(out)
     await expect(button(page, words.download)).toHaveAccessibleDescription('')
     const before = await heights()
 
+    // The first change since then, and it can't be saved.
     await typeInCell(page, peopleCopy.nameField(1), '')
     await expect(reminder(page)).toContainText(out)
     await expect(button(page, words.download)).toHaveAccessibleDescription(new RegExp(`^${out}`))
-    expect(await heights()).toEqual(before)
-    // What it says is so.
-    await result.fill('103')
-    const { text } = await download(page, testInfo)
-    expect(JSON.parse(text).results).toContainEqual({
-      performerId: priya.id,
-      measureId: 'tickets',
-      value: copied ? 102 : 101,
-    })
-    await expect(reminder(page)).toContainText(out)
+    expect(await heights(), `after ${last}, a change that can’t be saved`).toEqual(before)
 
-    await result.fill(copied ? '102' : '101')
     await typeInCell(page, peopleCopy.nameField(1), tom.name)
     await expect(reminder(page)).not.toContainText(out)
+    expect(await heights(), `after ${last}, a change that is saved`).toEqual(before)
   }
+
+  // What it says is so, and it goes on saying it after the download.
+  await typeInCell(page, peopleCopy.nameField(1), '')
+  await typeInCell(page, peopleCopy.field(priya, 2, 'Tickets closed'), '103')
+  expect(JSON.parse((await download(page, testInfo)).text).results).toEqual(north.results)
+  await expect(reminder(page)).toContainText(out)
   // On a phone, where the button is.
   await page.setViewportSize({ width: 375, height: 812 })
-  await typeInCell(page, peopleCopy.nameField(1), '')
   await expect(page.locator('footer .files > p')).toContainText(out)
 })
 

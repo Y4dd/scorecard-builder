@@ -85,8 +85,12 @@ export function FileButtons({
         }}
       />
       {!sample && team && (
-        // With room for the words it has after a change that can or can't be saved, so neither moves the page.
-        <p data-other={backup({ ...team, updatedAt: '' }, !behind)}>
+        // Always with room for what it says after a change that is saved, and after one that can't be, so
+        // neither moves the page.
+        <p
+          data-saved={backup({ ...team, updatedAt: '' }, false)}
+          data-held={backup({ ...team, updatedAt: '' }, true)}
+        >
           <span id={reminder}>{backup(team, behind)}</span>
         </p>
       )}

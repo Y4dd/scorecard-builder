@@ -14,7 +14,7 @@ export function LeftOut({
   const nobody = empty ? compareCopy.noPeople : compareCopy.nobody
   return (
     <p class="left-out">
-      {stale && `${compareCopy.without} `}
+      {stale && `${compareCopy.outdated} `}
       <strong>{people.length === 0 ? nobody : compareCopy.leftOut(leftOut.length)}</strong>{' '}
       {leftOutLines(leftOut).map((line) => (
         <span key={line}>{line} </span>

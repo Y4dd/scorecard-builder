@@ -235,7 +235,7 @@ One page to take to a meeting (`src/screens/Summary.tsx`). On a laptop it shows 
 - **It is full:** ten people with five measures and every note leave 16px of a Letter page, and 1px while the line about what is still the sample's takes two lines. A new part has to take the place of another.
 
 ### Left out
-Who can't be compared, right under the costs they aren't in: how many in bold, then what is missing and for whom, then a link to where it is filled in. It is one paragraph at the small size, because on a laptop every line of it moves the chart down. When nobody can be compared, it takes the place of the whole comparison, with each part on its own line, and only "Hide names" and the notice stay. While a change can't be saved, it starts with "Without your latest changes:" and has no link, because it may be filled in by now.
+Who can't be compared, right under the costs they aren't in: how many in bold, then what is missing and for whom, then a link to where it is filled in. It is one paragraph at the small size, because on a laptop every line of it moves the chart down. When nobody can be compared, it takes the place of the whole comparison, with each part on its own line, and only "Hide names" and the notice stay. While a change can't be saved, it starts with "Not up to date:" and has no link, because it may be filled in by now.
 
 ### Apply
 Only with an own team, under the total cost and outside the sliders' panel: a button and, beside it, whether the sliders' weights are the team's own. The words are always there. The button goes only while the team has a change that can't be saved, and the words then say so. With one measure there is no slider, no Reset and no Apply.
