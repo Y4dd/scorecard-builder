@@ -29,7 +29,7 @@ export interface CsvProblem {
   row?: number
   /** The column's name, or its letter when it has none. */
   column?: string
-  /** The cell as it is in the file. */
+  /** The cell as it is in the file. For missingColumn: a heading like it that is a measure's name. */
   cell?: string
   /** For nameTwice: the row that has the name already. */
   firstRow?: number
@@ -51,6 +51,9 @@ const required = csvColumns.filter((name) => name !== 'actual_payout')
 
 /** Names are typed on one line in the app, so a line break in a cell counts as a space. */
 const oneLine = (text: string) => text.trim().replace(/\s+/g, ' ')
+
+/** The app itself writes "Bonus opportunity" for bonus_opportunity, so a file can have it that way too. */
+const fixedKey = (heading: string) => nameKey(heading).replace(/[ _-]+/g, '_')
 
 /** Excel's plain "CSV" isn't UTF-8 but the code page of its Windows. */
 // shortcut: assumes Windows-1252, as on the PC the fixtures were made on. A file from a Windows with
@@ -83,11 +86,18 @@ export function readCsv(
     problems.push(problem)
   }
 
+  const measureKeys = measures.map(({ name }) => nameKey(name))
+  /** A heading as the column it stands for. A measure's own name comes first, or it couldn't be read. */
+  const columnKey = (heading: string) => {
+    const [key, fixed] = [nameKey(heading), fixedKey(heading)]
+    return !measureKeys.includes(key) && csvColumns.includes(fixed) ? fixed : key
+  }
+
   const input = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
   const parse = (delimiter: string, preview = 0) =>
     Papa.parse<string[]>(input, { delimiter, preview, newline: '\n' })
   const fixedIn = (delimiter: string) => {
-    const header = (parse(delimiter, 1).data[0] ?? []).map(nameKey)
+    const header = (parse(delimiter, 1).data[0] ?? []).map(columnKey)
     return csvColumns.filter((name) => header.includes(name)).length
   }
   const delimiter = [',', ';', '\t'].reduce((a, b) => (fixedIn(b) > fixedIn(a) ? b : a))
@@ -106,18 +116,28 @@ export function readCsv(
   const people = rows.filter(({ cells }) => cells.some((cell) => cell !== ''))
   if (people.length === 0) add({ code: 'noPeople' })
 
-  const known = [...csvColumns, ...measures.map(({ name }) => name)].map(nameKey)
+  const known = [...csvColumns, ...measureKeys]
   const places = new Map<string, number>()
+  const twice = new Set<string>()
   header.cells.forEach((cell, i) => {
-    const key = nameKey(cell)
+    const key = columnKey(cell)
     const where = { row: 1, column: oneLine(cell) }
-    if (key === '') return
-    if (places.has(key)) add({ code: 'columnTwice', ...where })
-    else if (!known.includes(key)) add({ code: 'unknownColumn', ...where })
-    places.set(key, places.get(key) ?? i)
+    if (key === '' || twice.has(key)) return
+    if (places.has(key)) {
+      twice.add(key)
+      add({ code: 'columnTwice', ...where })
+      return
+    }
+    places.set(key, i)
+    if (!known.includes(key)) add({ code: 'unknownColumn', ...where })
   })
-  for (const column of [...required, ...measures.map(({ name }) => name)]) {
-    if (!places.has(nameKey(column))) add({ code: 'missingColumn', row: 1, column })
+  for (const column of required) {
+    if (places.has(column)) continue
+    const cell = header.cells.find((heading) => fixedKey(heading) === column)
+    add({ code: 'missingColumn', row: 1, column, cell })
+  }
+  for (const { name } of measures) {
+    if (!places.has(nameKey(name))) add({ code: 'missingColumn', row: 1, column: name })
   }
   /** A cell by its column's name, or undefined when the file has no such column. */
   const cellOf = (cells: string[], column: string) => {

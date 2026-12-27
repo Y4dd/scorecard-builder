@@ -1,4 +1,5 @@
 import type { CsvProblem } from '../store/csv.ts'
+import { list } from './compare.ts'
 
 // Every message about a CSV file, or pasted cells, that can't be read.
 
@@ -16,7 +17,7 @@ export function csvProblemText({ code, row, column, cell = '', mark, firstRow }:
     noPeople: 'There are no people in it, only column names.',
     quotes: 'a quote mark (") here has no partner, so the cells can’t be told apart.',
     unknownColumn: 'no measure has this name.',
-    missingColumn: 'this column is missing.',
+    missingColumn: `this column is missing.${cell && ` ${typed} is read as the measure with that name.`}`,
     columnTwice: 'there is more than one column with this name.',
     outside: `${cell ? `${typed} is in a column without a name` : 'this row has more cells than row 1'}. If a number is split over two cells, write it without a comma, such as 1250.`,
     noName: 'the name is empty. If this row is a total, leave it out.',
@@ -33,4 +34,33 @@ export function csvProblemText({ code, row, column, cell = '', mark, firstRow }:
     cents: `${typed} has more than 2 decimals. Write it with 2 at most, such as ${mark === ',' ? '1250,00' : '1250.00'}.`,
   }
   return where + messages[code]
+}
+
+/** As many row numbers as fit in two lines or so. */
+const MOST_ROWS = 30
+
+/**
+ * Every problem, in the order of the rows. Where more than three rows have the same one in a column, they
+ * are together in three lines: the first two in full, and one for the others.
+ */
+export function csvProblemLines(problems: readonly CsvProblem[]): string[] {
+  const kind = ({ code, column }: CsvProblem) => `${code} ${column}`
+  const kinds = new Map<string, CsvProblem[]>()
+  for (const problem of problems) {
+    const same = kinds.get(kind(problem))
+    if (same) same.push(problem)
+    else kinds.set(kind(problem), [problem])
+  }
+  return problems.flatMap((problem) => {
+    const [first, second, ...others] = kinds.get(kind(problem)) ?? []
+    if (others.length < 2) return [csvProblemText(problem)]
+    if (problem !== first) return []
+    const { column } = problem
+    const rows = list.format(others.map(({ row }) => `${row}`))
+    return [
+      csvProblemText(first),
+      csvProblemText(second),
+      `${column ? `${column}: the` : 'The'} same problem in ${others.length} more rows${others.length > MOST_ROWS ? '' : ` (${rows})`}.`,
+    ]
+  })
 }

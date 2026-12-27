@@ -1,5 +1,5 @@
 import type { Problem } from '../logic/validate.ts'
-import { weight } from './compare.ts'
+import { sentence, weight } from './compare.ts'
 
 // Every message about a scenario that can't be saved, on the screens and for a file.
 
@@ -45,7 +45,7 @@ export function problemText({
       : ['person', 'people']
   const messages: Record<Problem['code'], string> = {
     noName: where ? `Every ${one} needs a name.` : 'The team needs a name.',
-    nameTwice: `Two or more ${many} are named ${where}. Give each a name of its own.`,
+    nameTwice: `${sentence(`Two or more ${many} are named ${where}`)} Give each a name of its own.`,
     csvName: `A measure can’t be named ${where}, because a CSV file has a column of its own with that name.`,
     idTwice: `${where}: another ${one} has the same id.`,
     weightTotal: `The weights total ${weight(totalTenths)}. They must total 100%.`,

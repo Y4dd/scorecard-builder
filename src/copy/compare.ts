@@ -123,6 +123,12 @@ const largest = (what: string, [first, ...level]: readonly PersonComparison[]): 
 
 export const list = new Intl.ListFormat('en-US')
 
+/** With a period at the end, unless a name there has brought its own, such as "Dana Lee Jr." */
+export function sentence(text: string) {
+  const words = text.trimEnd()
+  return /[.!?]$/.test(words) ? words : `${words}.`
+}
+
 /** What is missing for people who are left out, with everyone it is missing for. */
 export function leftOutLines(leftOut: readonly LeftOut[]) {
   const lines = new Map<string, string[]>()
@@ -134,8 +140,8 @@ export function leftOutLines(leftOut: readonly LeftOut[]) {
     ].join(', and ')
     lines.set(what, [...(lines.get(what) ?? []), performer.name])
   }
-  return [...lines].map(
-    ([what, names]) => `${what[0].toUpperCase()}${what.slice(1)}: ${list.format(names)}`,
+  return [...lines].map(([what, names]) =>
+    sentence(`${what[0].toUpperCase()}${what.slice(1)}: ${list.format(names)}`),
   )
 }
 

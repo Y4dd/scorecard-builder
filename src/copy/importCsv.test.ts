@@ -54,6 +54,8 @@ test('the question names what goes, one or many', () => {
   )
   const added = ask({ ...nothing, paidTo: plan('Current bonus'), isNew: true })
   assert.equal(added.text, 'The actual payouts go into a new plan, Current bonus.')
+  const abbreviated = ask({ ...nothing, paidTo: plan('Paid in Dec.') })
+  assert.equal(abbreviated.text, 'The actual payouts go into the plan Paid in Dec.')
 })
 
 test('a result is written so that a comma can’t be taken for a decimal mark', () => {

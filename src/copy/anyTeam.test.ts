@@ -247,10 +247,10 @@ test(`${TEAMS} made-up teams are compared and worded, before and after a move`, 
       }
 
       for (const text of texts) {
-        // An ordinary hyphen in place of a minus sign, a gap where a word is missing, or a figure or a
-        // name that isn't there.
+        // An ordinary hyphen in place of a minus sign, a gap where a word is missing, a second period
+        // after "Jr.", or a figure or a name that isn't there.
         const wrong =
-          /undefined|null|NaN|Infinity|\[object|(^|[\s($])-\d|\s\s|last quarter|invented/
+          /undefined|null|NaN|Infinity|\[object|(^|[\s($])-\d|\s\s|\.\.|last quarter|invented/
         assert.doesNotMatch(text, wrong, of)
       }
     }

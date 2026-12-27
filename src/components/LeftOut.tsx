@@ -9,7 +9,7 @@ export function LeftOut({ people, leftOut }: Pick<Comparison, 'people' | 'leftOu
     <p class="left-out">
       <strong>{people.length === 0 ? nobody : compareCopy.leftOut(leftOut.length)}</strong>{' '}
       {leftOutLines(leftOut).map((line) => (
-        <span key={line}>{line}. </span>
+        <span key={line}>{line} </span>
       ))}
       <a class="screen-only" href="#people">
         {empty ? compareCopy.addPeople : compareCopy.fillIn}

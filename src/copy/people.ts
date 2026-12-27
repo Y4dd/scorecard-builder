@@ -2,7 +2,7 @@ import type { QuestionWords } from '../components/Question.tsx'
 import type { countOf, remarksOn } from '../logic/people.ts'
 import { higherIsBetter } from '../logic/score.ts'
 import type { Performer } from '../types.ts'
-import { figure } from './compare.ts'
+import { figure, sentence } from './compare.ts'
 import { measuresCopy } from './measures.ts'
 
 const list = new Intl.ListFormat('en-US')
@@ -64,7 +64,9 @@ export const peopleCopy = {
   },
 
   incomplete: (missing: readonly { name: string }[]) =>
-    `Incomplete, so left out of both plans: no result for ${list.format(missing.map(peopleCopy.measure))}.`,
+    sentence(
+      `Incomplete, so left out of both plans: no result for ${list.format(missing.map(peopleCopy.measure))}`,
+    ),
 
   /** What stands under a row: sentences, and the measures or plans that each is about, by id. */
   remarks: ({ missing, short, unpaid }: ReturnType<typeof remarksOn>) => [

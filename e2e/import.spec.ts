@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { expect, type Page, test } from '@playwright/test'
 import { compareCopy } from '../src/copy/compare.ts'
-import { csvProblemText } from '../src/copy/csv.ts'
+import { csvProblemLines, csvProblemText } from '../src/copy/csv.ts'
 import { importCsvCopy as words } from '../src/copy/importCsv.ts'
 import { measuresCopy } from '../src/copy/measures.ts'
 import { peopleCopy } from '../src/copy/people.ts'
@@ -176,6 +176,17 @@ test('a file with a fault changes nothing, and says the row and the column', asy
   await expect(asked(page)).toHaveAccessibleName('Replace 2 people with the 10 from team.csv?')
   expect(await preview(page)).toHaveLength(10)
   expect(await stored(page)).toBe(before)
+
+  // The same slip in every row, under the headings that this screen has.
+  const ratings = goodCsv
+    .replace('bonus_opportunity,actual_payout', 'Bonus opportunity,Actual payout')
+    .replace(/,(\d(\.\d)?)$/gm, ',$1 stars')
+  await page.keyboard.press('Escape')
+  await pick(page, ratings)
+  await expect(asked(page)).toHaveAccessibleDescription(/^10 things have to be put right first\./)
+  await expect(listed(page)).toHaveText(csvProblemLines(problemsIn(ratings)))
+  await expect(listed(page)).toHaveCount(3)
+  await expect(listed(page).last()).toContainText('the same problem in 8 more rows (4, 5, ')
 
   // Not a table at all.
   await page.keyboard.press('Escape')

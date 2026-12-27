@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { badCsvs, goodCsv } from '../../e2e/fixtures.ts'
-import { csvProblemText } from '../copy/csv.ts'
+import { csvProblemLines, csvProblemText } from '../copy/csv.ts'
 import { importCsvCopy } from '../copy/importCsv.ts'
 import { sampleScenario } from '../data/sampleScenario.ts'
 import { compare } from '../logic/compare.ts'
@@ -109,6 +109,111 @@ ada moss ,Agent,-1,100,1,1,62,extra`
     '4 name nameTwice',
     '4 bonus_opportunity negative',
     '4 H outside',
+  ])
+})
+
+test('the app’s own spelling of a column is read, with spaces, hyphens or capitals', () => {
+  const fixed = 'name,role,bonus_opportunity,actual_payout'
+  assert.ok(goodCsv.startsWith(`${fixed},`))
+  const same = lines(goodCsv)
+  for (const heading of [
+    'Name,Role,Bonus opportunity,Actual payout',
+    'NAME, Role ,BONUS-OPPORTUNITY,actual  payout',
+    'name,role,Bonus_Opportunity,Actual - Payout',
+  ]) {
+    assert.deepEqual(lines(goodCsv.replace(fixed, heading)), same, heading)
+  }
+  assert.deepEqual(problems(goodCsv.replace(fixed, `${fixed},Actual payout`)).slice(0, 1), [
+    '1 Actual payout columnTwice',
+  ])
+  // Only for these columns: a measure is found by its own name.
+  assert.deepEqual(problems(goodCsv.replace('Tickets closed', 'tickets_closed')), [
+    '1 tickets_closed unknownColumn',
+    '1 Tickets closed missingColumn',
+  ])
+})
+
+test('a heading that is a measure’s name is that measure, also when it is like a column of the file', () => {
+  const like = (name: string) => [{ ...tickets, name }, solved, rating]
+  const cells = 'Ada Moss,Agent,500'
+  const own = team(
+    `name,role,bonus_opportunity,Bonus opportunity,Solved first time,Customer rating\n${cells},130,62,4.1`,
+    like('Bonus opportunity'),
+  )
+  assert.equal(own.performers[0].bonusOpportunityCents, 50_000)
+  assert.equal(own.results[0].value, 130)
+  // The template has both columns.
+  assert.ok(
+    csvTemplate(like('Bonus opportunity')).includes('bonus_opportunity,actual_payout,Bonus'),
+  )
+
+  // Without the file's own column, nothing is guessed.
+  const text = `name,role,Bonus opportunity,Solved first time,Customer rating\n${cells},62,4.1`
+  const answer = read(text, like('Bonus opportunity'))
+  assert.ok('problems' in answer)
+  assert.deepEqual(csvProblemLines(answer.problems), [
+    'Row 1, bonus_opportunity: this column is missing. “Bonus opportunity” is read as the measure with that name.',
+  ])
+  // One spelled like neither is the file's own, so it is the measure that is missing.
+  assert.deepEqual(problems(text, like('bonus-opportunity')), ['1 bonus-opportunity missingColumn'])
+})
+
+test('a problem that many rows have in one column is told twice, then counted', () => {
+  const people = (count: number, rating: (i: number) => string) =>
+    [
+      header,
+      ...Array.from({ length: count }, (_, i) => `Person ${i + 1},Agent,500,130,62,${rating(i)}`),
+    ].join('\n')
+  const said = (text: string) => {
+    const answer = read(text)
+    assert.ok('problems' in answer)
+    return csvProblemLines(answer.problems)
+  }
+  const full = (row: number, cell = 'n/a') =>
+    `Row ${row}, Customer rating: “${cell}” isn’t a number. If there is no result, leave the cell empty.`
+
+  // Three lines either way, so all of them are in full.
+  assert.deepEqual(said(people(3, () => 'n/a')), [full(2), full(3), full(4)])
+  assert.deepEqual(said(people(12, () => 'n/a')), [
+    full(2),
+    full(3),
+    'Customer rating: the same problem in 10 more rows (4, 5, 6, 7, 8, 9, 10, 11, 12, and 13).',
+  ])
+  assert.match(said(people(32, () => 'n/a'))[2], /in 30 more rows \(4, 5, .* 32, and 33\)\.$/)
+  assert.equal(
+    said(people(33, () => 'n/a'))[2],
+    'Customer rating: the same problem in 31 more rows.',
+  )
+  // Another problem in that column, or the same one in another, stays by itself and in its place.
+  const mixed = people(6, (i) => (i === 2 ? '4.1%' : 'n/a')).replace('Agent,500', 'Agent,abc')
+  assert.deepEqual(said(mixed), [
+    'Row 2, bonus_opportunity: “abc” isn’t an amount in dollars, such as 500.',
+    full(2),
+    full(3),
+    'Customer rating: the same problem in 3 more rows (5, 6, and 7).',
+    'Row 4, Customer rating: “4.1%” has a % sign, but this measure’s unit isn’t %. Take out the sign, or change the unit.',
+  ])
+  // Two slips in every row: first all about the one, then all about the other.
+  const both = said(people(12, () => 'n/a').replaceAll(',500,', ',abc,'))
+  assert.deepEqual(
+    both.map((line) => line.replace(/: .*/, '')),
+    [
+      'Row 2, bonus_opportunity',
+      'Row 3, bonus_opportunity',
+      'bonus_opportunity',
+      'Row 2, Customer rating',
+      'Row 3, Customer rating',
+      'Customer rating',
+    ],
+  )
+  // Without a column.
+  assert.equal(
+    csvProblemLines([2, 3, 4, 5].map((row) => ({ code: 'quotes', row })))[2],
+    'The same problem in 2 more rows (4 and 5).',
+  )
+  // However often a heading comes back, it is one thing to put right.
+  assert.deepEqual(problems(`${header},role,Role\nAda Moss,Agent,500,130,62,4.1,a,b`), [
+    '1 role columnTwice',
   ])
 })
 

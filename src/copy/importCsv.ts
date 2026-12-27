@@ -1,6 +1,7 @@
 import type { QuestionWords } from '../components/Question.tsx'
 import type { countOf } from '../logic/people.ts'
 import type { Plan } from '../types.ts'
+import { sentence } from './compare.ts'
 import { peopleCopy, resultsAndPayouts } from './people.ts'
 
 const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`
@@ -71,7 +72,9 @@ export const importCsvCopy = {
           ? 'The new person is Incomplete.'
           : `Of the new ${read}, ${incomplete} ${incomplete === 1 ? 'is' : 'are'} Incomplete.`),
       paidTo &&
-        `The actual payouts go into ${isNew ? 'a new plan,' : 'the plan'} ${peopleCopy.plan(paidTo)}.`,
+        sentence(
+          `The actual payouts go into ${isNew ? 'a new plan,' : 'the plan'} ${peopleCopy.plan(paidTo)}`,
+        ),
       emptied.length > 0 &&
         `${list.format(emptied.map(peopleCopy.plan))} ${emptied.length === 1 ? 'has' : 'have'} no actual payouts after that.`,
     ]

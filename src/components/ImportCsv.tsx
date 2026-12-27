@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'preact/hooks'
 import { money } from '../copy/compare.ts'
-import { csvProblemText } from '../copy/csv.ts'
+import { csvProblemLines } from '../copy/csv.ts'
 import { fileButtonsCopy } from '../copy/fileButtons.ts'
 import { importCsvCopy } from '../copy/importCsv.ts'
 import { peopleCopy } from '../copy/people.ts'
@@ -43,7 +43,9 @@ function readPeople(text: string, { scenario, problems }: TeamProps) {
   if (text.length > MOST) return { wrong: [importCsvCopy.tooLarge] }
   const newId = () => crypto.randomUUID()
   const read = readCsv(text, scenario.measures, newId)
-  if ('problems' in read) return { wrong: [...new Set(read.problems.map(csvProblemText))] }
+  if ('problems' in read) {
+    return { wrong: csvProblemLines(read.problems), count: read.problems.length }
+  }
   const next = withCsv(scenario, read.team, { id: newId(), name: importCsvCopy.newPlan })
   const plan = paidPlan(next)
   return { next, paidTo: read.team.payoutsCents && plan ? plan : undefined }
@@ -94,7 +96,7 @@ export function ImportCsv({
           (plan) => plan.id !== read.paidTo?.id && amountsIn(scenario, plan) > 0,
         ),
       })
-    : wrong && importCsvCopy.refuse(file, wrong.length)
+    : wrong && importCsvCopy.refuse(file, read?.count ?? 1)
 
   function answer(yes: boolean) {
     setPicked(null)

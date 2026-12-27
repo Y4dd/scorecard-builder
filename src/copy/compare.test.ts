@@ -10,8 +10,11 @@ import {
   nearMissMark,
   planRule,
   scaleMoney,
+  sentence,
 } from './compare.ts'
+import { peopleCopy } from './people.ts'
 import type { Words } from './terms.ts'
+import { problemText } from './validate.ts'
 import { weightsCopy } from './weights.ts'
 
 // The sample's own marks are checked on the page (e2e/compare.spec.ts). These are cases it lacks.
@@ -235,14 +238,31 @@ test('who is left out, by what is missing', () => {
     weights,
   )
   assert.deepEqual(leftOutLines(leftOut), [
-    'No result for Customer rating, and no amount entered for Paid: Tom Walsh',
-    'No result for Customer rating: Mei Tan',
-    'No result for Tickets closed, Solved first time, and Customer rating: Sam Okafor',
-    'No amount entered for Paid: Eva Lind',
+    'No result for Customer rating, and no amount entered for Paid: Tom Walsh.',
+    'No result for Customer rating: Mei Tan.',
+    'No result for Tickets closed, Solved first time, and Customer rating: Sam Okafor.',
+    'No amount entered for Paid: Eva Lind.',
   ])
   assert.deepEqual(leftOutLines(leftOut.map((one) => ({ ...one, missing: [], unpaid: [paid] }))), [
-    'No amount entered for Paid: Tom Walsh, Mei Tan, Sam Okafor, and Eva Lind',
+    'No amount entered for Paid: Tom Walsh, Mei Tan, Sam Okafor, and Eva Lind.',
   ])
+})
+
+test('a sentence that ends with a name has one period, whatever the name ends with', () => {
+  const named = (name: string) => ({ ...sampleScenario.measures[0], name })
+  const performer = { ...sampleScenario.performers[0], name: 'Person 5, Jr. ' }
+  assert.deepEqual(leftOutLines([{ performer, missing: [named('Calls')], unpaid: [] }]), [
+    'No result for Calls: Person 5, Jr.',
+  ])
+  assert.equal(
+    peopleCopy.incomplete([named('Calls per hr.')]),
+    'Incomplete, so left out of both plans: no result for Calls per hr.',
+  )
+  assert.equal(
+    problemText({ code: 'nameTwice', field: 'name', performer }),
+    'Two or more people are named Person 5, Jr. Give each a name of its own.',
+  )
+  assert.equal(sentence('no result for Solved?'), 'no result for Solved?')
 })
 
 test('large amounts are short along the chart’s scale', () => {

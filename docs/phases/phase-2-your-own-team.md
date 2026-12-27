@@ -141,6 +141,10 @@ One grid: name, role, bonus opportunity, a column per measure with its unit, and
 - **The template** has only the column names. An example person in it could end up in a team. Excel 16.0 opened it as UTF-8 and still saved it so with two people typed in, one named Őrs, and it was read right.
 - **Names:** the later of two rows with the same name is refused and names the earlier one. An empty name is refused too, which also catches most rows with totals. A total row with a name is read as a person, and the preview shows it.
 - **A measure whose name is missing or used twice** has to be put right first, because the columns are found by those names. While a baseline or a goal is still blank, a number of 1 or less for a measure in % is refused, as in the parser's rule above.
+- **Added after trying it in the built app (2026-12-26):**
+  - "Bonus opportunity" and "Actual payout" are read too, with spaces, hyphens or underscores and in any case. A heading that is a measure's own name stays that measure, because the template needs both columns. If `bonus_opportunity` is then missing, the message says which heading was read as the measure.
+  - When more than three rows have the same problem in one column, two are told in full and one line counts the others, with their row numbers up to 30. The number at the top still counts every cell.
+  - A sentence that ends with a name such as "Dana Lee Jr." gets no second period (`sentence` in `src/copy/compare.ts`).
 - **On a laptop the period is beside the import,** no longer under it, so the grid starts higher.
 - **Known limits:** with several plans of actual payouts nobody can choose which one is filled. More than 100 KB, around two thousand people, is refused. The tests use neither the clipboard nor a real paste: they fill the field, and send the grid a made-up paste event.
 
