@@ -14,7 +14,7 @@ Details are in [`../decisions/phase-0.md`](../decisions/phase-0.md).
 - **Words:** the scoring model is "adapted from the objective matrix", never "the standard OBM method". A result at the baseline earns nothing on that measure. The volume warning says "can", never "will". Results may be said to bunch at a line, but thresholds aren't called bad. A reason helps a manager explain a loss; the copy never promises calmer reactions.
 - **The built page** loads only its own files, so no `data:` images or fonts.
 - **The design audit** left findings for T3, T5, T6 and T8 in [`../backlog.md`](../backlog.md), each naming its task. Do yours with the task and delete the entry.
-- **Release (P1-T8):** the theme must be picked and the other themes removed first. The release workflow opens the build in real Safari by itself.
+- **Release (P1-T8):** the release workflow opens the build in real Safari by itself.
 
 ## In scope
 All scoring, payout and comparison logic; the Compare screen on the sample; the working and reason behind each payout; live sliders; explanations and the sources page; the first public release and a test with one or two managers.
