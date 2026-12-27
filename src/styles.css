@@ -1019,9 +1019,9 @@ th:first-child {
     align-self: start;
     margin-top: -16px;
     /* In view while the page scrolls. Where they don't all fit in the window, they stop once the last one
-       is in it. --panel-height is set in Compare.tsx. */
+       is in it. --panel-height is set in Compare.tsx, and --in-sight is in shell.css. */
     position: sticky;
-    top: min(16px, calc(100vh - var(--panel-height, 0px) - 16px));
+    top: min(16px, calc(100vh - var(--panel-height, 0px) - 16px - var(--in-sight, 0px)));
   }
 
   /* Near the end of the page the sliders end with the table, and would go along when a line comes or goes

@@ -165,7 +165,7 @@ It is for a laptop in an office by day, so it is light only.
 
 ## Elevation & Depth
 
-Flat, with no shadows: a panel is separated by its white fill and 1.5px ink border. One thing lies over the page, a term's explanation, and its ink edge sets it apart.
+Flat, with no shadows: a panel is separated by its white fill and 1.5px ink border. Two things lie over the page, a term's explanation and what isn't saved while its line is out of sight, and an ink edge sets each apart.
 
 ## Shapes
 
@@ -185,6 +185,8 @@ On a phone the links stand 8px apart instead of 24px, at the size of the tables 
 
 ### Lines under the header
 Only with an own team, on every screen, not printed. On the sheet at the small size. The first holds the team's name in a field as wide as the name, as far as the line has room, whether it is saved, and "Look at the sample". When it isn't saved, the line starts with "Not saved" in bold and says why, and a button that helps stands right after it. On a screen that shows results it also says that the figures leave out the latest changes, as the Summary does on paper. While Compare's sliders are moved and not applied, it says there that the weights aren't saved yet, in no more room than "Saved in this browser" takes, because it comes with the first move. With names hidden it names nobody, except on the screens where people are typed in. Two lines of it are no higher than the field, so on a laptop (from about 1100px) a message that comes and goes moves nothing below, not even with two reasons at once. A button that leaves with its message hands the focus to the words in the line, not to the field, which would open a phone's keyboard. There is no color, icon or pop-up.
+
+While something isn't saved and that line is scrolled out of sight, the same words and buttons stay in sight on every screen, over the page: on the sheet's color, across the window, with a 2px rule on the side of the page. From 900px they are at the end of the window, because headings and sliders stay in view at the top, and below that at the top, because a phone's keyboard comes up over the end. They go as soon as the line is back in sight or everything is saved. They never cover the field that is typed in or what the keyboard reaches: the page scrolls as far as that takes, and the sliders beside the table move up.
 
 The second is about files: "Download a copy", "Open a file", and where the team is kept and when it was last in a file. It is always there, so it never interrupts, and it stays at two lines or fewer on a laptop. Below 480px it is in the footer, so that a screen starts higher. Only while the team can't be saved is it under the first line there too, because a file may be the one way to keep it. While a change can't be saved, it first says that a copy leaves the latest changes out. It always has room for the words with that and without, so neither moves the page.
 

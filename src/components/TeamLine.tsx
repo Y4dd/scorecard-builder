@@ -1,6 +1,7 @@
 import type { ComponentChildren, Ref, TargetedMouseEvent } from 'preact'
-import { useRef } from 'preact/hooks'
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { teamCopy } from '../copy/team.ts'
+import { show, showFocused } from '../screens/focused.ts'
 import type { Saved, Store } from '../store/saved.ts'
 import type { Scenario } from '../types.ts'
 
@@ -37,16 +38,81 @@ export function TeamLine({
       ? teamCopy.failed
       : stale && teamCopy.toFix(problems, namesHidden)
   const line = useRef<HTMLParagraphElement>(null)
+  /** The same words, while the line is out of sight. */
+  const copy = useRef<HTMLDivElement>(null)
+  const [away, setAway] = useState(false)
+  const inSight = Boolean(unsaved) && away
+
+  useEffect(() => {
+    const threshold = 0.9 // all of it, but for a part of a pixel
+    const watch = new IntersectionObserver(
+      (seen) => setAway(seen[seen.length - 1].intersectionRatio < threshold),
+      { threshold },
+    )
+    watch.observe(line.current as Element)
+    return () => watch.disconnect()
+  }, [])
+
+  // Never over what is in use: --in-sight is its height, which the styles keep free (shell.css).
+  useLayoutEffect(() => {
+    if (!copy.current) return
+    const page = document.documentElement
+    const over = copy.current
+    const size = new ResizeObserver(() => {
+      page.style.setProperty('--in-sight', `${over.offsetHeight}px`)
+      const inUse = document.activeElement as Element
+      const { top, bottom } = inUse.getBoundingClientRect()
+      // Not when somebody has scrolled away from it.
+      if (bottom > 0 && top < innerHeight) show(inUse)
+    })
+    size.observe(over)
+    // It can have been scrolled under the line since. A slider stays where it is while it moves.
+    const showTyped = ({ target }: Event) =>
+      (target as Element).matches('[type="text"]') && show(target as Element)
+    addEventListener('input', showTyped)
+    addEventListener('keyup', showFocused)
+    return () => {
+      size.disconnect()
+      removeEventListener('input', showTyped)
+      removeEventListener('keyup', showFocused)
+      page.style.removeProperty('--in-sight')
+    }
+  }, [inSight])
 
   /** Does what a button says. One that leaves with its message hands the focus to the words that came. */
   const press = (act: () => void) => (event: TargetedMouseEvent<HTMLButtonElement>) => {
     const button = event.currentTarget
     act() // the store draws the page at once
-    if (button.isConnected) return
+    // Pressed by pointer, it can have left the focus in a field.
+    if (button.isConnected || document.activeElement !== document.body) return
     // The whole line leaves too when the other tab's version can't be read. Then the page's title is next.
     const next = line.current ?? document.querySelector('h1')
     next?.focus({ preventScroll: true })
   }
+
+  const words = unsaved && (
+    <>
+      <strong>{unsaved}</strong>{' '}
+      {showsResults && stale && `${conflict || failed ? teamCopy.staleToo : teamCopy.stale} `}
+      {why}
+    </>
+  )
+  const buttons = conflict ? (
+    <>
+      <button type="button" onClick={press(store.keepThis)}>
+        {teamCopy.keepThis}
+      </button>
+      <button type="button" onClick={press(store.takeOther)}>
+        {teamCopy.takeOther}
+      </button>
+    </>
+  ) : (
+    failed && (
+      <button type="button" onClick={press(store.retry)}>
+        {teamCopy.retry}
+      </button>
+    )
+  )
 
   return (
     <section class="team screen-only" aria-label={teamCopy.label}>
@@ -64,36 +130,17 @@ export function TeamLine({
         />
       </label>
       <p ref={line} role="status" tabIndex={-1}>
-        {unsaved ? (
-          <>
-            <strong>{unsaved}</strong>{' '}
-            {showsResults && stale && `${conflict || failed ? teamCopy.staleToo : teamCopy.stale} `}
-            {why}
-          </>
-        ) : weightsMoved ? (
-          teamCopy.weightsMoved
-        ) : (
-          teamCopy.saved
-        )}
+        {words || (weightsMoved ? teamCopy.weightsMoved : teamCopy.saved)}
       </p>
-      {conflict ? (
-        <>
-          <button type="button" onClick={press(store.keepThis)}>
-            {teamCopy.keepThis}
-          </button>
-          <button type="button" onClick={press(store.takeOther)}>
-            {teamCopy.takeOther}
-          </button>
-        </>
-      ) : (
-        failed && (
-          <button type="button" onClick={press(store.retry)}>
-            {teamCopy.retry}
-          </button>
-        )
-      )}
+      {buttons}
       <a href="#sample">{teamCopy.lookAtSample}</a>
       {children}
+      {inSight && (
+        <div ref={copy} class="in-sight">
+          <p>{words}</p>
+          {buttons}
+        </div>
+      )}
     </section>
   )
 }

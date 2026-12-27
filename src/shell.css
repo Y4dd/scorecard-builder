@@ -103,6 +103,48 @@
   }
 }
 
+/* What isn't saved and why, while the line that says so is out of sight. At the top, because the keyboard of a
+   phone comes up over the end of the window. --in-sight is its height, set in TeamLine.tsx. */
+@media screen {
+  .in-sight {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 4; /* over the headings and names that stay in view */
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: center;
+    padding: 8px max(16px, calc((100% - 1040px) / 2));
+    line-height: 1.25;
+    background: var(--ground);
+    border-bottom: var(--head-rule);
+  }
+
+  html {
+    scroll-padding-top: var(--in-sight, 0px);
+  }
+}
+
+/* On a laptop at the end of the window, because the headings and the sliders stay in view at the top. The page
+   is longer by as much, so nothing at its end is left under the line.
+   shortcut: a tablet's keyboard can cover it there, put it at the top, with the headings and the sliders under it,
+   if teams are typed in on tablets */
+@media screen and (min-width: 900px) {
+  .in-sight {
+    inset: auto 0 0;
+    border-top: var(--head-rule);
+    border-bottom: 0;
+  }
+
+  html {
+    scroll-padding-block: 0 var(--in-sight, 0px);
+  }
+
+  body {
+    padding-bottom: var(--in-sight, 0px);
+  }
+}
+
 /* On a phone of 360 pixels or more, the six links of an own team stay on one line. They are the size of the
    tables there. */
 @media screen and (max-width: 479px) {
