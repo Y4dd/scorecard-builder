@@ -91,12 +91,14 @@ First, prove that T4 and T5 work together: after slider moves, the working still
 
 **Built:** the hand-made sums of P1-T4 now also run while a slider is held by the mouse, and after moves by keyboard, before and after the list is sorted. The audit is in [`docs/decisions/phase-1.md`](../decisions/phase-1.md). Its three fixes answer what the managers' test asks. The first lines say what kind of plan replaces which. The largest loss says why on the line below it, and several people who are level are counted, because naming one of them was wrong at half of all slider positions. Two lines above the sliders say whose pay a move changed the most, from what to what. That is measured against the starting weights and not the last move, so Reset clears it and it needs nothing remembered. To make room in the 1366 by 650 window, "invented" moved into the team's heading, "2 stay the same" became "2 the same" beside the count who lose, and the sliders start a little higher. On paper that count shares the reason's line and the titles are smaller, because Plain ran to a second page on CI's Linux. The print test now prints slightly wider text, which showed the same on Windows. Everything else went to the backlog, as fourteen entries.
 
-### P1-T8: First release and the managers' test
+### P1-T8: First release and the managers' test [built 2026-12-27, manual check pending]
 **Depends on:** P1-T7. **Model:** Opus.
 
 Prepare the release and report it as ready. The Main Agent asks the user for a yes and starts the release workflow. Then check the live address in three engines; real Safari is part of the release workflow. Write a one-page script the user can follow with one or two people who manage a team: they open the link with no introduction and talk aloud. The pass mark: within two minutes and unprompted, they say who loses the most and why. Then they move a weight and say what changed. If possible, one of them uses an iPhone, since that is the only real Safari on a phone the project gets. The script asks for no real pay data.
 
 **Acceptance.** Automated: the live page passes the smoke tests and the data-rule tests. Manual (the user): must-pass, the managers' test, 20 minutes for two people. A miss becomes the first task of Phase 2.
+
+**Built:** version 1 is live at <https://y4dd.github.io/scorecard-builder/> since 2026-12-27, from commit `280b058`, with the user's yes. It has every screen of Phases 1 to 3, in place of the smaller first release planned here. [The release run](https://github.com/Y4dd/scorecard-builder/actions/runs/52097124874) opened the build in real Safari, which drew it, and then deployed. On the live address, `e2e/requests.spec.ts` and the two tests of `e2e/smoke.spec.ts` that can run there passed in three engines, and all eight files served are byte for byte the build of that commit. The managers' test is in `docs/manual-tests/P1-T8.md`.
 
 ---
 

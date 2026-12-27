@@ -4,6 +4,8 @@ Your team's bonus rests on one number, and you are thinking of paying on a weigh
 
 It is for a manager who runs a team, is comfortable with spreadsheets and may never have built a scorecard. It opens on an invented support team, so you can see an answer before you type anything.
 
+**Try it: <https://y4dd.github.io/scorecard-builder/>**
+
 ![The sample team compared: a list says three people gain and five lose, sliders set the weight of each measure, and a chart shows each person's pay under both plans.](docs/readme-compare.webp)
 
 ## What you can do

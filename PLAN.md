@@ -30,9 +30,9 @@ Someone who runs a team, knows spreadsheets and is new to scorecards. HR leads a
 | Phase | Goal | Status |
 |---|---|---|
 | 0 | De-risk: exact numbers, the Compare page in print, the data rule and real Safari, the evidence; then the stack, checks, gated release, simulated input and theme | closed 2026-12-26; Form is the theme unless the user picks another (P0-T7) |
-| 1 | The sample comparison: who gains, who loses, why, and live sliders. First release and the managers' test (priorities 1 to 3) | 7 of 8 built; the first release (P1-T8) needs the user's yes, then the managers' test |
+| 1 | The sample comparison: who gains, who loses, why, and live sliders. First release and the managers' test (priorities 1 to 3) | built 2026-12-27; version 1 is live; the managers' test (P1-T8) waits |
 | 2 | Your own team: measures, people, CSV import, plans, saving and files (priority 4) | closed 2026-12-26; taste checks wait |
-| 3 | The Scores screen, the one-page printout and the full release (priority 5) | built 2026-12-26; the release needs the user's yes |
+| 3 | The Scores screen, the one-page printout and the full release (priority 5) | built 2026-12-26, released 2026-12-27; taste checks wait |
 
 Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3 days a week).
 
@@ -42,6 +42,7 @@ Check budget: 45 minutes of manual checks per phase at most (15 minutes a day, 3
 Decisions up to the end of Phase 2 are in [`docs/decisions/kickoff.md`](docs/decisions/kickoff.md) and in [`phase-0.md`](docs/decisions/phase-0.md), [`phase-1.md`](docs/decisions/phase-1.md) and [`phase-2.md`](docs/decisions/phase-2.md) beside it, at the end of each. They are still in force.
 
 - 2026-12-26: **The user set the goal "Finish the entire plan"**, without waiting for answers. So Phase 2 starts before the managers' test, and Form, the recommended theme, becomes the only one. The four candidates can still be opened at commit `d5456ba`, and the user can change the pick. Each release still needs its own yes.
+- 2026-12-27: **Version 1 is live** at <https://y4dd.github.io/scorecard-builder/>, released from `280b058` with the user's yes, in one release with every screen. That yes is now used; the next release needs its own.
 - 2026-12-27: **A typed value counts once its field is left.** It is saved and shown in results then, no longer at each key, so half a number is never saved. This replaces "as soon as the whole scenario is valid" in Phase 2 and "each key saves the team" in P2-T2.
 - 2026-12-27: **An own team's scorecard starts without a minimum score.** "Make this mine" leaves out the sample's 50, because in two of two walkthroughs it paid people $0 by a rule nobody had chosen. The sample keeps it.
 - 2026-12-27: **Escape in a field puts back what was there** before the field was entered, as in a spreadsheet.
@@ -57,7 +58,6 @@ Decisions up to the end of Phase 2 are in [`docs/decisions/kickoff.md`](docs/dec
 ## Open questions
 Every decision waiting on the user, one line each, deleted once answered: the question, the answer you recommend, and the tasks it blocks.
 
-- **May commit `280b058` go live as version 1?** *Yes, in one release with every screen, in place of the smaller first release of `676a6e6` (only the sample's comparison), which is the alternative. It replaces `5f5b248`, which could save a half-typed number, and its checks passed. It takes the place of the test page at the live address. Real Safari has seen none of the later screens; the release opens the build there first and stops if that fails. The taste checks and the managers' test come after it.* Blocks: P1-T8.
 - **Should the chart's grid lines be darker?** *Yes: white lines on pale blue are hard to follow down to the dollar amounts. It changes the theme, so it is yours to say.* Blocks: nothing.
 - **May the Main Agent change how sessions watch CI, in the `task-session` and `main-agent` skills?** *Yes: one sentence in each, to ask GitHub once a minute instead of every 3 seconds and to read the run's result at the end. The shared request limit ran out, and a failed run was taken for a passed one. Auto mode blocked the edit.* Blocks: nothing.
-- **Where should the feedback link go?** *A short form you own, such as Google Forms, because most managers have no GitHub account. Until then, GitHub issues.* Blocks: P1-T8.
+- **Where should the feedback link go?** *A short form you own, such as Google Forms, because most managers have no GitHub account. Until then, GitHub issues.* Blocks: nothing.
