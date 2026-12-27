@@ -142,13 +142,15 @@ for (const [device, width, height] of [
       await expectFigures(page, AT_START, AROUND_AT_START)
       await expect(page.getByRole('note')).toHaveText(compareCopy.notice)
       await expect(page.getByRole('note')).toBeVisible()
-      await expect(page.locator('.rule')).toHaveText([
+      const rules = [
         'Plan A pays $500 when Tickets closed is 110 or more, and nothing below that.',
         'Plan B pays the total score as a percentage of $500, up to a 120% cap, and nothing below a minimum of 50.',
-      ])
+      ]
+      await expect(page.locator('.compare .rule')).toHaveText(rules)
       await page.emulateMedia({ media: 'print' })
+      await expect(page.getByRole('note')).toHaveText(compareCopy.notice)
       await expect(page.getByRole('note')).toBeVisible()
-      await expect(page.locator('.rule')).toHaveCount(2)
+      await expect(page.locator('.summary .rule')).toHaveText(rules)
     })
 
     test('moving a slider updates every figure, and nothing runs off the side', async ({
@@ -213,6 +215,8 @@ for (const [device, width, height] of [
       const inOrder = [
         page.getByRole('button', { name: fileButtonsCopy.open }),
         page.getByRole('button', { name: teamCopy.makeMine }),
+        // Playwright's WebKit passes over links, with Tab and with Alt+Tab.
+        ...(browserName === 'webkit' ? [] : await page.locator('nav').getByRole('link').all()),
         page.locator('.result .term'),
         term('goal'),
         page.getByLabel(compareCopy.hideNames),
@@ -222,7 +226,6 @@ for (const [device, width, height] of [
         term('Weights'),
         page.getByRole('button', { name: weightsCopy.reset }),
         ...(await page.getByRole('slider').all()),
-        // Playwright's WebKit passes over links, with Tab and with Alt+Tab.
         ...(browserName === 'webkit' ? [] : [page.locator('.volume').getByRole('link')]),
       ]
       for (const control of inOrder) {
@@ -287,7 +290,7 @@ test('a phone shows the result first, and the chart before the sliders', async (
   await fontsReady(page)
   await expect(page.locator('.result')).toBeInViewport({ ratio: 1 })
   // WebKit rounds the box around it down, by less than a pixel.
-  await expect(page.locator('.costs')).toBeInViewport({ ratio: 0.99 })
+  await expect(page.locator('.compare .costs')).toBeInViewport({ ratio: 0.99 })
   const chart = await page.locator('.chart').boundingBox()
   const sliders = await page.locator('.weights').boundingBox()
   if (!chart || !sliders) throw new Error('The page has no chart or no sliders')

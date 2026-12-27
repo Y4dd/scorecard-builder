@@ -93,15 +93,20 @@ function payReason(
   return `${paid}, as entered.`
 }
 
+/** The results that score less than 100, the one that takes the most off the total first. */
+export function shortfalls({ scores }: PersonComparison, weights: readonly number[]) {
+  const full = toScoreUnits(100)
+  const effect = (one: ScoredResult) => (full - one.score) * weights[scores.indexOf(one)]
+  return scores.filter((one) => effect(one) > 0).sort((a, b) => effect(b) - effect(a))
+}
+
 /** Why the second plan pays someone less than the first. Null when it doesn't. */
 export function lossReason(person: PersonComparison, plans: Plans, weights: readonly number[]) {
   if (person.difference >= 0) return null
   const reason = [payReason(person, plans, 0), payReason(person, plans, 1)]
 
   const rule = person.rules[1]
-  const full = toScoreUnits(100)
-  const effect = (one: ScoredResult) => (full - one.score) * weights[person.scores.indexOf(one)]
-  const under = person.scores.filter((one) => effect(one) > 0).sort((a, b) => effect(b) - effect(a))
+  const under = shortfalls(person, weights)
   if (rule.type === 'scorecard' && !rule.atPlanCap && under.length > 0) {
     const listed = under.map((one) => {
       const { measure, value, belowBaseline } = one

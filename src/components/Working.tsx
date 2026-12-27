@@ -7,7 +7,7 @@ import { Explained } from './Term.tsx'
 export function Working({ person, plans, weights, id }: PersonRowsProps & { id: string }) {
   const reason = lossReason(person, plans, weights)
   return (
-    <tr class="working screen-only" id={id}>
+    <tr class="working" id={id}>
       <td colSpan={5}>
         <div>
           {reason && (

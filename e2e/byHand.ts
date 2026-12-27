@@ -78,7 +78,7 @@ function payByRule(rule: string, sumShown: string, results: Map<string, bigint>,
 export async function redoByHand(page: Page, people: readonly string[]) {
   const weights = figures((await page.locator('.weight span').allTextContents()).join(' '))
   expect(sum(weights)).toBe(100n * ONE)
-  const rulesShown = await page.locator('.rule').allTextContents()
+  const rulesShown = await page.locator('.compare .rule').allTextContents()
   const table = await readPayouts(page)
   const rows = table.slice(0, -1)
   expect(rows.map(([name]) => name).sort()).toEqual([...people].sort())

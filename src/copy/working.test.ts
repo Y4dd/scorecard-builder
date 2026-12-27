@@ -5,6 +5,7 @@ import { compare } from '../logic/compare.ts'
 import { moveWeight } from '../logic/weights.ts'
 import type { Plan, Scenario } from '../types.ts'
 import { largestLossReason } from './compare.ts'
+import { shortLossReason } from './summary.ts'
 import { lossReason, paySum, scoreSum } from './working.ts'
 
 // That the sums on the page can be redone by hand is checked in e2e/working.spec.ts. This checks the
@@ -159,7 +160,7 @@ test('no reason judges anyone, or names them', () => {
           assert.equal(reason !== null, person.difference < 0)
           if (!reason) continue
           reasons++
-          const text = `${reason.heading} ${reason.text}`
+          const text = `${reason.heading} ${reason.text} ${shortLossReason(person, plans, weights)}`
           assert.doesNotMatch(text, JUDGING)
           assert.ok(!person.performer.name.split(' ').some((name) => text.includes(name)), text)
         }

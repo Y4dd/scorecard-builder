@@ -156,22 +156,9 @@ test('with names hidden, an opened person’s name is nowhere on the page', asyn
   const anyName = new RegExp(`\\b(${people.flatMap((name) => name.split(' ')).join('|')})\\b`, 'i')
   for (const media of ['screen', 'print'] as const) {
     await page.emulateMedia({ media })
-    expect(await page.locator('main').innerHTML()).not.toMatch(anyName)
+    expect(await page.locator('body').innerHTML()).not.toMatch(anyName)
     expect(await page.locator('body').ariaSnapshot()).not.toMatch(anyName)
   }
-})
-
-test('an opened person changes nothing on paper', async ({ page }) => {
-  await page.goto('./')
-  await page.emulateMedia({ media: 'print' })
-  const height = () => page.locator('main').evaluate((el) => el.getBoundingClientRect().height)
-  const closed = await height()
-  await page.emulateMedia({ media: 'screen' })
-  await openEveryone(page)
-  expect(await height()).toBeGreaterThan(closed * 2)
-  await page.emulateMedia({ media: 'print' })
-  expect(await height()).toBe(closed)
-  await expect(page.locator('.working').first()).toBeHidden()
 })
 
 test('with everyone open, the engine finds nothing wrong and nothing runs off the side', async ({

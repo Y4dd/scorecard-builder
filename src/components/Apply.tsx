@@ -13,7 +13,7 @@ export function Apply({
   onApply: () => void
 }) {
   return (
-    <div class="apply screen-only">
+    <div class="apply">
       {/* Always there, like Reset: a button that goes when it is pressed loses the keyboard's place. */}
       {!blocked && (
         <button type="button" onClick={() => moved && onApply()} aria-describedby="applied">

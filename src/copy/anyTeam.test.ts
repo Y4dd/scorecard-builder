@@ -17,6 +17,7 @@ import {
   planRule,
   volumeWarning,
 } from './compare.ts'
+import { periodInFull, shortLossReason } from './summary.ts'
 import type { Words } from './terms.ts'
 import { weightsCopy } from './weights.ts'
 import { lossReason, paySum, resultLine, scoreSum, totalSum } from './working.ts'
@@ -167,6 +168,7 @@ test(`${TEAMS} made-up teams are compared and worded, before and after a move`, 
       const volume = all.plans.filter((_, i) => all.volumeOnly[i]).map(({ name }) => name)
       const texts = [
         compareCopy.lead(all.plans, team, period),
+        compareCopy.lead(all.plans, team, periodInFull(team.period)),
         compareCopy.table(period),
         ...all.plans.map((plan) => said(planRule(plan, team))),
         ...(volume.length > 0 ? [volumeWarning(volume)] : []),
@@ -207,6 +209,9 @@ test(`${TEAMS} made-up teams are compared and worded, before and after a move`, 
         const reason = lossReason(person, all.plans, weights)
         assert.equal(reason !== null, person.difference < 0, of)
         if (reason) texts.push(reason.heading, reason.text)
+        const short = shortLossReason(person, all.plans, weights)
+        assert.equal(short !== null, person.difference < 0, of)
+        if (short) texts.push(short)
         texts.push(...person.nearMisses.map((miss) => nearMissMark(miss, person, all.plans)))
         count('near-miss', person.nearMisses.length)
         if (person.highScorerWhoLoses) texts.push(highScoreMark(person, all.plans))

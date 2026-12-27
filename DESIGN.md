@@ -142,7 +142,7 @@ It is for a laptop in an office by day, so it is light only.
 - **Nothing above a slider changes height while it moves.** Text that can come and go with the weights, such as the volume warning, goes below the sliders. What has to be above them keeps its height when it is empty: the largest gain, the largest loss and the biggest change have one line each, and the reason has two with an own team. Where such a line is too long, the name in it is cut short with an ellipsis, never the amount.
 - **Phone:** tables drop to 13px, and to 12px under 375px. The arrows beside the names hang in the page's margin. With wide text spacing, large text or the longest scores, the payout table scrolls sideways by itself, and its sentences stay in the window. The page doesn't.
 - **Spacing:** 28px above a section, 4px between a heading and its hint, 5px above and below a table row.
-- **Paper:** sheet color, header band and panels disappear, because browsers leave backgrounds out. Nothing may depend on one. Bars and squares are SVG, so they print. Controls are left out (`.screen-only`), and their values print as text. The result prints beside the costs and the notice, and the chart is drawn at 88%. The page is nearly full with ten people and five marks, so a new part must earn its space. An own team can have more and longer sentences, so everything prints at 88% and ten people still fit one page. A larger team takes more, with the table's headings on each and nobody cut in two.
+- **Paper:** there is one printout, the Summary. It prints from every screen that shows and doesn't edit, and the other screens print as they are. Sheet color, header band and panels disappear, because browsers leave backgrounds out. Nothing may depend on one. Squares are SVG, so they print. Controls are left out (`.screen-only`). Margins are 12mm. A table that can take more than one page can't be inside a CSS grid, or Firefox cuts its rows and leaves the headings off the later pages.
 
 ## Elevation & Depth
 
@@ -158,9 +158,11 @@ Square corners everywhere. Borders are ink, 1.5px or 2px. Lines inside data are 
 On the sheet, first on the page: the team, a sentence saying what kind of plan replaces which, then the count who gain and the count who lose as titles, each with its largest change under it at the small size. Several who are level are counted, never one of them named. Under the largest loss, one line says why. How many get the same stands small beside the count who lose, or above it where there is no room.
 
 ### Header
-Ink band across the page, the app's name on the left, 56px high (64px on a touch screen). It takes two lines only on a phone. Focus outlines inside it are white. On the right:
+Ink band across the page, the app's name on the left, 56px high (64px on a touch screen). Only on a phone it takes more than one line. Focus outlines inside it are white. On the right:
 - **With an own team,** the links between its screens at the small size, white and underlined. The open screen's link is a piece of the sheet: ink on pale blue, down to the band's lower edge, and the only one without an underline, so it shows without color too.
-- **On the sample,** the buttons "Open a file" and "Make this mine", and a link back when there is a team.
+- **On the sample,** the buttons "Open a file" and "Make this mine", a link back when there is a team, and the links to its screens that show and don't edit.
+
+On a phone the links stand 12px apart instead of 24px, so those of an own team take one line.
 
 ### Lines under the header
 Only with an own team, on every screen, not printed. On the sheet at the small size. The first holds the team's name in a field, whether it is saved, and "Look at the sample". When it isn't saved, the line starts with "Not saved" in bold and says why, and a button that helps stands right after it. Two lines of it are no higher than the field, so on a laptop a message that comes and goes moves nothing below. There is no color, icon or pop-up.
@@ -196,6 +198,16 @@ Rows of fields, one per measure. What the tool works out isn't in a field, so it
 - **The total** is on the line of the Add button, under the weights it adds up, in bold with what is missing or over. Nothing stands after it when it is 100%.
 - **A note** is a small sentence under the total, for a team that breaks one of the tool's own conventions. It says that it is a convention, and stops nothing.
 - **The checklist** comes last and looks like a section of the Sources page, because it is for reading: `Points` (`src/components/Points.tsx`) draws both.
+
+### Summary
+One page to take to a meeting (`src/screens/Summary.tsx`). On a laptop it shows as it prints: a Letter page on the sheet's color with a 1px ink edge, a little larger than on paper. It isn't white, because nothing on it can be changed. Above it stand the screen's title, "Print", "Hide names" and a hint. In a narrow window it has no edge, and its parts stand under each other.
+- **At the top,** three boxes with an ink edge, as in the head of a form: the team, the period and the day it is printed. Each has its label at the small size over its content in bold.
+- **In two columns:** the counts beside the costs, then the measures beside the plans. Then, across the page, who is left out, the volume warning, everyone's pay, and the notice.
+- **Its text** is 12px, its headings 14px and its counts 17px. There is no chart, because the table has every figure.
+- **The reason** under everyone who loses is a mark of one line: the sum, then the measure that takes the most off the total.
+- **Weights that aren't the team's own** are named twice, in a line right under the boxes and in the column's heading.
+- **It is read later, by others,** so the period is named in full, a source has its address, and no word needs a click to be explained.
+- **It is full:** ten people with five measures and every note leave 25px of a Letter page. A new part has to take the place of another.
 
 ### Left out
 Who can't be compared, right under the costs they aren't in: how many in bold, then what is missing and for whom, then a link to where it is filled in. It is one paragraph at the small size, because every line of it moves the chart down. When nobody can be compared, it takes the place of the whole comparison, with each part on its own line, and only "Hide names" and the notice stay.

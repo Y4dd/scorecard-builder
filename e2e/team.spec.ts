@@ -6,6 +6,7 @@ import { appName, footerCopy, navCopy } from '../src/copy/app.ts'
 import { compareCopy } from '../src/copy/compare.ts'
 import { peopleCopy } from '../src/copy/people.ts'
 import { sourcesCopy } from '../src/copy/sources.ts'
+import { summaryCopy } from '../src/copy/summary.ts'
 import { teamCopy } from '../src/copy/team.ts'
 import { sampleScenario } from '../src/data/sampleScenario.ts'
 import { TEAM_KEY, UNREADABLE_KEY } from '../src/store/saved.ts'
@@ -35,6 +36,8 @@ const button = (page: Page, words: string) => page.getByRole('button', { name: w
 const link = (page: Page, words: string) => page.getByRole('link', { name: words, exact: true })
 const title = (page: Page) => page.locator('.result h2')
 const question = (page: Page) => page.getByRole('dialog')
+/** Those that show and don't edit. */
+const SAMPLE_SCREENS = [navCopy.screens.compare, navCopy.screens.summary]
 
 /** Tries to close the page, and stays when the browser asks. Fails when it doesn't ask. */
 async function stayWhenAsked(page: Page) {
@@ -53,7 +56,7 @@ test('a first visit shows the sample, with one way to go on and nothing stored',
     await page.goto(address)
     await expect(title(page)).toHaveText(`${sampleScenario.name}${compareCopy.invented}`)
     await expect(button(page, teamCopy.makeMine)).toBeVisible()
-    await expect(page.getByRole('navigation')).toHaveCount(0)
+    await expect(page.getByRole('navigation').getByRole('link')).toHaveText(SAMPLE_SCREENS)
     await expect(line(page)).toHaveCount(0)
   }
   await moveSlider(page, 'Tickets closed', 50)
@@ -96,7 +99,7 @@ test('looking at the sample leaves the saved team as it is', async ({ page, base
   const before = await stored(page)
   await link(page, teamCopy.lookAtSample).click()
   await expect(title(page)).toContainText(sampleScenario.name)
-  await expect(page.getByRole('navigation')).toHaveCount(0)
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(SAMPLE_SCREENS)
   await expect(line(page)).toHaveCount(0)
   await moveSlider(page, 'Tickets closed', 50)
   await page.getByLabel(compareCopy.hideNames).check()
@@ -358,6 +361,31 @@ test('each screen has an address, a marked link, a title and the focus', async (
   await expect(nav.locator('[aria-current]')).toHaveCount(0)
 })
 
+test('the sample has a Summary of its own, and the sources lead back to the sample', async ({
+  page,
+  baseURL,
+}) => {
+  await open(page, baseURL)
+  await page.goto('./#sample-summary')
+  await expect(page.getByRole('heading', { level: 2, name: summaryCopy.title })).toBeVisible()
+  await expect(page.locator('.about')).toContainText(sampleScenario.name + compareCopy.invented)
+  await expect(line(page)).toHaveCount(0)
+  await page.goto('./#sources')
+  await link(page, footerCopy.back).last().click()
+  await expect(title(page)).toContainText(sampleScenario.name)
+  // The own team's is its own.
+  await page.goto('./#summary')
+  await expect(page.locator('.about')).toContainText('North desk')
+  await link(page, footerCopy.back).click()
+  await expect(title(page)).toHaveText('North desk')
+  // Without a team, its address shows the sample's.
+  await page.evaluate(() => localStorage.clear())
+  await page.goto('./#summary')
+  await page.reload()
+  await expect(page.locator('.about')).toContainText(sampleScenario.name)
+  await expect(page.getByRole('navigation').locator('[aria-current]')).toHaveText(summaryCopy.title)
+})
+
 test('from another screen, the comparison is as it was left', async ({ page, baseURL }) => {
   await open(page, baseURL)
   await moveSlider(page, 'Tickets closed', 50)
@@ -456,12 +484,24 @@ test('a saved team is compared with its own people and weights', async ({ page, 
   ])
 })
 
-test('on paper, the comparison is all there is of the shell', async ({ page, baseURL }) => {
+test('on paper, nothing is left of the shell', async ({ page, baseURL }) => {
   await open(page, baseURL)
+  for (const address of ['./', './#summary', './#sample', './#sample-summary']) {
+    await page.goto(address)
+    await page.emulateMedia({ media: 'print' })
+    await expect(page.locator('.sheet')).toBeVisible()
+    for (const part of ['header', '.compare', '.team', '.toolbar', 'footer']) {
+      for (const one of await page.locator(part).all()) await expect(one).toBeHidden()
+    }
+    await page.emulateMedia({ media: 'screen' })
+  }
+  // The other screens still say whose tool it is.
+  await page.goto('./#plans')
   await page.emulateMedia({ media: 'print' })
-  await expect(title(page)).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(line(page)).toBeHidden()
   await expect(page.getByRole('navigation')).toBeHidden()
+  await expect(page.locator('.sheet')).toHaveCount(0)
 })
 
 for (const [width, isPhone] of [

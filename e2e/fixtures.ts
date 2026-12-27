@@ -96,6 +96,33 @@ export function largeTeam(size: number): Scenario {
   return { ...team, performers, plans: [paid, newScorecard], comparePlanIds: ['paid', 'scorecard'] }
 }
 
+/**
+ * `size` people compared, with everything the printed page can have apart from the what-if line: one more
+ * person who is left out, a plan that pays for volume alone, and a reason under almost everyone.
+ */
+export function fullTeam(size: number): Scenario {
+  const team = largeTeam(size + 1)
+  return {
+    ...team,
+    measures: team.measures.map((one) => ({ ...one, countsVolume: one.id === 'revenue' })),
+    results: team.results.filter(
+      ({ performerId, measureId }) => performerId !== 'person-2' || measureId !== 'rating',
+    ),
+    plans: [
+      {
+        id: 'old',
+        name: 'Bonus on renewals',
+        type: 'threshold',
+        measureId: 'revenue',
+        threshold: 105_000,
+        payoutCents: 150_000,
+      },
+      { ...newScorecard, minScore: 50 },
+    ],
+    comparePlanIds: ['old', newScorecard.id],
+  }
+}
+
 /** The sample team as a file, with what Plan A paid as the optional actual payout. */
 export const goodCsv = `name,role,bonus_opportunity,actual_payout,Tickets closed,Solved first time,Customer rating
 Tom Walsh,Support agent,500,500,130,62,4.1

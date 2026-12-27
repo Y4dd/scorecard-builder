@@ -16,7 +16,7 @@ async function weigh(page: Page, [tickets, solved]: readonly [number, number]) {
 
 /** How far the table's sentences go past the box that would cut them off. Everyone must be open. */
 const sentencesPast = (page: Page) =>
-  page.locator('.scrolls').evaluate((box) => {
+  page.locator('.compare .scrolls').evaluate((box) => {
     const sentences = [...box.querySelectorAll('caption, .mark p, .working p, .working li')]
     const ends = sentences.map((el) => el.getBoundingClientRect().right)
     return Math.max(...ends) - box.getBoundingClientRect().right
@@ -47,7 +47,7 @@ test('on a phone, every amount is in view after a move', async ({ page }) => {
       expect(await sideways(page), `${width} wide, at ${weights}`).toBe(0)
       // How far the amounts and the arrows are past the box that cuts them off. The squares after the
       // amounts are left out: at 320 pixels, most moves push them out, and the sign says the same.
-      const [amounts, arrows] = await page.locator('.scrolls').evaluate((box) => {
+      const [amounts, arrows] = await page.locator('.compare .scrolls').evaluate((box) => {
         const { left, right } = box.getBoundingClientRect()
         const text = document.createRange()
         const ends = [...box.querySelectorAll('tr > :last-child:not([colspan])')].map((cell) => {

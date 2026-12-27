@@ -213,6 +213,12 @@ export function largestLossReason(
     : ['Paid by each person’s ', ['totalScore', 'total score']]
 }
 
+/** With names hidden, each person is a number, in the order they were entered. */
+export const hideNames = (scenario: Scenario): Scenario => ({
+  ...scenario,
+  performers: scenario.performers.map((one, i) => ({ ...one, name: compareCopy.numbered(i + 1) })),
+})
+
 export const compareCopy = {
   invented: ', all invented',
   notice:

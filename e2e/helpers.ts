@@ -75,7 +75,7 @@ export const readCosts = (page: Page) =>
 /** The near-misses and high scorers marked in the payout table: whose row it is under, and the words. */
 export const readMarks = (page: Page) =>
   page
-    .locator('.mark')
+    .locator('.payouts .mark')
     .evaluateAll((rows) =>
       rows.map((row) => [row.parentElement?.querySelector('th')?.textContent, row.textContent]),
     )
@@ -105,8 +105,11 @@ export async function accessibilityProblems(page: Page): Promise<string[]> {
       .flatMap((el) => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor])
       .filter((color) => !color.startsWith('rgb')),
   )
+  // What is behind an open question can't be pressed, but the engine still finds it too close to its buttons.
+  const asked = (await page.locator('dialog:modal').count()) > 0
   const problems = report.results
     .filter(({ ruleId, value: [kind, outcome] }) => {
+      if (asked && ruleId === 'target_spacing_sufficient') return false
       // "Potential" is mostly a reminder to look, given on every styled page. For contrast it is a real
       // doubt, such as pale text on a gradient or text with a shadow.
       const doubt = outcome === 'POTENTIAL' && ruleId === 'text_contrast_sufficient'

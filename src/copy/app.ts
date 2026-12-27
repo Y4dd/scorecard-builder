@@ -17,10 +17,16 @@ export const noticesCopy = {
   intro: 'This site includes other people’s work. Each part is listed below with its license.',
 }
 
-/** The links between the screens of an own team. */
+/** The links between the screens. The sample has only those that show and don't edit. */
 export const navCopy = {
   label: 'Screens',
-  screens: { compare: 'Compare', measures: 'Measures', people: 'People', plans: 'Plans' },
+  screens: {
+    compare: 'Compare',
+    measures: 'Measures',
+    people: 'People',
+    plans: 'Plans',
+    summary: 'Summary',
+  },
 }
 
 export const footerCopy = {

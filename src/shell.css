@@ -81,6 +81,17 @@
   }
 }
 
+/* On a phone, the links of an own team stay on one line. */
+@media screen and (max-width: 479px) {
+  nav {
+    margin-right: -6px;
+  }
+
+  nav a {
+    padding-inline: 6px;
+  }
+}
+
 @media screen and (pointer: coarse) {
   nav a {
     min-height: 54px;

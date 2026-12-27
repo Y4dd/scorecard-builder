@@ -16,3 +16,7 @@ export type TermId = keyof typeof termCopy
 
 /** A text with terms in it: each term as its id, then the word as it is written there. */
 export type Words = readonly (string | readonly [TermId, string])[]
+
+/** The same text where nothing can be opened. */
+export const plain = (words: Words) =>
+  words.map((part) => (typeof part === 'string' ? part : part[1])).join('')

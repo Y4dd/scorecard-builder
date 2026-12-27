@@ -272,7 +272,7 @@ a {
   font-size: var(--small);
 }
 
-/* With nobody to compare, all across the page, on a laptop and on paper. */
+/* With nobody to compare, all across the page. */
 .nobody,
 .nobody ~ :is(.hide-names, .notice) {
   grid-row: auto;
@@ -500,7 +500,7 @@ td {
   text-anchor: middle;
 }
 
-/* Level with the other words in the row, and never into the bars or the next row, on paper too. */
+/* Level with the other words in the row, and never into the bars or the next row. */
 .name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -928,7 +928,7 @@ th:first-child {
   }
 
   /* On the same line as the chart's heading, and over it, or the heading would take its clicks. */
-  .hide-names {
+  .compare > .hide-names {
     z-index: 1;
     grid-row: 3;
     align-self: start;
@@ -955,6 +955,7 @@ th:first-child {
   margin: 12mm;
 }
 
+/* Compare prints as the Summary, whose styles are in screens/summary.css. */
 @media print {
   body {
     font-size: 12px;
@@ -977,168 +978,22 @@ th:first-child {
     border: 0;
   }
 
-  /* The result beside the costs and the notice, then everything else across the page. */
-  main {
-    --grid: #ccc;
-    --row-rule: 1px solid #ccc;
-    display: grid;
-    grid-template-columns: 1fr 1.1fr;
-    column-gap: 24px;
-  }
-
-  main > * {
-    grid-column: 1 / -1;
-  }
-
-  .result {
-    grid-row: 1 / span 2;
-    grid-column: 1;
-  }
-
-  .money,
-  .notice {
-    grid-column: 2;
-  }
-
   h1,
-  .result h2,
   h3,
   caption {
     font-size: 15px;
   }
 
-  /* At the end of the reason's line instead, or under it where there is no room: the page is full. */
-  .result .same {
-    display: none;
-  }
-
-  .why {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 12px;
-    justify-content: space-between;
-  }
-
-  .why::after {
-    content: attr(data-same);
-  }
-
-  /* An amount and its sign stay together. */
-  .one-line {
-    white-space: nowrap;
-  }
-
-  .one-line > span {
-    white-space: normal;
-  }
-
-  .result strong {
-    display: inline;
-    margin-right: 8px;
-    font-size: 16px;
-  }
-
   .hint,
-  .lead,
-  .result ul,
-  .left-out,
-  .notice,
-  .rule,
-  .volume,
   table {
     font-size: 12px;
-  }
-
-  .lead,
-  .result li,
-  .rule,
-  .chart,
-  .marks {
-    margin-top: 2px;
-  }
-
-  .costs {
-    margin-top: 0;
   }
 
   .screen-only {
     display: none;
   }
 
-  /* Only its text, or Chromium leaves it out of the table's heading on every page after the first. */
   .term {
-    display: contents;
     text-decoration: none;
-  }
-
-  .notice,
-  .volume,
-  .marks {
-    max-width: none;
-  }
-
-  .left-out,
-  .notice {
-    margin-top: 6px;
-  }
-
-  .weights,
-  figure,
-  .volume,
-  .payouts {
-    margin-top: 8px;
-  }
-
-  .weights .top,
-  .weight {
-    display: inline-block;
-    margin: 0 24px 0 0;
-  }
-
-  /* Its sizes are set in the drawing, so the whole of it is made smaller. */
-  .chart {
-    zoom: 0.88;
-  }
-
-  /* The signs already say it, and the page is full. */
-  .payouts caption .hint {
-    display: none;
-  }
-
-  /* An own team can have twice the sentences the sample has, and longer names. A little smaller, most fit
-     on one line, and so ten people on one page. */
-  main:has(.own) {
-    zoom: 0.88;
-  }
-
-  .own ~ .money .costs {
-    table-layout: auto;
-  }
-
-  /* A larger team takes more than one page. Nobody is cut in two, and the total comes once, at the end. */
-  figure,
-  .payouts tbody {
-    break-inside: avoid;
-  }
-
-  tfoot {
-    display: table-row-group;
-  }
-
-  caption {
-    margin-bottom: 2px;
-  }
-
-  .weight span {
-    margin-left: 6px;
-  }
-
-  th,
-  td {
-    padding-block: 1px;
-  }
-
-  .mark td {
-    padding-block: 0 1px;
   }
 }

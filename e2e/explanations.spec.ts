@@ -1,7 +1,9 @@
 // The words a newcomer may not know, and what opens when they are chosen.
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { termCopy } from '../src/copy/terms.ts'
-import { accessibilityProblems, fontsReady } from './helpers.ts'
+import { sampleScenario } from '../src/data/sampleScenario.ts'
+import { TEAM_KEY } from '../src/store/saved.ts'
+import { accessibilityProblems, fontsReady, placeScenario } from './helpers.ts'
 
 const TERMS = Object.entries(termCopy)
 const opened = (page: Page) => page.locator('.explanation:popover-open')
@@ -114,13 +116,20 @@ async function box(locator: Locator) {
 
 test('an open explanation isn’t printed, and its word looks like the others on paper', async ({
   page,
+  baseURL,
 }) => {
-  await openPage(page)
-  await term(page, 'goal').click()
+  // From a screen that edits: from the others the Summary prints, which has no words to open.
+  await placeScenario(page, baseURL as string, TEAM_KEY, sampleScenario)
+  await page.goto('./#plans')
+  const word = page.locator('.plans .term').first()
+  await word.click()
   await expect(opened(page)).toBeVisible()
   await page.emulateMedia({ media: 'print' })
   await expect(page.locator('.explanation').first()).toBeHidden()
-  await expect(term(page, 'goal')).toHaveCSS('text-decoration-line', 'none')
+  await expect(word).toBeVisible()
+  await expect(word).toHaveCSS('text-decoration-line', 'none')
+  await page.goto('./#summary')
+  await expect(page.locator('.sheet .term')).toHaveCount(0)
 })
 
 test('the engine finds nothing wrong with an explanation open', async ({ page }) => {

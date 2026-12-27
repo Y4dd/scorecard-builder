@@ -1,5 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'preact/hooks'
+import { useLayoutEffect, useRef } from 'preact/hooks'
 import { Apply } from '../components/Apply.tsx'
+import { Costs } from '../components/Costs.tsx'
+import { HideNames, type NamesHidden } from '../components/HideNames.tsx'
 import { LeftOut } from '../components/LeftOut.tsx'
 import { OneLine } from '../components/OneLine.tsx'
 import { PayoutChart } from '../components/PayoutChart.tsx'
@@ -10,63 +12,30 @@ import { Weights } from '../components/Weights.tsx'
 import { change, compareCopy, largestLossReason, money, volumeWarning } from '../copy/compare.ts'
 import { workingCopy } from '../copy/working.ts'
 import { biggestChange, compare } from '../logic/compare.ts'
-import type { Weighting } from '../logic/weights.ts'
 import type { Scenario } from '../types.ts'
-import type { TeamProps } from './props.ts'
-
-interface Moves {
-  /** The scenario's own measures and weights, as text. */
-  from: string
-  weighting: Weighting
-  /**
-   * The weights the list is sorted by. They lag behind while a slider moves, so that people keep their
-   * places until it is let go.
-   */
-  sortedBy: Weighting
-}
-
-function startAt(from: string, weights: number[]): Moves {
-  const weighting = { weights }
-  return { from, weighting, sortedBy: weighting }
-}
+import type { SliderMoves } from './moves.ts'
 
 export function Compare({
   scenario,
   own,
-  namesHidden,
-  onHideNames,
+  moves: { from, start, weighting, sortedBy, moved, onMove },
+  names,
 }: {
-  /** The sample, or an own team's last version without problems. */
+  /** The sample, or an own team's last version without problems. With names hidden, it has none. */
   scenario: Scenario
-  /**
-   * Only with an own team. While `problems` isn't empty, the team on the other screens has changes that
-   * `scenario` doesn't, and a change to `scenario` would drop them.
-   */
-  own?: Pick<TeamProps, 'problems' | 'onChange'>
-  /** Kept outside, so names stay hidden on the way between the sample and an own team. */
-  namesHidden: boolean
-  onHideNames: (hidden: boolean) => void
+  /** Only with an own team, whose weights the sliders can become. */
+  own?: {
+    /** The team on the other screens has changes that `scenario` doesn't, and applying would drop them. */
+    blocked: boolean
+    onApply: (weights: readonly number[]) => void
+  }
+  moves: SliderMoves
+  names: NamesHidden
 }) {
-  const start = scenario.measures.map((measure) => measure.weightTenths)
-  // The sliders' moves belong to the weights they started from. When those change, on another screen or
-  // in another tab, the sliders start again, and the rest of the screen stays as it is.
-  const from = JSON.stringify(scenario.measures.map(({ id, weightTenths }) => [id, weightTenths]))
-  const [kept, setMoves] = useState<Moves>(() => startAt(from, start))
-  const moves = kept.from === from ? kept : startAt(from, start)
-  // Forgets the old moves, or they would come back with the old weights.
-  if (moves !== kept) setMoves(moves)
-  const { weighting, sortedBy } = moves
-
-  // Replaced before anything is worked out, so nothing below can show a hidden name.
-  const performers = scenario.performers.map((performer, i) => ({
-    ...performer,
-    name: namesHidden ? compareCopy.numbered(i + 1) : performer.name,
-  }))
-  const shown = { ...scenario, performers }
-  const comparison = compare(shown, weighting.weights)
-  const { plans, costs, atGoalCosts, maxCosts, counts, largestGains, largestLosses } = comparison
+  const comparison = compare(scenario, weighting.weights)
+  const { plans, costs, counts, largestGains, largestLosses } = comparison
   const reason = largestLossReason(largestLosses, plans)
-  const order = compare(shown, sortedBy.weights).people.map(({ performer }) => performer.id)
+  const order = compare(scenario, sortedBy.weights).people.map(({ performer }) => performer.id)
   const place = (id: string) => order.indexOf(id)
   const people = comparison.people.toSorted((a, b) => place(a.performer.id) - place(b.performer.id))
   const volumePlans = plans.filter((_, i) => comparison.volumeOnly[i]).map((plan) => plan.name)
@@ -92,18 +61,6 @@ export function Compare({
       {compareCopy.notice}
     </p>
   )
-  const hideNames = (
-    <label class="hide-names screen-only">
-      <input
-        type="checkbox"
-        // Firefox would otherwise bring the last choice back on a reload, without its effect.
-        autocomplete="off"
-        checked={namesHidden}
-        onChange={(event) => onHideNames(event.currentTarget.checked)}
-      />
-      {compareCopy.hideNames}
-    </label>
-  )
   if (nobody) {
     return (
       <>
@@ -111,7 +68,7 @@ export function Compare({
           <h2>{scenario.name}</h2>
           <LeftOut {...comparison} />
         </section>
-        {comparison.leftOut.length > 0 && hideNames}
+        {comparison.leftOut.length > 0 && <HideNames {...names} />}
         {notice}
       </>
     )
@@ -137,84 +94,38 @@ export function Compare({
             <OneLine
               words={largestLosses.length > 0 ? compareCopy.largestLoss(largestLosses) : undefined}
             />
-            {/* On paper, how many get the same stands at the end of this line. */}
-            <p class="why" data-same={compareCopy.same(counts.same)}>
-              <span>{reason && <Explained words={reason} />}</span>
-            </p>
+            <p class="why">{reason && <Explained words={reason} />}</p>
           </li>
         </ul>
       </section>
 
       <div class="money">
-        <table
-          class="costs"
-          aria-label={compareCopy.cost}
-          style={{ '--widest': money(comparison.mostCostCents).length }}
-        >
-          <thead>
-            <tr>
-              <th scope="col">{compareCopy.cost}</th>
-              <th scope="col">{compareCopy.replay(period)}</th>
-              <th scope="col">
-                <Explained words={compareCopy.atGoal} />
-              </th>
-              <th scope="col">{compareCopy.atMost}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {plans.map((plan, i) => (
-              <tr key={plan.id}>
-                <th scope="row">
-                  <Swatch plan={i as 0 | 1} />
-                  {plan.name}
-                </th>
-                {[costs[i], atGoalCosts[i], maxCosts[i]].map((cents, column) => (
-                  <td key={column}>{cents === null ? compareCopy.noRule : money(cents)}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <Costs comparison={comparison} period={period} />
         {comparison.leftOut.length > 0 && <LeftOut {...comparison} />}
       </div>
 
       {notice}
 
-      {hideNames}
+      <HideNames {...names} />
 
-      <PayoutChart scenario={shown} period={period} {...comparison} people={people} />
+      <PayoutChart scenario={scenario} period={period} {...comparison} people={people} />
 
       <section class="weights" ref={panel}>
         <Weights
           // Started again when names are hidden or shown, so its last message doesn't keep one, and isn't
           // read out again with the other. And with new weights to start from, so no move under way goes on.
-          key={`${namesHidden} ${from}`}
+          key={`${names.hidden} ${from}`}
           measures={scenario.measures}
           weighting={weighting}
           comparison={comparison}
-          biggest={biggestChange(compare(shown, start), comparison)}
-          onMove={(next, letGo) =>
-            // A move can end after the weights it started from are gone, and then it no longer counts.
-            setMoves((now) =>
-              now.from === from
-                ? { from, weighting: next, sortedBy: letGo ? next : now.sortedBy }
-                : now,
-            )
-          }
+          biggest={biggestChange(compare(scenario, start), comparison)}
+          onMove={onMove}
         />
         {own && scenario.measures.length > 1 && (
           <Apply
-            moved={weighting.weights.some((units, i) => units !== start[i])}
-            blocked={own.problems.length > 0}
-            onApply={() =>
-              own.onChange({
-                ...scenario,
-                measures: scenario.measures.map((measure, i) => ({
-                  ...measure,
-                  weightTenths: weighting.weights[i],
-                })),
-              })
-            }
+            moved={moved}
+            blocked={own.blocked}
+            onApply={() => own.onApply(weighting.weights)}
           />
         )}
       </section>

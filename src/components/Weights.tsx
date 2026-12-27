@@ -126,7 +126,7 @@ export function Weights({
   const movable = measures.length > 1
   return (
     <>
-      <p class="biggest screen-only">
+      <p class="biggest">
         {movable ? (
           <>
             {biggest.length > 0 ? weightsCopy.biggest : weightsCopy.hint}{' '}
@@ -146,7 +146,7 @@ export function Weights({
             <Term id="weight">{weightsCopy.heading}</Term>
           </h3>
           {movable && (
-            <button type="button" class="screen-only" onClick={reset}>
+            <button type="button" onClick={reset}>
               {weightsCopy.reset}
             </button>
           )}
@@ -157,7 +157,6 @@ export function Weights({
             {movable && (
               <input
                 id={`weight-${id}`}
-                class="screen-only"
                 type="range"
                 min={0}
                 max={FULL_WEIGHT}
@@ -193,7 +192,7 @@ export function Weights({
           </div>
         ))}
       </fieldset>
-      <p class="cost screen-only">
+      <p class="cost">
         {compareCopy.cost}
         {plans.map((plan, i) => (
           <span key={plan.id}>
@@ -203,7 +202,7 @@ export function Weights({
           </span>
         ))}
       </p>
-      <p class="unseen screen-only" role="status">
+      <p class="unseen" role="status">
         {ended === 'reset' && weightsCopy.wasReset(measures, weighting.weights)}
         {typeof ended === 'number' &&
           weightsCopy.moved(measures, weighting.weights, ended, biggest)}

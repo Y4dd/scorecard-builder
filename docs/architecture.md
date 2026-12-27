@@ -18,6 +18,7 @@ Versions are pinned exactly. "Checked" means the license was read from the libra
 | Routing, storage, sliders, print | The platform: URL hash, localStorage, range inputs, print CSS | No library needed | - |
 | Unit tests | `node --test` on Node 26.8.1, @types/node 26.6.12 | Runs `.ts` files directly, but not `.tsx`, so screens are tested end to end | - |
 | End to end | @playwright/test 1.66.1 | Chromium, Firefox and WebKit. Playwright makes PDFs in Chromium and Edge only; the Firefox print test drives Firefox over WebDriver BiDi (P0-T4) | Apache-2.0, checked |
+| Reading a printed page | pdfjs-dist 6.5.438 | Print tests read each page's text and where it stands, from Chromium's and Firefox's PDFs. Only for tests. It brings @napi-rs/canvas (MIT) for drawing, which the tests don't use | Apache-2.0, checked |
 | Accessibility | accessibility-checker-engine 4.0.36 | axe-core is MPL-2.0. Its coverage against axe-core is unknown | Apache-2.0, checked |
 | Lint and format | @biomejs/biome 2.6.12 | One tool; typescript-eslint doesn't support TypeScript 7 yet | MIT or Apache-2.0, checked |
 | Hosting | GitHub Pages, released by hand | Free for a public repository | - |

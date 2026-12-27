@@ -10,17 +10,21 @@ import { TeamLine } from './components/TeamLine.tsx'
 import { Explanations } from './components/Term.tsx'
 import { UnreadableNotice } from './components/UnreadableNotice.tsx'
 import { appName, footerCopy, navCopy } from './copy/app.ts'
+import { hideNames } from './copy/compare.ts'
 import { measuresCopy } from './copy/measures.ts'
 import { peopleCopy } from './copy/people.ts'
 import { plansCopy } from './copy/plans.ts'
 import { sourcesCopy } from './copy/sources.ts'
+import { summaryCopy } from './copy/summary.ts'
 import { teamCopy } from './copy/team.ts'
 import { sampleScenario } from './data/sampleScenario.ts'
 import { Compare } from './screens/Compare.tsx'
 import { Measures } from './screens/Measures.tsx'
+import { useMoves } from './screens/moves.ts'
 import { People } from './screens/People.tsx'
 import { Plans } from './screens/Plans.tsx'
 import { Sources } from './screens/Sources.tsx'
+import { Summary } from './screens/Summary.tsx'
 import { isUnsaved, openStore, type Saved } from './store/saved.ts'
 import type { Scenario } from './types.ts'
 
@@ -30,11 +34,18 @@ const titles = {
   measures: measuresCopy.title,
   people: peopleCopy.title,
   plans: plansCopy.title,
+  summary: summaryCopy.title,
+  'sample-summary': summaryCopy.title,
   sources: sourcesCopy.title,
 }
 type Editor = keyof typeof editors
-/** What the page shows. The sample and an own team are both on the Compare screen. */
+/**
+ * What the page shows. A screen that only shows is there for the sample too, at an address of its own that
+ * starts with "sample". Compare's is just that word.
+ */
 type Place = 'sample' | 'compare' | keyof typeof titles
+
+const sampleScreens = { sample: navCopy.screens.compare, 'sample-summary': navCopy.screens.summary }
 
 const isEditor = (name: string): name is Editor => Object.hasOwn(editors, name)
 
@@ -42,7 +53,9 @@ const isEditor = (name: string): name is Editor => Object.hasOwn(editors, name)
 function placeAt(hash: string, hasTeam: boolean): Place {
   const name = hash.slice(1)
   if (name === 'sources') return name
-  if (!hasTeam || name === 'sample') return 'sample'
+  const summary = name.endsWith('summary')
+  if (!hasTeam || name.startsWith('sample')) return summary ? 'sample-summary' : 'sample'
+  if (summary) return 'summary'
   return isEditor(name) ? name : 'compare'
 }
 
@@ -72,8 +85,10 @@ function App({ saved }: { saved: Saved }) {
   const [shown, setShown] = useState(0)
 
   const comparing = place === 'sample' || place === 'compare'
+  const summary = place === 'summary' || place === 'sample-summary'
+  const onSample = place.startsWith('sample')
   const sampleShows =
-    !valid || place === 'sample' || (place === 'sources' && behind.current?.place === 'sample')
+    !valid || onSample || (place === 'sources' && behind.current?.place === 'sample')
 
   // Not in an effect that waits for the next frame: a change of address before that was missed.
   useLayoutEffect(() => {
@@ -81,6 +96,9 @@ function App({ saved }: { saved: Saved }) {
       scrollByHand()
       if (last.current === 'sample' || last.current === 'compare') {
         behind.current = { place: last.current, scroll: scrollY }
+      } else if (last.current === 'sample-summary' && behind.current?.place !== 'sample') {
+        // Opened by its address, or the sources would lead from the sample to the own team.
+        behind.current = { place: 'sample', scroll: 0 }
       }
       setHash(location.hash)
     })
@@ -121,19 +139,23 @@ function App({ saved }: { saved: Saved }) {
     location.hash = 'compare'
   }
 
-  const files = (
-    <FileButtons saved={saved} store={store} sample={place === 'sample'} onOpen={show} />
-  )
+  const files = <FileButtons saved={saved} store={store} sample={onSample} onOpen={show} />
   const Screen = isEditor(place) ? editors[place] : null
   const compared = sampleShows ? sampleScenario : valid
+  // Before anything is worked out, so no screen that only shows has a hidden name.
+  const visible = namesHidden ? hideNames(compared) : compared
+  const names = { hidden: namesHidden, onChange: setNamesHidden }
+  // Another team starts with its own weights, not with the moves made for the last one.
+  const whose = `${sampleShows} ${shown}`
+  const moves = useMoves(compared, whose)
   const back = sampleShows ? '#sample' : '#compare'
   return (
     <>
-      <header>
+      <header class={comparing || summary ? 'screen-only' : undefined}>
         <h1 ref={top} tabIndex={-1}>
           {appName}
         </h1>
-        {place === 'sample' && (
+        {onSample && (
           <div class="screen-only">
             {team && <a href="#compare">{teamCopy.back}</a>}
             {files}
@@ -146,9 +168,9 @@ function App({ saved }: { saved: Saved }) {
             />
           </div>
         )}
-        {place !== 'sample' && team && (
+        {(onSample || team) && (
           <nav class="screen-only" aria-label={navCopy.label}>
-            {Object.entries(navCopy.screens).map(([screen, title]) => (
+            {Object.entries(onSample ? sampleScreens : navCopy.screens).map(([screen, title]) => (
               <a
                 key={screen}
                 href={`#${screen}`}
@@ -163,7 +185,7 @@ function App({ saved }: { saved: Saved }) {
       {saved.unreadable.map((item) => (
         <UnreadableNotice key={item.key} item={item} store={store} />
       ))}
-      {place !== 'sample' && team && (
+      {!onSample && team && (
         <TeamLine team={team} saved={saved} store={store} field={name}>
           {files}
         </TeamLine>
@@ -171,14 +193,41 @@ function App({ saved }: { saved: Saved }) {
       {/* Hidden, not removed, so coming back finds the sliders and the opened people as they were. */}
       <main class="compare" hidden={!comparing}>
         <Compare
-          // Another team starts with its own weights, not with the moves made for the last one.
-          key={`${sampleShows} ${shown}`}
-          scenario={compared}
-          own={sampleShows ? undefined : { problems: saved.problems, onChange: store.change }}
-          namesHidden={namesHidden}
-          onHideNames={setNamesHidden}
+          key={whose}
+          scenario={visible}
+          own={
+            sampleShows
+              ? undefined
+              : {
+                  blocked: saved.problems.length > 0,
+                  // To the team as it is stored, which has the names even when they are hidden.
+                  onApply: (weights) =>
+                    store.change({
+                      ...compared,
+                      measures: compared.measures.map((measure, i) => ({
+                        ...measure,
+                        weightTenths: weights[i],
+                      })),
+                    }),
+                }
+          }
+          moves={moves}
+          names={names}
         />
       </main>
+      {/* On paper it takes the place of every screen that only shows. */}
+      {(comparing || summary) && (
+        <main class={summary ? 'summary' : 'summary paper-only'}>
+          <Summary
+            heading={heading}
+            scenario={visible}
+            sample={sampleShows}
+            moves={moves}
+            names={names}
+            open={summary}
+          />
+        </main>
+      )}
       {Screen && team && (
         <main class={place}>
           <Screen

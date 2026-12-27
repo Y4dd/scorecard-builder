@@ -29,12 +29,20 @@ One row per person: the result and the score on each measure, and the weighted t
 
 **Acceptance.** Automated: every score and total matches the kickoff table; each column sorts in both directions with ties in a steady order; acceptance test 11 on this screen; no name stays on the page once names are hidden; keyboard and accessibility checks pass at desktop and phone width; thirty people and five measures fit a laptop's width. Manual (the user): taste, can you check one score at sight, 4 minutes.
 
-### P3-T2: The one-page Summary
+### P3-T2: The one-page Summary [built 2026-12-26, manual check pending]
 **Depends on:** P2-T6, P2-T7. **Model:** Opus.
 
 What a manager takes to the meeting: the team, its period and the day it was printed; the measures with baseline, goal, weight and cap; the two plans in their sentences; how many gain and lose, the largest of each, and the costs; each person's pay under both plans with the difference, and a reason for everyone who loses (`lossReason`, shortened to one line); who was left out and why; the volume warning when it applies; the notice. The `#summary` screen shows it as it will print, with a Print button. If Compare's sliders were moved and not applied, it uses those weights and says that they are a what-if. Print it from every screen that shows and doesn't edit, and remove Compare's print styles and the comments about its full page. Name the period in full, since a printout is read later. Move the hide-names switch's state up to the app here, so that T1 can use it.
 
 **Acceptance.** Automated, in Chromium, Edge and Firefox: one page on Letter and A4 for ten people, five measures and the longest names and reasons that a fixture has, also with slightly wider text; with thirty people the headings repeat on each page and no row is cut in two; every figure equals Compare's; the notice is on it; no name with names hidden. Manual (the user): taste, print it once and say whether you would take it to a meeting, 5 minutes.
+
+**Built:** `src/screens/Summary.tsx` and `summary.css`, with its words in `src/copy/summary.ts`.
+- **One printout:** the page is always there behind Compare, for paper only, so the browser's own Print gives the same page as the button. Compare's print styles are gone, and its screen is the same to the pixel in three engines at four widths. The screens that edit still print as they are.
+- **Addresses:** `#summary` is the own team's and `#sample-summary` the sample's, so the sample now has links to its screens too. Without a team, `#summary` shows the sample's.
+- **A reason in one line** is the sum behind the pay and the measure with the largest weighted shortfall. "Weighted" is in it because the measure furthest from its goal isn't always the one that costs the most. Compare's working has the rest.
+- **What-if weights:** where the sliders are is now kept in the app (`src/screens/moves.ts`), as is the switch for the names. Names are taken out before anything is worked out, and Apply saves into the team as it is stored, so a hidden name is never saved over.
+- **The page is full:** the fullest team of ten leaves 25 pixels on Letter. There is no chart and no near-miss on it.
+- **Tests read the PDFs** with `pdfjs-dist`. That showed that Firefox can't take a table inside a CSS grid over pages, so the pay table stands outside it.
 
 ### P3-T3: README, notices and the acceptance sweep
 **Depends on:** P3-T1, P3-T2. **Model:** Sonnet.

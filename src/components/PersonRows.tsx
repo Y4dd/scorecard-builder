@@ -38,7 +38,7 @@ export function PersonRows(props: PersonRowsProps) {
             aria-controls={open ? id : undefined}
             onClick={() => setOpen(!open)}
           >
-            <svg class="chevron screen-only" width="8" height="10" aria-hidden="true">
+            <svg class="chevron" width="8" height="10" aria-hidden="true">
               <path d="M2 1l4 4-4 4" />
             </svg>
             {performer.name}

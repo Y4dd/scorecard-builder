@@ -1,0 +1,207 @@
+/* The one page that prints, from every screen that shows and doesn't edit. In a wide window it looks as it
+   will on paper. In a narrow one its parts stand under each other.
+   Ten people with five measures and every note fill one Letter page to 25 pixels, so a new part has to take
+   the place of another. e2e/print.spec.ts checks it. */
+@media screen {
+  .paper-only {
+    display: none;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .toolbar h2 {
+    flex-basis: 100%;
+  }
+
+  .toolbar :is(.hide-names, .hint) {
+    margin-top: 0;
+  }
+}
+
+@media print {
+  .compare {
+    display: none;
+  }
+}
+
+.sheet {
+  font-size: var(--small);
+}
+
+:is(.sheet, .front) > * + * {
+  margin-top: 16px;
+}
+
+.sheet table {
+  margin-top: 0;
+}
+
+.sheet :is(h3, caption) {
+  margin-bottom: 2px;
+  font-size: var(--text);
+}
+
+/* The head of a form that is filled in: what each box is, and what is in it. */
+.about {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14em, 100%), 1fr));
+  padding: 0 1px 1px 0;
+  margin: 0;
+}
+
+.about > div {
+  padding: 4px 8px 6px;
+  margin: 0 -1px -1px 0;
+  border: 1px solid var(--ink);
+}
+
+.about dd {
+  margin: 0;
+  font-size: var(--text);
+  font-weight: var(--strong);
+  line-height: 1.25;
+}
+
+.outcome ul {
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
+}
+
+.outcome strong {
+  margin-right: 8px;
+  font-size: var(--h3);
+}
+
+.rules p + p {
+  margin-top: 6px;
+}
+
+.basis tr + tr > * {
+  border-top: var(--row-rule);
+}
+
+/* Below each person, not above: on a second page, a line above the first one would double the heading's. */
+.pay tbody > tr:last-child > * {
+  border-bottom: var(--row-rule);
+}
+
+.pay :is(.gain:has(+ .same, + .loss), .same:has(+ .loss)) > tr:last-child > * {
+  border-bottom: var(--group-rule);
+}
+
+/* A sentence, not a column of figures. */
+.sheet .mark p {
+  font-variant-numeric: normal;
+}
+
+.sheet .rule {
+  line-height: inherit;
+}
+
+.whole {
+  white-space: nowrap;
+}
+
+.volume-note a {
+  color: inherit;
+}
+
+/* Paper can't be clicked. */
+.volume-note a::after {
+  content: ", " attr(href);
+}
+
+.sheet :is(.notice, .left-out) {
+  max-width: none;
+}
+
+@media print, (min-width: 900px) {
+  .sheet {
+    --text: 14px;
+    --h3: 17px;
+    --small: 12px;
+
+    line-height: 1.3;
+  }
+
+  .front {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 16px;
+    align-items: start;
+  }
+
+  .front > * {
+    grid-column: 1 / -1;
+  }
+
+  :is(.sheet, .front) > * + * {
+    margin-top: 10px;
+  }
+
+  /* A heading is closer to what is under it than to what is above. */
+  .front > :is(.basis, .rules),
+  .sheet > .paid {
+    margin-top: 14px;
+  }
+
+  .about {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+
+  .front > .outcome {
+    grid-column: span 6;
+  }
+
+  .front > .costs-beside {
+    grid-column: 7 / -1;
+  }
+
+  .front > .basis {
+    grid-column: span 7;
+  }
+
+  .front > .rules {
+    grid-column: 8 / -1;
+  }
+
+  .sheet :is(th, td) {
+    padding-block: 2px;
+  }
+
+  .sheet .mark td {
+    padding-top: 0;
+  }
+
+  /* A larger team takes more than one page. Nobody is cut in two, and the total comes once, at the end. */
+  .pay tbody {
+    break-inside: avoid;
+  }
+
+  .pay tfoot {
+    display: table-row-group;
+  }
+}
+
+/* A page of Letter paper with its margins, drawn like the rest of the form and a little larger. */
+@media screen and (min-width: 900px) {
+  .sheet {
+    width: 8.5in;
+    min-height: 11in;
+    padding: 12mm;
+    border: 1px solid var(--ink);
+  }
+}
+
+@media screen and (min-width: 1100px) {
+  .sheet {
+    zoom: 1.27;
+  }
+}

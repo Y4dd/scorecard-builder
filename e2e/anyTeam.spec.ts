@@ -121,7 +121,9 @@ for (const before of types) {
           : `If spring repeated, with ${second} (${plans[1].name}) in place of ${first} (${plans[0].name}):`,
       )
       // The sample's words are nowhere.
-      await expect(page.locator('main')).not.toContainText(/last quarter|invented|undefined|NaN/)
+      await expect(page.locator('main.compare')).not.toContainText(
+        /last quarter|invented|undefined|NaN/,
+      )
       await openEveryone(page, 5)
       await redoByHand(page, names(scenario))
       await moveSlider(page, 'Minutes until the first answer', 71)
@@ -158,7 +160,7 @@ test('who is left out is named with what is missing, and counts nowhere else', a
     ],
   }
   await open(page, baseURL, scenario)
-  const block = page.locator('.left-out')
+  const block = page.locator('.compare .left-out')
   await expect(block).toHaveText(
     '3 people are left out of both plans and their costs. No result for Net promoter score: Ada Moss and Dee Wong. No amount entered for Paid before: Ben Hale. Fill it in under People',
   )
@@ -170,9 +172,10 @@ test('who is left out is named with what is missing, and counts nowhere else', a
   // Their names can be hidden too, and paper has the names but not the link.
   await page.getByLabel(compareCopy.hideNames).check()
   await expect(block).toContainText('Person 1 and Person 4')
-  await expect(page.locator('main')).not.toContainText(/Ada|Ben|Dee/)
+  await expect(page.locator('main.compare')).not.toContainText(/Ada|Ben|Dee/)
   await page.emulateMedia({ media: 'print' })
-  await expect(block).toBeVisible()
+  await expect(page.locator('.summary .left-out')).toContainText('Person 1 and Person 4')
+  await expect(page.locator('.summary .left-out')).toBeVisible()
   await expect(link(page, compareCopy.fillIn)).toBeHidden()
   await page.emulateMedia({ media: 'screen' })
   await link(page, compareCopy.fillIn).click()
@@ -200,8 +203,8 @@ for (const [state, change, words] of [
       ...desk([OLD.threshold, NEW.scorecard]),
       ...change,
     })
-    await expect(page.locator('.left-out')).toHaveText(words)
-    await expect(page.locator('.notice')).toHaveText(compareCopy.notice)
+    await expect(page.locator('.compare .left-out')).toHaveText(words)
+    await expect(page.locator('.compare .notice')).toHaveText(compareCopy.notice)
     for (const part of ['.chart', '.payouts', '.costs', '.result', '.weights']) {
       await expect(page.locator(part)).toHaveCount(0)
     }
@@ -214,11 +217,11 @@ for (const [state, change, words] of [
     const hide = page.getByLabel(compareCopy.hideNames)
     if (state === 'nobody can be compared') {
       await hide.check()
-      await expect(page.locator('.left-out')).toContainText('Person 1, Person 2')
+      await expect(page.locator('.compare .left-out')).toContainText('Person 1, Person 2')
       await hide.uncheck()
-      await expect(page.locator('.left-out')).toHaveText(words)
+      await expect(page.locator('.compare .left-out')).toHaveText(words)
     } else await expect(hide).toHaveCount(0)
-    await page.locator('.left-out a').click()
+    await page.locator('.compare .left-out a').click()
     await expect(link(page, navCopy.screens.people)).toHaveAttribute('aria-current', 'page')
   })
 }
@@ -377,14 +380,6 @@ test('long names and large amounts run into nothing, and the scale has round ste
     expect(past, `${width} wide`).toBeLessThan(0)
   }
   expect(await accessibilityProblems(page)).toEqual([])
-  // On paper, as wide as Letter is between its margins, with the reasons that different weights give.
-  await page.setViewportSize({ width: 725, height: 965 })
-  for (const percent of [30, 100, 3]) {
-    await page.emulateMedia({ media: 'screen' })
-    await moveSlider(page, 'Revenue from renewals', percent)
-    await page.emulateMedia({ media: 'print' })
-    expect(await covered(page), `on paper, at ${percent}`).toEqual([])
-  }
 })
 
 test('every bar is as long as its payout on the chart’s scale', async ({ page, baseURL }) => {

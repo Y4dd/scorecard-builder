@@ -2,7 +2,6 @@
 
 Work found along the way that no phase holds yet: audit findings past a phase's three fix tasks, flaky tests, ideas. Each entry: **a bold title** (source, date), then what and why in a few lines. The next phase's planning reads this; check-free entries are what idle workers and nightly `/goal` runs take. Delete an entry in the commit that does it.
 
-- **Say which quarter "last quarter" is** (Phase 0 audit, 2026-12-26, for the Phase 3 printout): the scenario holds its period, but neither the screen nor the paper shows it, and a printout gets read later.
 - **Names sit far from their bars on a laptop** (Phase 0 audit, 2026-12-26): up to about 157 pixels of empty space at 1280 wide, with no line to follow across a row. A narrower name column on wide screens, or the table's lines between the three groups, would help. Check-free.
 - **Chart text, and the table on a phone, ignore the reader's text size** (Phase 0 audit, 2026-12-26): the chart is fixed at 13px everywhere, and the table at 13px up to 480 pixels wide and 12px under 375. All other text grows with the browser's setting. Page zoom does enlarge both. On a phone, larger names would run into the bars, and the table has little width to spare. Check-free.
 - **Form's grid lines may be too faint** (Phase 0 audit, 2026-12-26, asked in `docs/manual-tests/P0-T7.md`, step 5): they are white on pale blue, so a bar is hard to trace down to its dollar amount. Darker lines would change the look, and white would then mean only "you can change this".
