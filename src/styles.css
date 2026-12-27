@@ -284,8 +284,13 @@ a {
   font-size: var(--small);
 }
 
-/* In one column they follow the result, and stand on the line of the chart's heading as on a laptop. */
-.result + .hide-names {
+/* Or the space above the chart would go above "Hide names" too. */
+.beside {
+  display: flow-root;
+}
+
+/* On the line of the chart's heading. */
+.beside > .hide-names {
   float: right;
   margin: calc(var(--gap) - 1px) 0 0 12px;
 }
@@ -929,9 +934,9 @@ th:first-child {
 }
 
 /* The sliders stay in view beside the chart and the table they change.
-   Rows on the right: costs, notice, the chart's heading, the chart, then what follows it. The result is
-   beside the first three, and the sliders start just above the bars, so they and the total cost fit in a
-   small laptop's window. */
+   On the left the sliders come right after the result, however tall the costs and the notice are beside it.
+   With the sample they start just above the bars, and they and the total cost fit in a small laptop's
+   window. */
 @media screen and (min-width: 900px) {
   main {
     padding-top: 16px;
@@ -940,12 +945,23 @@ th:first-child {
   /* :where, so the rules for its parts below still win. */
   main:where(.compare) {
     display: grid;
+    /* The first row is as high as the result and no higher. What is beside it goes on into the second, and
+       sliders that go on below the table have the last. */
+    grid-template-rows: minmax(min-content, 0) auto auto auto;
     grid-template-columns: 280px minmax(0, 1fr);
     column-gap: 40px;
   }
 
   main:where(.compare) > * {
     grid-column: 2;
+  }
+
+  .beside {
+    grid-row: 1 / span 2;
+  }
+
+  .after {
+    grid-row: 3;
   }
 
   :is(.sources, .measures) section {
@@ -955,7 +971,7 @@ th:first-child {
   }
 
   .result {
-    grid-row: 1 / span 3;
+    grid-row: 1;
     grid-column: 1;
     margin-bottom: 26px;
   }
@@ -969,23 +985,15 @@ th:first-child {
   }
 
   figure {
-    display: grid;
-    grid-row: 3 / span 2;
-    grid-template-rows: subgrid;
     margin-top: 20px;
   }
 
-  /* On the same line as the chart's heading, and over it, or the heading would take its clicks. */
-  :where(.compare) > .hide-names {
-    z-index: 1;
-    grid-row: 3;
-    align-self: start;
-    justify-self: end;
+  .beside > .hide-names {
     margin-top: 19px;
   }
 
   .weights {
-    grid-row: 4 / span 4;
+    grid-row: 2 / span 3;
     grid-column: 1;
     align-self: start;
     margin-top: -16px;

@@ -341,6 +341,30 @@ for (const [size, scenario] of [
   }
 }
 
+test('an own team has its name once, and its sliders right under the result, however tall the rest is', async ({
+  page,
+  baseURL,
+}) => {
+  const team = largeTeam(10)
+  // Somebody left out makes the costs beside the result two lines taller.
+  await open(page, baseURL, { ...team, results: team.results.slice(1) })
+  await expect(page.locator('.compare .left-out')).toBeVisible()
+  // For a screen reader it is still the heading above the result.
+  await expect(page.getByRole('heading', { name: team.name, level: 2 })).toHaveCount(1)
+  for (const width of [1366, 900, 390]) {
+    await page.setViewportSize({ width, height: 700 })
+    expect((await page.locator('.result h2').boundingBox())?.width, `${width} wide`).toBe(1)
+    if (width === 390) continue
+    const [result, sliders] = await Promise.all(
+      ['.why', '.weights'].map((part) => page.locator(part).boundingBox()),
+    )
+    if (!result || !sliders) throw new Error('No result or no sliders')
+    const room = sliders.y - result.y - result.height
+    expect(room, `${width} wide`).toBeGreaterThan(0)
+    expect(room, `${width} wide`).toBeLessThan(20)
+  }
+})
+
 /** Every text has its own line and its own column. Lists each two where one covers the other. */
 const covered = (page: Page, places = '.result, .money, .chart, .weights') =>
   page.locator(places).evaluateAll((places) =>

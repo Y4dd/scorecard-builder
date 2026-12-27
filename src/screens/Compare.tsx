@@ -84,6 +84,13 @@ export function Compare({
     if (Math.abs(topOf(panel.current) - sliders) >= 1) window.scrollTo(0, page)
   }, [sortedBy])
 
+  // An own team's name is in its field, right above, so here it is only a heading for screen readers.
+  const title = (
+    <h2 class={own && 'unseen'}>
+      {scenario.name}
+      {!own && <span class="hint">{compareCopy.invented}</span>}
+    </h2>
+  )
   const notice = (
     <p class="notice" role="note">
       {compareCopy.notice}
@@ -93,7 +100,7 @@ export function Compare({
     return (
       <>
         <section class="nobody">
-          <h2>{scenario.name}</h2>
+          {title}
           <LeftOut {...comparison} />
         </section>
         {comparison.leftOut.length > 0 && <HideNames {...names} />}
@@ -115,10 +122,7 @@ export function Compare({
   return (
     <>
       <section class={own ? 'result own' : 'result'}>
-        <h2>
-          {scenario.name}
-          {!own && <span class="hint">{compareCopy.invented}</span>}
-        </h2>
+        {title}
         <p class="lead">{compareCopy.lead(plans, scenario, period)}</p>
         <ul>
           <li>
@@ -138,11 +142,11 @@ export function Compare({
         </ul>
       </section>
 
-      {wide && around}
-
-      <HideNames {...names} />
-
-      <PayoutChart scenario={scenario} {...comparison} people={people} />
+      <div class="beside">
+        {wide && around}
+        <HideNames {...names} />
+        <PayoutChart scenario={scenario} {...comparison} people={people} />
+      </div>
 
       <section class="weights" ref={panel}>
         <Weights
@@ -167,65 +171,67 @@ export function Compare({
         )}
       </section>
 
-      {/* Below the sliders, because it can come and go as they move, and would push them around. */}
-      {volumePlans.length > 0 && (
-        <p class="volume">
-          {volumeWarning(volumePlans)}{' '}
-          <a href={compareCopy.volumeSource}>{compareCopy.volumeStudy}</a>
-        </p>
-      )}
+      <div class="after">
+        {/* Below the sliders, because it can come and go as they move, and would push them around. */}
+        {volumePlans.length > 0 && (
+          <p class="volume">
+            {volumeWarning(volumePlans)}{' '}
+            <a href={compareCopy.volumeSource}>{compareCopy.volumeStudy}</a>
+          </p>
+        )}
 
-      {!wide && around}
+        {!wide && around}
 
-      <div class="scrolls">
-        <table class={held ? 'payouts held' : 'payouts'} ref={table}>
-          <caption>
-            {compareCopy.table(period)}
-            <span class="hint">
-              {workingCopy.hint}{' '}
-              <span class="about-squares" aria-hidden="true">
-                {compareCopy.swatches}
+        <div class="scrolls">
+          <table class={held ? 'payouts held' : 'payouts'} ref={table}>
+            <caption>
+              {compareCopy.table(period)}
+              <span class="hint">
+                {workingCopy.hint}{' '}
+                <span class="about-squares" aria-hidden="true">
+                  {compareCopy.swatches}
+                </span>
               </span>
-            </span>
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{compareCopy.person}</th>
-              <th scope="col">
-                <Term id="totalScore">{compareCopy.total}</Term>
-              </th>
-              {plans.map((plan, i) => (
-                <th scope="col" key={plan.id}>
-                  <Swatch plan={i as 0 | 1} />
-                  {plan.name}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{compareCopy.person}</th>
+                <th scope="col">
+                  <Term id="totalScore">{compareCopy.total}</Term>
                 </th>
-              ))}
-              <th scope="col">{compareCopy.difference}</th>
-            </tr>
-          </thead>
-          {people.map((person) => (
-            <PersonRows
-              key={person.performer.id}
-              person={person}
-              plans={plans}
-              weights={weighting.weights}
-            />
-          ))}
-          <tfoot>
-            <tr>
-              <th scope="row">{compareCopy.cost}</th>
-              <td />
-              <td>{money(costs[0])}</td>
-              <td>{money(costs[1])}</td>
-              <td>
-                {change(costs[1] - costs[0])}
-                <Swatch plan={undefined} />
-              </td>
-            </tr>
-          </tfoot>
-        </table>
+                {plans.map((plan, i) => (
+                  <th scope="col" key={plan.id}>
+                    <Swatch plan={i as 0 | 1} />
+                    {plan.name}
+                  </th>
+                ))}
+                <th scope="col">{compareCopy.difference}</th>
+              </tr>
+            </thead>
+            {people.map((person) => (
+              <PersonRows
+                key={person.performer.id}
+                person={person}
+                plans={plans}
+                weights={weighting.weights}
+              />
+            ))}
+            <tfoot>
+              <tr>
+                <th scope="row">{compareCopy.cost}</th>
+                <td />
+                <td>{money(costs[0])}</td>
+                <td>{money(costs[1])}</td>
+                <td>
+                  {change(costs[1] - costs[0])}
+                  <Swatch plan={undefined} />
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="hint marks">{compareCopy.marks}</p>
       </div>
-      <p class="hint marks">{compareCopy.marks}</p>
     </>
   )
 }
