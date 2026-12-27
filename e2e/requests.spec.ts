@@ -1,8 +1,10 @@
 // Also the check of the live address after a release (PowerShell):
 // $env:LIVE_URL='https://y4dd.github.io/scorecard-builder/'; npx playwright test e2e/requests.spec.ts
 import { expect, test } from '@playwright/test'
+import { importCsvCopy } from '../src/copy/importCsv.ts'
 import { teamCopy } from '../src/copy/team.ts'
-import { fontsReady } from './helpers.ts'
+import { goodCsv } from './fixtures.ts'
+import { fontsReady, pickFile } from './helpers.ts'
 
 test('every file loads, and nothing is asked of another address', async ({ page, baseURL }) => {
   const asked: string[] = []
@@ -43,6 +45,14 @@ test('every file loads, and nothing is asked of another address', async ({ page,
   for (const screen of await page.getByRole('navigation').getByRole('link').all()) {
     await screen.click()
   }
+  // Reading a file and making one.
+  await page.goto('./#people')
+  await pickFile(page.getByRole('button', { name: importCsvCopy.file }), 'team.csv', goodCsv)
+  await page.getByRole('dialog').getByRole('button').last().click()
+  await expect(page.getByText(importCsvCopy.done(10))).toBeVisible()
+  const template = page.waitForEvent('download')
+  await page.getByRole('button', { name: importCsvCopy.template }).click()
+  await (await template).cancel()
   await page.waitForLoadState('networkidle')
 
   // The whole sub-path, not only the origin: the account's other Pages sites share the origin.

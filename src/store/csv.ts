@@ -1,6 +1,8 @@
 import Papa from 'papaparse'
+import { actualPlans, withOnly } from '../logic/people.ts'
 import { digits, type Mark, withoutPercent } from '../logic/typed.ts'
-import type { Measure, Performer, Result } from '../types.ts'
+import { csvColumns, nameKey } from '../logic/validate.ts'
+import type { ActualPlan, Measure, Performer, Result, Scenario } from '../types.ts'
 
 /** What is wrong with a file and where. The words for each are in src/copy/csv.ts. */
 export interface CsvProblem {
@@ -13,6 +15,8 @@ export interface CsvProblem {
     | 'missingColumn'
     | 'columnTwice'
     | 'outside'
+    | 'noName'
+    | 'nameTwice'
     | 'blank'
     | 'notANumber'
     | 'otherMark'
@@ -27,6 +31,8 @@ export interface CsvProblem {
   column?: string
   /** The cell as it is in the file. */
   cell?: string
+  /** For nameTwice: the row that has the name already. */
+  firstRow?: number
   /** For otherMark and cents: the decimal mark this file's numbers have. */
   mark?: Mark
 }
@@ -35,18 +41,16 @@ export interface CsvProblem {
 export interface CsvTeam {
   performers: Performer[]
   results: Result[]
-  /** By performer id, null for a blank cell. Null as a whole when the file has no such column. */
+  /** By performer id, null for a blank cell. Null as a whole when the file has no amounts at all. */
   payoutsCents: Record<string, number | null> | null
 }
 
 type Place = Omit<CsvProblem, 'code'>
 
-const required = ['name', 'role', 'bonus_opportunity']
-const csvColumns = [...required, 'actual_payout']
+const required = csvColumns.filter((name) => name !== 'actual_payout')
 
 /** Names are typed on one line in the app, so a line break in a cell counts as a space. */
 const oneLine = (text: string) => text.trim().replace(/\s+/g, ' ')
-const columnKey = (name: string) => oneLine(name).normalize().toLowerCase()
 
 /** Excel's plain "CSV" isn't UTF-8 but the code page of its Windows. */
 // shortcut: assumes Windows-1252, as on the PC the fixtures were made on. A file from a Windows with
@@ -83,7 +87,7 @@ export function readCsv(
   const parse = (delimiter: string, preview = 0) =>
     Papa.parse<string[]>(input, { delimiter, preview, newline: '\n' })
   const fixedIn = (delimiter: string) => {
-    const header = (parse(delimiter, 1).data[0] ?? []).map(columnKey)
+    const header = (parse(delimiter, 1).data[0] ?? []).map(nameKey)
     return csvColumns.filter((name) => header.includes(name)).length
   }
   const delimiter = [',', ';', '\t'].reduce((a, b) => (fixedIn(b) > fixedIn(a) ? b : a))
@@ -102,10 +106,10 @@ export function readCsv(
   const people = rows.filter(({ cells }) => cells.some((cell) => cell !== ''))
   if (people.length === 0) add({ code: 'noPeople' })
 
-  const known = [...csvColumns, ...measures.map(({ name }) => name)].map(columnKey)
+  const known = [...csvColumns, ...measures.map(({ name }) => name)].map(nameKey)
   const places = new Map<string, number>()
   header.cells.forEach((cell, i) => {
-    const key = columnKey(cell)
+    const key = nameKey(cell)
     const where = { row: 1, column: oneLine(cell) }
     if (key === '') return
     if (places.has(key)) add({ code: 'columnTwice', ...where })
@@ -113,11 +117,11 @@ export function readCsv(
     places.set(key, places.get(key) ?? i)
   })
   for (const column of [...required, ...measures.map(({ name }) => name)]) {
-    if (!places.has(columnKey(column))) add({ code: 'missingColumn', row: 1, column })
+    if (!places.has(nameKey(column))) add({ code: 'missingColumn', row: 1, column })
   }
   /** A cell by its column's name, or undefined when the file has no such column. */
   const cellOf = (cells: string[], column: string) => {
-    const place = places.get(columnKey(column))
+    const place = places.get(nameKey(column))
     return place === undefined ? undefined : (cells[place] ?? '')
   }
 
@@ -174,9 +178,10 @@ export function readCsv(
     } else if (
       // Excel holds 62% as 0.62, and saves that when the cell isn't formatted as a percentage. So a
       // number that is small for this measure can be either, such as 1.05 for a quota of 80% to 120%.
+      // While the baseline or the goal is still to be typed, 1 or less is small.
       inPercent &&
       value !== 0 &&
-      Math.abs(value) <= Math.max(1, Math.min(measure.baseline, measure.goal) / 10)
+      Math.abs(value) <= Math.max(1, Math.min(measure.baseline, measure.goal) / 10 || 0)
     ) {
       add({ ...where, code: 'fraction' })
     }
@@ -184,15 +189,20 @@ export function readCsv(
   }
 
   const team: CsvTeam = { performers: [], results: [], payoutsCents: null }
-  if (places.has('actual_payout')) team.payoutsCents = {}
+  const payoutsCents: Record<string, number | null> = {}
+  const rowOfName = new Map<string, number>()
 
   for (const { row, cells } of people) {
     const at = (column: string, cell: string): Place => ({ row, column, cell })
     const id = newId()
 
-    // shortcut: an empty or repeated name isn't refused, use the name rule of src/logic/validate.ts
-    // once P2-T1 has landed it, before anything calls this
     const name = oneLine(cellOf(cells, 'name') ?? '')
+    if (places.has('name')) {
+      const firstRow = rowOfName.get(nameKey(name))
+      if (name === '') add({ code: 'noName', row, column: 'name' })
+      else if (firstRow) add({ code: 'nameTwice', ...at('name', name), firstRow })
+      else rowOfName.set(nameKey(name), row)
+    }
 
     const bonus = cellOf(cells, 'bonus_opportunity')
     if (bonus === '') add({ code: 'blank', row, column: 'bonus_opportunity' })
@@ -204,9 +214,7 @@ export function readCsv(
     })
 
     const paid = cellOf(cells, 'actual_payout')
-    if (team.payoutsCents) {
-      team.payoutsCents[id] = paid ? readMoney(paid, at('actual_payout', paid)) : null
-    }
+    payoutsCents[id] = paid ? readMoney(paid, at('actual_payout', paid)) : null
 
     for (const measure of measures) {
       const cell = cellOf(cells, measure.name)
@@ -219,10 +227,52 @@ export function readCsv(
     // every row as many cells as the header, so one more is a sign of that even when it is blank.
     // shortcut: a row that also lacks its last cell has the right number and isn't noticed. Only the
     // preview can show that one
-    cells.forEach((cell, i) => {
-      if (i >= header.cells.length || (cell !== '' && header.cells[i] === ''))
-        add({ code: 'outside', ...at(spreadsheetLetter(i), cell) })
-    })
+    const outside = cells.findIndex(
+      (cell, i) => i >= header.cells.length || (cell !== '' && header.cells[i] === ''),
+    )
+    if (outside >= 0) {
+      add({ code: 'outside', ...at(spreadsheetLetter(outside), cells[outside]) })
+    }
   }
+  // The template has the column, and whoever leaves it empty has nothing to import there.
+  if (Object.values(payoutsCents).some((cents) => cents !== null)) team.payoutsCents = payoutsCents
   return problems.length > 0 ? { problems } : { team }
+}
+
+/** The column names of a file for these measures, as a file that a spreadsheet opens. */
+// The mark at the start is what tells Excel that it is UTF-8.
+export const csvTemplate = (measures: readonly Measure[]) =>
+  `\uFEFF${Papa.unparse([[...csvColumns, ...measures.map(({ name }) => oneLine(name))]])}\r\n`
+
+/**
+ * The plan that a file's actual payouts go into: the first of the compared ones, or else the first
+ * there is.
+ */
+// shortcut: with several plans of actual payouts nobody can choose, offer a menu if anyone has several
+export function paidPlan(scenario: Scenario): ActualPlan | undefined {
+  const plans = actualPlans(scenario)
+  const compared = scenario.comparePlanIds.map((id) => plans.find((plan) => plan.id === id))
+  return compared.find(Boolean) ?? plans[0]
+}
+
+/**
+ * The team with a file's people in place of everybody. What they were paid goes into `paidPlan`, or
+ * into a new plan with this id and name.
+ */
+export function withCsv(
+  scenario: Scenario,
+  { performers, results, payoutsCents }: CsvTeam,
+  added: { id: string; name: string },
+): Scenario {
+  const team = { ...withOnly(scenario, []), performers, results }
+  if (!payoutsCents) return team
+  const plan = paidPlan(scenario)
+  if (plan) {
+    const plans = team.plans.map((one) => (one.id === plan.id ? { ...plan, payoutsCents } : one))
+    return { ...team, plans }
+  }
+  const taken = team.plans.map(({ name }) => nameKey(name))
+  let { name } = added
+  for (let n = 2; taken.includes(nameKey(name)); n++) name = `${added.name} (${n})`
+  return { ...team, plans: [...team.plans, { id: added.id, name, type: 'actual', payoutsCents }] }
 }

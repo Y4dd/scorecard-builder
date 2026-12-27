@@ -35,6 +35,8 @@ export function People({ heading, ...team }: ScreenProps) {
   /** The ids of whoever somebody wants to remove. */
   const [asked, setAsked] = useState<string[]>([])
   const leaving = performers.filter(({ id }) => asked.includes(id))
+  /** Cells pasted from a spreadsheet, while the window for them is open. */
+  const [cells, setCells] = useState<string | null>(null)
   const table = useRef<HTMLTableElement>(null)
   const add = useRef<HTMLButtonElement>(null)
 
@@ -74,13 +76,15 @@ export function People({ heading, ...team }: ScreenProps) {
           {text}
         </p>
       ))}
-      <ImportCsv {...team} />
-      <div class="period">
-        <TextField
-          label={peopleCopy.period}
-          value={scenario.period}
-          onChange={(period) => onChange({ ...scenario, period })}
-        />
+      <div class="over-grid">
+        <ImportCsv {...team} cells={cells} onCells={setCells} />
+        <div class="period">
+          <TextField
+            label={peopleCopy.period}
+            value={scenario.period}
+            onChange={(period) => onChange({ ...scenario, period })}
+          />
+        </div>
       </div>
       <div class={figures > FITS ? 'scrolls' : 'scrolls fits'}>
         <table
@@ -89,6 +93,13 @@ export function People({ heading, ...team }: ScreenProps) {
           aria-label={peopleCopy.table}
           style={{ '--figures': figures }}
           onKeyDown={goDown}
+          // A field would take several cells as one text. One copied cell ends in a line break too.
+          onPaste={(event) => {
+            const text = event.clipboardData?.getData('text/plain') ?? ''
+            if (!/[\t\n]/.test(text.trim())) return
+            event.preventDefault()
+            setCells(text)
+          }}
           // Playwright's WebKit leaves a field that gets the focus under the headings or the names.
           onKeyUp={({ key, target }) => {
             if (key !== 'Enter' && key !== 'Tab') return

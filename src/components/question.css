@@ -20,7 +20,7 @@
   margin-top: 8px;
 }
 
-.question div {
+.question .answers {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -30,4 +30,24 @@
 /* Also in the header, where the outline is white for the dark band. */
 .question :focus-visible {
   outline-color: var(--focus);
+}
+
+/* With more in it than words, such as a preview. That part scrolls, so the words and the buttons stay in
+   view. In a low window or with large text, all of it does. */
+.question.wide {
+  width: min(960px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+}
+
+.question.wide[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.question.wide > * {
+  flex: none;
+}
+
+.question.wide > p {
+  max-width: 75ch;
 }

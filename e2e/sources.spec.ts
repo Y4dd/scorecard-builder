@@ -82,7 +82,7 @@ test('the licenses file is linked, reads right and lists what ships', async ({ p
   const file = page.locator('body')
   // The intro has a curly apostrophe, which comes out wrong if the file isn't read as UTF-8.
   await expect(file).toContainText(noticesCopy.intro)
-  for (const name of ['preact', '@fontsource-variable/public-sans']) {
+  for (const name of ['preact', 'papaparse', 'valibot', '@fontsource-variable/public-sans']) {
     const { version, license } = JSON.parse(
       readFileSync(`node_modules/${name}/package.json`, 'utf8'),
     )

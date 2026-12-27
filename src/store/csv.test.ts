@@ -5,8 +5,9 @@ import { badCsvs, goodCsv } from '../../e2e/fixtures.ts'
 import { csvProblemText } from '../copy/csv.ts'
 import { sampleScenario } from '../data/sampleScenario.ts'
 import { compare } from '../logic/compare.ts'
-import type { Measure } from '../types.ts'
-import { decodeCsv, readCsv } from './csv.ts'
+import { validate } from '../logic/validate.ts'
+import type { ActualPlan, Measure, Plan, Scenario } from '../types.ts'
+import { csvTemplate, decodeCsv, readCsv, withCsv } from './csv.ts'
 
 const { measures } = sampleScenario
 const [tickets, solved, rating] = measures
@@ -80,9 +81,7 @@ test('the sample team comes out with the payouts of the table in docs/decisions/
 })
 
 for (const { rule, row, column, csv } of badCsvs) {
-  // These two wait for P2-T1's name rule (src/store/csv.ts says so).
-  const todo = column === 'name'
-  test(`refused, with its row and column: ${rule}`, { todo }, () => {
+  test(`refused, with its row and column: ${rule}`, () => {
     const answer = read(csv)
     assert.ok('problems' in answer)
     assert.deepEqual(
@@ -104,7 +103,9 @@ ada moss ,Agent,-1,100,1,1,62,extra`
     '1 Customer rating missingColumn',
     '2 bonus_opportunity blank',
     '2 Tickets closed notANumber',
+    '3 name noName',
     '3 Solved first time notANumber',
+    '4 name nameTwice',
     '4 bonus_opportunity negative',
     '4 H outside',
   ])
@@ -186,6 +187,8 @@ test('without an actual_payout column there are no payouts, and a blank cell is 
   assert.equal(team(one(['500', '1', '62', '4'])).payoutsCents, null)
   const csv = 'name,role,bonus_opportunity,actual_payout\nAda Moss,Agent,500,\nBen Hale,Agent,500,0'
   assert.deepEqual(team(csv, []).payoutsCents, { 'person-1': null, 'person-2': 0 })
+  // As in the template, for a team that has no use for the column.
+  assert.equal(team(csv.replace(/0$/, ''), []).payoutsCents, null)
 })
 
 test('amounts and numbers are read as a spreadsheet writes them', () => {
@@ -290,6 +293,25 @@ test('a small number for a measure in % can be a fraction, so it needs its % sig
   }
 })
 
+test('while the baseline isn’t typed yet, a number up to 1 can still be a fraction', () => {
+  const forMeasures = [tickets, { ...solved, baseline: Number.NaN }, rating]
+  assert.deepEqual(problems(one(['500', '130', '0.62', '4']), forMeasures), [
+    '2 Solved first time fraction',
+  ])
+  assert.equal(team(one(['500', '130', '62', '4']), forMeasures).results[1].value, 62)
+})
+
+test('names that look the same are one name, and the later row is the one refused', () => {
+  const rows = ['Zoë Lind', 'ZOE\u0308  LIND', 'Zoe Lind', 'zoë lind']
+  const csv = [header, ...rows.map((name) => `${name},Agent,500,130,62,4.1`)].join('\n')
+  const answer = read(csv)
+  assert.ok('problems' in answer)
+  assert.deepEqual(answer.problems.map(csvProblemText), [
+    'Row 3, name: “ZOE\u0308 LIND” is also in row 2. Give each person a name of their own.',
+    'Row 5, name: “zoë lind” is also in row 2. Give each person a name of their own.',
+  ])
+})
+
 test('numbers that contradict the file’s decimal mark put the others in doubt', () => {
   assert.deepEqual(problems(one(['500', '1.250', '62', '4,5'])), [
     '2 Tickets closed twoMeanings',
@@ -311,6 +333,8 @@ test('a number split by its comma is refused, naming the cell outside the table'
   // The last result is blank, so the extra cell is too.
   assert.deepEqual(problems(`${header}\nBen Hale,Agent,1,250,130,62,`), ['2 G outside'])
   assert.deepEqual(problems(`${header},\nAda Moss,Agent,500,130,62,4.1,good`), ['2 G outside'])
+  // Once for each row.
+  assert.deepEqual(problems(`${header}\nBen Hale,Agent,1,250,130,62,,,`), ['2 G outside'])
 })
 
 test('a quote mark without a partner is refused at its row', () => {
@@ -347,5 +371,118 @@ test('each problem has words, without a hole in them', () => {
   assert.equal(
     csvProblemText({ code: 'noPeople' }),
     'There are no people in it, only column names.',
+  )
+})
+
+const actual = (id: string, name = id): ActualPlan => ({
+  id,
+  name,
+  type: 'actual',
+  payoutsCents: { tom: 50_000, priya: 0 },
+})
+const withPlans = (plans: Plan[], comparePlanIds = sampleScenario.comparePlanIds): Scenario => ({
+  ...sampleScenario,
+  plans: [...sampleScenario.plans, ...plans],
+  comparePlanIds,
+})
+const added = { id: 'new', name: 'What was paid' }
+/** What each plan of actual payouts holds: its id, its name, and the amounts by person. */
+const paidIn = ({ plans, performers }: Scenario) =>
+  plans.flatMap((plan) =>
+    plan.type === 'actual'
+      ? [[plan.id, plan.name, performers.flatMap(({ id }) => plan.payoutsCents[id] ?? [])]]
+      : [],
+  )
+const goodAmounts = [500, 0, 500, 0, 500, 0, 0, 500, 0, 500].map((dollars) => dollars * 100)
+
+test('an import puts the file’s people in place of everybody, and the team can be saved', () => {
+  const next = withCsv(sampleScenario, team(goodCsv), added)
+  assert.deepEqual(validate(next), [])
+  assert.deepEqual(
+    next.performers.map(({ id }) => id),
+    Array.from({ length: 10 }, (_, i) => `person-${i + 1}`),
+  )
+  assert.equal(next.results.length, 30)
+  assert.deepEqual(paidIn(next), [['new', 'What was paid', goodAmounts]])
+  // Everything else is as it was.
+  const { performers, results, plans } = sampleScenario
+  assert.deepEqual({ ...next, performers, results, plans }, sampleScenario)
+  assert.deepEqual(next.plans.slice(0, 2), plans)
+  // Nothing was paid, so there is no plan to add.
+  const unpaid = withCsv(sampleScenario, team(one(['500', '130', '62', '4'])), added)
+  assert.deepEqual(unpaid.plans, plans)
+  assert.deepEqual(validate(unpaid), [])
+})
+
+test('what was paid goes into the compared plan of actual payouts, or the first, or a new one', () => {
+  const [a, b] = sampleScenario.plans
+  const two = [actual('before'), actual('last')]
+  const cases: [Scenario, unknown][] = [
+    [
+      withPlans(two),
+      [
+        ['before', goodAmounts],
+        ['last', []],
+      ],
+    ],
+    [
+      withPlans(two, [a.id, 'last']),
+      [
+        ['before', []],
+        ['last', goodAmounts],
+      ],
+    ],
+    [
+      withPlans(two, ['last', 'before']),
+      [
+        ['before', []],
+        ['last', goodAmounts],
+      ],
+    ],
+  ]
+  for (const [scenario, expected] of cases) {
+    const next = withCsv(scenario, team(goodCsv), added)
+    assert.deepEqual(
+      paidIn(next).map(([id, , amounts]) => [id, amounts]),
+      expected,
+    )
+    assert.deepEqual(validate(next), [])
+    // Nobody's old amount stays behind, under any id.
+    assert.doesNotMatch(JSON.stringify(next.plans), /"(tom|priya)"/)
+  }
+  // The names are taken already, in another letter case.
+  const named = [
+    { ...a, name: 'what was PAID' },
+    { ...b, name: 'What was paid (2)' },
+  ]
+  const next = withCsv({ ...sampleScenario, plans: named }, team(goodCsv), added)
+  assert.deepEqual(paidIn(next), [['new', 'What was paid (3)', goodAmounts]])
+  assert.deepEqual(validate(next), [])
+})
+
+test('without amounts in the file, a plan of actual payouts is left with none', () => {
+  const next = withCsv(withPlans([actual('last')]), team(one(['500', '130', '62', '4'])), added)
+  assert.deepEqual(paidIn(next), [['last', 'last', []]])
+  assert.deepEqual(validate(next), [])
+})
+
+test('the template has the columns that a file needs, whatever the measures are called', () => {
+  const names = [
+    'Tickets, closed',
+    '"Good"  calls',
+    'Zufriedenheit für März',
+    '1. Antwort; Minuten',
+  ]
+  const forMeasures = names.map((name) => ({ ...tickets, id: name, name }))
+  const template = csvTemplate(forMeasures)
+  assert.ok(
+    template.startsWith('\uFEFFname,role,bonus_opportunity,actual_payout,"Tickets, closed",'),
+  )
+  assert.deepEqual(problems(template, forMeasures), ['  noPeople'])
+  const filled = `${template}Ada Moss,Agent,500,,1,2,3,4\r\n`
+  const bytes = new TextEncoder().encode(filled)
+  assert.deepEqual(
+    team(decodeCsv(bytes), forMeasures).results.map(({ measureId, value }) => [measureId, value]),
+    names.map((name, i) => [name, i + 1]),
   )
 })

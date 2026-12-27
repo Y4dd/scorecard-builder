@@ -46,12 +46,12 @@ export async function typeInCell(within: Page | Locator, label: string, text: st
   await cell.press('Tab')
 }
 
-/** Clicks a control that opens the file window, and picks a file with this name and text. */
-export async function pickFile(control: Locator, name: string, text: string) {
+/** Clicks a control that opens the file window, and picks a file with this name and text, or these bytes. */
+export async function pickFile(control: Locator, name: string, content: string | Buffer) {
   const chooser = control.page().waitForEvent('filechooser')
   await control.click()
   const type = name.endsWith('.csv') ? 'text/csv' : 'application/json'
-  await (await chooser).setFiles({ name, mimeType: type, buffer: Buffer.from(text) })
+  await (await chooser).setFiles({ name, mimeType: type, buffer: Buffer.from(content) })
 }
 
 const cells = (rows: Element[]) =>

@@ -8,9 +8,22 @@
   margin-top: 8px;
 }
 
-.period {
-  max-width: 28ch;
+/* The period is beside the import where there is room, so that the grid starts higher. */
+.over-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+  align-items: end;
+  justify-content: space-between;
   margin-top: 20px;
+}
+
+.over-grid .import {
+  flex: 1 1 60ch;
+}
+
+.period {
+  flex: 0 1 28ch;
 }
 
 /* Or the words in it that only a screen reader gets would widen the page. */

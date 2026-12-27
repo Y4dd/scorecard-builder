@@ -71,13 +71,13 @@ export const fileButtonsCopy = {
    * The team's name and the day and time here, without what a file name can't have. To the second, because
    * a second file with the same name didn't show up in Safari (docs/decisions/phase-0.md, P0-T3).
    */
-  fileName: (team: string, now: Date) => {
+  fileName: (team: string, now: Date, type = 'json') => {
     const allowed = team.replace(/[\\/:*?"<>|\p{Cc}\s]+/gu, ' ').replace(/^[ .]+/, '')
     // Counted in whole characters. Four bytes each at most, and a file name can have 255.
     const name = [...allowed].slice(0, 50).join('').trim() || 'Team'
     // Shifted, because this always writes the time in London, where it can be tomorrow already.
     const here = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString()
-    return `${name} ${here.slice(0, 10)} ${here.slice(11, 19).replaceAll(':', '.')}.json`
+    return `${name} ${here.slice(0, 10)} ${here.slice(11, 19).replaceAll(':', '.')}.${type}`
   },
 
   /** The reminder. `stored`: the browser has this version, and it isn't only on the page. */

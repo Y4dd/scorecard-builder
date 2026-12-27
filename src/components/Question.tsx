@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact'
 import { useId, useLayoutEffect, useRef } from 'preact/hooks'
 import './question.css'
 
@@ -13,13 +14,18 @@ export interface QuestionWords {
 /**
  * Asks before something is replaced or deleted. It opens where it is mounted, so mount it when the
  * question comes up and take it away in `onAnswer`, at once. Escape is a no.
+ *
+ * What is asked about can stand between the words and the buttons, such as a preview (question.css, "wide").
  */
 export function Question({
   words: { title, text, yes, no },
   onAnswer,
+  children,
 }: {
-  words: QuestionWords
+  /** Without `yes` there is nothing to do yet. */
+  words: Omit<QuestionWords, 'yes'> & Partial<QuestionWords>
   onAnswer: (yes: boolean) => void
+  children?: ComponentChildren
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const id = useId()
@@ -36,7 +42,7 @@ export function Question({
   return (
     <dialog
       ref={dialog}
-      class="question"
+      class={children ? 'question wide' : 'question'}
       aria-labelledby={id}
       aria-describedby={`${id}-text`}
       onCancel={() => answer(false)}
@@ -45,14 +51,17 @@ export function Question({
     >
       <h2 id={id}>{title}</h2>
       <p id={`${id}-text`}>{text}</p>
-      <div>
-        {/* First, so it has the focus when the question opens. */}
-        <button type="button" onClick={() => answer(false)}>
+      {children}
+      <div class="answers">
+        {/* It has the focus when the question opens, unless a field before it asks for that. */}
+        <button type="button" autofocus onClick={() => answer(false)}>
           {no}
         </button>
-        <button type="button" onClick={() => answer(true)}>
-          {yes}
-        </button>
+        {yes && (
+          <button type="button" onClick={() => answer(true)}>
+            {yes}
+          </button>
+        )}
       </div>
     </dialog>
   )

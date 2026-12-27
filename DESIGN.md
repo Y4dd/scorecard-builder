@@ -223,6 +223,13 @@ Many rows with the same few figures, such as the people (`src/screens/People.tsx
 - **Whose row it is** always shows: the names stay on the left when the figures scroll sideways. On a laptop with up to 7 columns of figures nothing scrolls sideways, and the headings stay in view too. A field that gets the focus is never under either.
 - Text too long for its field ends in "…", so a long amount can't look like a smaller one.
 
+### Import window
+Everyone at once from a spreadsheet (`src/components/ImportCsv.tsx`): a Question up to 960px wide, with what was read between its words and its buttons. That part scrolls by itself between two 1px ink lines, so the question and the buttons stay in view.
+- **Preview:** a table on the sheet, never white, because nothing in it can be changed there. It shows the team as it would be, with the grid's own sentences under a row. The headings and the names stay in view. Results have no thousands separator, so that a misread "4,125" can't be missed.
+- **Something is wrong:** a list instead of the table, one sentence for each cell, with its row and column. There is no button to replace anybody until the list is empty.
+- **Pasted cells** go into a white field at the top of the same window. What comes under it changes with each key, so a slip can be put right there.
+- **On the People screen** it is three buttons between two small lines of text, with the period beside them on a laptop. Afterwards a line there says what was imported, and has the focus.
+
 ### Panel
 White, 1.5px ink border, 16px padding. Only for groups of controls. What the controls lead to sits on the sheet: the total cost is one small line right under the sliders' panel, each amount behind its plan's square, and it stays in view with them. Above the panel are two small lines: before a move, what to do; after one, whose pay it changed the most, from what to what, against the starting weights. They are always two lines, so the sliders never move. Several people level for it are counted, not named.
 

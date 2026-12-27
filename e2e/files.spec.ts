@@ -181,7 +181,7 @@ for (const address of ['./', './#people', './#sample']) {
       await leave()
       await expect(question(page)).toHaveCount(0)
       // Or a browser wouldn't report the same file, picked again, as a change. Playwright always does.
-      await expect(page.locator('input[type="file"]')).toHaveValue('')
+      await expect(page.locator('.files input[type="file"]')).toHaveValue('')
       expect(await stored(page)).toBe(before)
     }
     await open(page, JSON.stringify(south))

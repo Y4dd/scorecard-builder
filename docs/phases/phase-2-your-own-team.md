@@ -116,7 +116,7 @@ One grid: name, role, bonus opportunity, a column per measure with its unit, and
 - **The fields:** in a `cell`, a field now has its label as `aria-label` (the accessibility engine doesn't find a hidden `<label>`), and `describedBy` links other words to it. `onKeyDown` is gone from the fields: the table handles Enter for all of them.
 - **T8:** a click that leaves a field can miss its button, because the field's error comes or goes and moves the button. Here the buttons keep the focus where it is until the click has worked (`stay` in `src/screens/People.tsx`). Measures, Plans and the footer's links don't do that yet.
 
-### P2-T5: CSV import with a preview
+### P2-T5: CSV import with a preview [built 2026-12-26, manual check pending]
 **Depends on:** P2-T4. **Model:** Opus.
 
 **First the parser,** `src/store/csv.ts`, which needs nothing from T4 and lands on its own: text and measures in, the new people and results or a list of problems out. Papa Parse splits the cells. The rules are the specification's "CSV import" as changed by `docs/decisions/kickoff.md`, with rows numbered as in the spreadsheet. `e2e/fixtures.ts` has a good file and one bad file per rule. All problems are listed at once, not only the first. It reads "$500.00", "1,250", "62%" and line breaks inside a cell. In a file with semicolons a comma is the decimal mark. Anything with two possible meanings is refused with a message, never guessed. Bytes are read as UTF-8, and as Windows-1252 when they aren't valid UTF-8, because plain "CSV" from Excel is.
@@ -132,7 +132,17 @@ One grid: name, role, bonus opportunity, a column per measure with its unit, and
 - **A number split by its own comma** (1,250 without quotes) is noticed because the row is longer than the header. Excel 16.0 gives every row as many cells as the header (tried with a formatted and a filled cell far down), so its files pass. A row that also lacks its last cell can't be noticed: the preview has to show it.
 - **Excel's accounting format** writes a zero as "$-", so that is 0. A lone "-" is refused, because people also type it for "nothing". Numbers such as 1.23457E+14 are refused, because digits are already lost.
 - **Only dollars.** "€500" is refused, not read as $500.
-- **Still missing:** an empty or a repeated name isn't refused yet. That uses P2-T1's name rule, and comes with the screen.
+
+**Built, the screen:** `src/components/ImportCsv.tsx` with its words in `src/copy/importCsv.ts`, and `e2e/import.spec.ts`. The look is in `DESIGN.md` ("Import window").
+- **The preview is the team as it would be:** `withCsv` in `src/store/csv.ts` makes it, and confirming saves that same team. So the preview's sentences are the grid's own, such as "Incomplete" and "58 is below the baseline of 60".
+- **One window for a file and for pasted cells.** With pasted cells the text stays in a field above the preview, so a slip can be put right there. Several cells pasted into the grid open that window with them, because a field would take them as one text. They don't fill the grid from that cell on: only column names say what a number is, and nothing is guessed.
+- **Everyone is replaced,** also people with the same name, as the kickoff decided. The question counts who goes, with their results and actual payouts.
+- **Actual payouts** go into the plan of actual payouts that is compared, or else the first one. If there is none, a plan called "Current bonus" is added. It isn't compared until somebody chooses it, and the line after the import links to Plans for that. Any other such plan is left without amounts, and the window names it. A column with nothing in it counts as no column, because the template has one.
+- **The template** has only the column names. An example person in it could end up in a team. Excel 16.0 opened it as UTF-8 and still saved it so with two people typed in, one named Őrs, and it was read right.
+- **Names:** the later of two rows with the same name is refused and names the earlier one. An empty name is refused too, which also catches most rows with totals. A total row with a name is read as a person, and the preview shows it.
+- **A measure whose name is missing or used twice** has to be put right first, because the columns are found by those names. While a baseline or a goal is still blank, a number of 1 or less for a measure in % is refused, as in the parser's rule above.
+- **On a laptop the period is beside the import,** no longer under it, so the grid starts higher.
+- **Known limits:** with several plans of actual payouts nobody can choose which one is filled. A file over 1 MB is refused. The tests use neither the clipboard nor a real paste: they fill the field, and send the grid a made-up paste event.
 
 ### P2-T6: The Plans screen [built 2026-12-26, manual check pending]
 **Depends on:** P2-T3. **Model:** Opus.

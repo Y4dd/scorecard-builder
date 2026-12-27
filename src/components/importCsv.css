@@ -1,1 +1,119 @@
-/* Importing people from a CSV file, on the People screen. */
+/* Importing people from a spreadsheet: its place on the People screen, and what is in its window. */
+.import {
+  max-width: 75ch;
+  font-size: var(--small);
+}
+
+.import > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.import > p + p {
+  margin-top: 8px;
+}
+
+.question label {
+  display: block;
+  margin-top: 16px;
+  font-size: var(--small);
+}
+
+.question textarea {
+  display: block;
+  width: 100%;
+  min-height: 5rem;
+  padding: 7px 8px;
+  margin-top: 4px;
+  font: inherit;
+  color: var(--ink);
+  tab-size: 16;
+  resize: vertical;
+  background: var(--field);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+}
+
+/* What was read, on the sheet because nothing in it can be changed here. */
+.question .preview {
+  flex: 0 1 auto;
+  min-height: 7rem;
+  container-type: inline-size;
+  margin-top: 16px;
+  overflow: auto;
+  font-size: var(--small);
+  border-block: 1px solid var(--edge);
+}
+
+.preview ul {
+  padding: 0 0 0 1.25rem;
+  margin: 8px 0;
+}
+
+.preview li + li {
+  margin-top: 6px;
+}
+
+.preview table {
+  margin: 0;
+  /* With shared borders, the line under headings that stay in view would scroll away. */
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.preview :is(th, td) {
+  padding-inline: 8px;
+  vertical-align: top;
+}
+
+.preview thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  overflow-wrap: normal; /* or a column gets narrower than a word of its heading */
+  vertical-align: bottom;
+  background: var(--ground);
+}
+
+.preview thead .hint {
+  display: block;
+  margin-top: 2px;
+  font-weight: normal;
+}
+
+.preview tr:not(.mark) > :nth-child(2) {
+  min-width: 5rem;
+  text-align: left;
+  white-space: normal;
+}
+
+.preview tbody + tbody > tr:first-child > * {
+  border-top: var(--row-rule);
+}
+
+/* Whose row it is stays in view when the figures scroll sideways. */
+.preview tr > th:first-child {
+  position: sticky;
+  left: 0;
+  min-width: 6.5rem;
+  padding-left: 0;
+  background: var(--ground);
+}
+
+.preview thead th:first-child {
+  z-index: 2;
+}
+
+.preview .mark td {
+  padding: 0 0 8px 16px;
+}
+
+/* In view, however far the figures are scrolled. */
+.preview .mark p {
+  position: sticky;
+  left: 16px;
+  max-width: calc(100cqi - 16px);
+  margin: 0;
+}

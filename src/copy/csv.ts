@@ -3,7 +3,7 @@ import type { CsvProblem } from '../store/csv.ts'
 // Every message about a CSV file, or pasted cells, that can't be read.
 
 /** Says where to look first, as "Row 3, Solved first time: ". */
-export function csvProblemText({ code, row, column, cell = '', mark }: CsvProblem) {
+export function csvProblemText({ code, row, column, cell = '', mark, firstRow }: CsvProblem) {
   const place = [row && `Row ${row}`, column].filter(Boolean).join(', ')
   const where = place && `${place}: `
   const typed = `“${cell}”`
@@ -19,6 +19,8 @@ export function csvProblemText({ code, row, column, cell = '', mark }: CsvProble
     missingColumn: 'this column is missing.',
     columnTwice: 'there is more than one column with this name.',
     outside: `${cell ? `${typed} is in a column without a name` : 'this row has more cells than row 1'}. If a number is split over two cells, write it without a comma, such as 1250.`,
+    noName: 'the name is empty. If this row is a total, leave it out.',
+    nameTwice: `${typed} is also in row ${firstRow}. Give each person a name of their own.`,
     blank: 'the amount is empty. Write 0 if there is none.',
     notANumber: money
       ? `${typed} isn’t an amount in dollars, such as 500.`
