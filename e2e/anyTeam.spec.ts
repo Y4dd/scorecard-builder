@@ -12,6 +12,7 @@ import { openEveryone, redoByHand } from './byHand.ts'
 import { buildScenario, fiveMeasures, largeTeam, newScorecard } from './fixtures.ts'
 import {
   accessibilityProblems,
+  enlarge,
   fontsReady,
   moveSlider,
   placeScenario,
@@ -341,8 +342,8 @@ for (const [size, scenario] of [
 }
 
 /** Every text has its own line and its own column. Lists each two where one covers the other. */
-const covered = (page: Page) =>
-  page.locator('.result, .money, .chart, .weights').evaluateAll((places) =>
+const covered = (page: Page, places = '.result, .money, .chart, .weights') =>
+  page.locator(places).evaluateAll((places) =>
     places.flatMap((place) => {
       const walk = document.createTreeWalker(place, NodeFilter.SHOW_TEXT)
       const boxes: { node: Node; text: string; box: DOMRect }[] = []
@@ -393,6 +394,53 @@ test('long names and large amounts run into nothing, and the scale has round ste
     expect(past, `${width} wide`).toBeLessThan(0)
   }
   expect(await accessibilityProblems(page)).toEqual([])
+})
+
+test('the chart’s words are beside its bars, and grow with the reader’s text size as far as they fit', async ({
+  page,
+  baseURL,
+}) => {
+  /** The size of the words, how far the longest name is from the bars, and a bar from its difference. */
+  const chart = () =>
+    page.locator('.chart').evaluate((chart) => {
+      const text = document.createRange()
+      const ends = [...chart.querySelectorAll('.name')].map((name) => {
+        text.selectNodeContents(name)
+        const cut = name.getBoundingClientRect().right
+        return Math.min(cut, text.getBoundingClientRect().right)
+      })
+      const rooms = [...chart.querySelectorAll('.person')].flatMap((person) => {
+        const difference = person.querySelector('.difference')?.getBoundingClientRect().left ?? 0
+        const drawn = person.querySelectorAll('rect, .zero')
+        return [...drawn].map((one) => difference - one.getBoundingClientRect().right)
+      })
+      return {
+        size: Number.parseFloat(getComputedStyle(chart).fontSize),
+        toNames:
+          (chart.querySelector('.grid')?.getBoundingClientRect().left ?? 0) - Math.min(...ends),
+        toDifferences: Math.min(...rooms),
+      }
+    })
+  await open(page, baseURL, hardest())
+  for (const [width, larger] of [
+    [1366, 26],
+    [900, 24],
+    [390, 16],
+    [320, 13],
+  ]) {
+    await page.setViewportSize({ width, height: 800 })
+    for (const size of [13, larger]) {
+      await page.evaluate(() => document.documentElement.removeAttribute('style'))
+      if (size === larger) await enlarge(page)
+      const { size: seen, toNames, toDifferences } = await chart()
+      const where = `${width} wide, ${size === larger ? 'large' : 'usual'} text`
+      expect(Math.floor(seen), where).toBe(size)
+      expect(toNames, where).toBeGreaterThan(0)
+      expect(toNames, where).toBeLessThan(10)
+      expect(toDifferences, where).toBeGreaterThan(0)
+      expect(await covered(page, '.chart'), where).toEqual([])
+    }
+  }
 })
 
 test('every bar is as long as its payout on the chart’s scale', async ({ page, baseURL }) => {

@@ -499,10 +499,16 @@ td {
   }
 }
 
+.chart-room {
+  container-type: inline-size;
+  margin-top: 8px;
+}
+
+/* 13px at the usual text size, and larger with the reader's as far as there is room: at 13px everything
+   fits in 288 pixels, the chart's width on the narrowest phone, so at 4.5% it fits in any. */
 .chart {
   display: block;
-  margin-top: 8px;
-  font-size: 13px;
+  font-size: clamp(13px, 0.8125rem, 4.5cqi);
 }
 
 /* The page's own text color, a pair with the background that the accessibility test checks. */
@@ -518,11 +524,12 @@ td {
   text-anchor: middle;
 }
 
-/* Level with the other words in the row, and never into the bars or the next row. */
+/* Right beside the bars, level with the other words in the row, and never into the bars or the next row. */
 .name {
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 28px;
+  line-height: calc(28em / 13);
+  text-align: right;
   white-space: nowrap;
 }
 

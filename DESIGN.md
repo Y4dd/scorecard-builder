@@ -145,7 +145,7 @@ It is for a laptop in an office by day, so it is light only.
 - **Heading** (700, 1.125rem): the scenario's name, each section, the table's caption and the app's name.
 - **Body** (400, 1rem): labels and running text, at most 75 characters a line.
 - **Small** (400, 0.875rem): tables, hints and the notice.
-- **Chart** (400, 13px): the chart's text, in pixels so that it keeps its size at any width. Also tables and the header's links on a phone.
+- **Chart** (400, 13px): the chart's text, at any width. It grows with the reader's text size, together with the bars, up to 4.5% of the chart's width: on the narrowest phone 13px is that much, and everything fits. Also tables and the header's links on a phone.
 - **Fine** (400, 12px): the same tables and links under 375px, and running text and tables on paper. Nothing is smaller.
 - **Paper heading** (700, 15px): headings on paper, where a screen that is edited prints as it is. The Summary has sizes of its own.
 - **Figure**: any column of money, scores or weights has digits of equal width (`tabular-nums`), set slightly closer because this font spaces them widely.
@@ -298,7 +298,7 @@ The last section, Licenses, links the notices file that the build writes.
 - **A heading that sorts** is a button that looks like the heading: bold text with two small open arrowheads. The column in use has one filled arrowhead instead, down for highest first. The order is also a sentence above the table, which a screen reader says each time it changes.
 
 ### Chart
-Two 10px bars per person, 2px apart, on thin grid lines. Its key is a sentence per plan that says what the plan pays, with that plan's square hanging to the left. A payout of nothing has no bar. In its place stands its plan's square, a little off the line where bars begin, and "$0"; without the square, that would read as the label of the other plan's bar. Someone who gets nothing from either has "$0 under both plans". The scale has two to four round steps ($0, $200, $400, $600), up to the first that covers the most either plan can pay, and is short from $10,000 on ($15K). It doesn't change as the sliders move. A name that would reach the bars ends in an ellipsis, because the table has all of it. All text uses `currentColor`, because the accessibility engine doesn't check text inside an SVG.
+Two 10px bars per person, 2px apart, on thin grid lines. Names end right beside the bars, so that nobody has to cross an empty column to find the right row. Its key is a sentence per plan that says what the plan pays, with that plan's square hanging to the left. A payout of nothing has no bar. In its place stands its plan's square, a little off the line where bars begin, and "$0"; without the square, that would read as the label of the other plan's bar. Someone who gets nothing from either has "$0 under both plans". The scale has two to four round steps ($0, $200, $400, $600), up to the first that covers the most either plan can pay, and is short from $10,000 on ($15K). It doesn't change as the sliders move. A name that would reach the bars ends in an ellipsis, because the table has all of it. All text uses `currentColor`, because the accessibility engine doesn't check text inside an SVG.
 
 ## Do's and Don'ts
 

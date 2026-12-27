@@ -8,7 +8,9 @@ import { Explained } from './Term.tsx'
 const ROW = 28
 const BAR = 10
 const TOP = 20
-// Positions across are percentages, so the chart fits any width while its text keeps its size.
+// Down, the sizes above are pixels at the usual text size, and grow with the reader's.
+const em = (pixels: number) => `${pixels / 13}em`
+// Positions across are percentages, so the chart fits any width.
 const LEFT = 30
 const WIDTH = 46
 const barTop = (plan: number) => 4 + plan * (BAR + 2)
@@ -18,7 +20,7 @@ const across = (share: number) => `${LEFT + WIDTH * share}%`
 function Zeros({ payouts, top }: { payouts: readonly number[]; top: number }) {
   if (payouts.every((cents) => cents === 0)) {
     return (
-      <text class="zero" x={across(0)} dx={4} y={top + 19}>
+      <text class="zero" x={across(0)} dx={em(4)} y={em(top + 19)}>
         {compareCopy.nothing}
       </text>
     )
@@ -32,12 +34,12 @@ function Zeros({ payouts, top }: { payouts: readonly number[]; top: number }) {
       <rect
         class={`square bar-${plan}`}
         x={across(0)}
-        y={y}
-        width={BAR}
-        height={BAR}
+        y={em(y)}
+        width={em(BAR)}
+        height={em(BAR)}
         transform="translate(5)"
       />
-      <text class="zero" x={across(0)} dx={19} y={y + BAR - 1}>
+      <text class="zero" x={across(0)} dx={em(19)} y={em(y + BAR - 1)}>
         {shortMoney(0)}
       </text>
     </>
@@ -66,53 +68,55 @@ export function PayoutChart({
           </p>
         ))}
       </figcaption>
-      <svg
-        class="chart"
-        width="100%"
-        height={bottom + 20}
-        role="img"
-        aria-label={compareCopy.chart(period)}
-      >
-        <text class="difference" x="100%" y={11}>
-          {compareCopy.difference}
-        </text>
-        {steps.map((cents) => (
-          <g key={cents}>
-            <line
-              class="grid"
-              x1={across(cents / end)}
-              x2={across(cents / end)}
-              y1={TOP}
-              y2={bottom}
-            />
-            <text class="tick" x={across(cents / end)} y={bottom + 15}>
-              {scaleMoney(cents, mostCents)}
-            </text>
-          </g>
-        ))}
-        {people.map(({ performer, payouts, difference }, row) => (
-          <g key={performer.id} class="person">
-            {/* SVG text can't be cut short where the bars begin. */}
-            <foreignObject x={0} y={TOP + row * ROW} width={`${LEFT - 1}%`} height={ROW}>
-              <div class="name">{performer.name}</div>
-            </foreignObject>
-            {payouts.map((cents, i) => (
-              <rect
-                key={plans[i].id}
-                class={`bar-${i}`}
-                x={across(0)}
-                y={TOP + row * ROW + barTop(i)}
-                width={`${(WIDTH * cents) / end}%`}
-                height={BAR}
+      <div class="chart-room">
+        <svg
+          class="chart"
+          width="100%"
+          height={em(bottom + 20)}
+          role="img"
+          aria-label={compareCopy.chart(period)}
+        >
+          <text class="difference" x="100%" y={em(11)}>
+            {compareCopy.difference}
+          </text>
+          {steps.map((cents) => (
+            <g key={cents}>
+              <line
+                class="grid"
+                x1={across(cents / end)}
+                x2={across(cents / end)}
+                y1={em(TOP)}
+                y2={em(bottom)}
               />
-            ))}
-            <Zeros payouts={payouts} top={TOP + row * ROW} />
-            <text class="difference" x="100%" y={TOP + row * ROW + 19}>
-              {change(difference)}
-            </text>
-          </g>
-        ))}
-      </svg>
+              <text class="tick" x={across(cents / end)} y={em(bottom + 15)}>
+                {scaleMoney(cents, mostCents)}
+              </text>
+            </g>
+          ))}
+          {people.map(({ performer, payouts, difference }, row) => (
+            <g key={performer.id} class="person">
+              {/* SVG text can't be cut short where the bars begin. */}
+              <foreignObject x={0} y={em(TOP + row * ROW)} width={`${LEFT - 1}%`} height={em(ROW)}>
+                <div class="name">{performer.name}</div>
+              </foreignObject>
+              {payouts.map((cents, i) => (
+                <rect
+                  key={plans[i].id}
+                  class={`bar-${i}`}
+                  x={across(0)}
+                  y={em(TOP + row * ROW + barTop(i))}
+                  width={`${(WIDTH * cents) / end}%`}
+                  height={em(BAR)}
+                />
+              ))}
+              <Zeros payouts={payouts} top={TOP + row * ROW} />
+              <text class="difference" x="100%" y={em(TOP + row * ROW + 19)}>
+                {change(difference)}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
     </figure>
   )
 }
