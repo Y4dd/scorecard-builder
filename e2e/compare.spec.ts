@@ -212,11 +212,12 @@ for (const [device, width, height] of [
     }) => {
       await page.goto('/')
       const term = (name: string) => page.locator('main').getByRole('button', { name, exact: true })
+      // On Windows, Playwright's WebKit passes over links, with Tab and with Alt+Tab. On CI's Linux it doesn't.
+      const passesLinks = browserName === 'webkit' && process.platform === 'win32'
       const inOrder = [
         page.getByRole('button', { name: fileButtonsCopy.open }),
         page.getByRole('button', { name: teamCopy.makeMine }),
-        // Playwright's WebKit passes over links, with Tab and with Alt+Tab.
-        ...(browserName === 'webkit' ? [] : await page.locator('nav').getByRole('link').all()),
+        ...(passesLinks ? [] : await page.locator('nav').getByRole('link').all()),
         page.locator('.result .term'),
         term('goal'),
         page.getByLabel(compareCopy.hideNames),
@@ -226,7 +227,7 @@ for (const [device, width, height] of [
         term('Weights'),
         page.getByRole('button', { name: weightsCopy.reset }),
         ...(await page.getByRole('slider').all()),
-        ...(browserName === 'webkit' ? [] : [page.locator('.volume').getByRole('link')]),
+        ...(passesLinks ? [] : [page.locator('.volume').getByRole('link')]),
       ]
       for (const control of inOrder) {
         await page.keyboard.press('Tab')
