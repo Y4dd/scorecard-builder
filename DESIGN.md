@@ -204,7 +204,7 @@ One page to take to a meeting (`src/screens/Summary.tsx`). On a laptop it shows 
 - **At the top,** three boxes with an ink edge, as in the head of a form: the team, the period and the day it is printed. Each has its label at the small size over its content in bold.
 - **In two columns:** the counts beside the costs, then the measures beside the plans. Then, across the page, who is left out, the volume warning, everyone's pay, and the notice.
 - **Its text** is 12px, its headings 14px and its counts 17px. There is no chart, because the table has every figure.
-- **The reason** under everyone who loses is a mark of one line: the sum, then the measure that takes the most off the total.
+- **The reason** under everyone who loses is a mark of one line: the sum, then the measure that takes the most off the total, or those that are level.
 - **Weights that aren't the team's own** are named twice, in a line right under the boxes and in the column's heading.
 - **It is read later, by others,** so the period is named in full, a source has its address, and no word needs a click to be explained.
 - **It is full:** ten people with five measures and every note leave 25px of a Letter page. A new part has to take the place of another.
