@@ -14,6 +14,7 @@ import { workingCopy } from '../copy/working.ts'
 import { biggestChange, compare } from '../logic/compare.ts'
 import type { Scenario } from '../types.ts'
 import type { SliderMoves } from './moves.ts'
+import { useWide } from './wide.ts'
 
 export function Compare({
   scenario,
@@ -45,6 +46,7 @@ export function Compare({
   const panel = useRef<HTMLElement>(null)
   const nobody = people.length === 0
   const held = sortedBy !== weighting
+  const wide = useWide()
   useLayoutEffect(() => {
     const section = panel.current
     // Not while a slider moves: a line under the sliders can wrap then, and the panel would stop higher.
@@ -73,6 +75,17 @@ export function Compare({
       </>
     )
   }
+  // Above the chart where that is beside the result. In one column the chart comes first, and these come
+  // after it in the code too, so that the keyboard and a screen reader meet them where they are seen.
+  const around = (
+    <>
+      <div class="money">
+        <Costs comparison={comparison} period={period} />
+        {comparison.leftOut.length > 0 && <LeftOut {...comparison} />}
+      </div>
+      {notice}
+    </>
+  )
   return (
     <>
       <section class={own ? 'result own' : 'result'}>
@@ -99,12 +112,7 @@ export function Compare({
         </ul>
       </section>
 
-      <div class="money">
-        <Costs comparison={comparison} period={period} />
-        {comparison.leftOut.length > 0 && <LeftOut {...comparison} />}
-      </div>
-
-      {notice}
+      {wide && around}
 
       <HideNames {...names} />
 
@@ -137,6 +145,8 @@ export function Compare({
           <a href={compareCopy.volumeSource}>{compareCopy.volumeStudy}</a>
         </p>
       )}
+
+      {!wide && around}
 
       <div class="scrolls">
         <table class={held ? 'payouts held' : 'payouts'}>

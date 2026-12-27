@@ -272,6 +272,12 @@ a {
   font-size: var(--small);
 }
 
+/* In one column they follow the result, and stand on the line of the chart's heading as on a laptop. */
+.result + .hide-names {
+  float: right;
+  margin: calc(var(--gap) - 1px) 0 0 12px;
+}
+
 /* With nobody to compare, all across the page. */
 .nobody,
 .nobody ~ :is(.hide-names, .notice) {
@@ -481,6 +487,10 @@ td {
   .hide-names {
     min-height: 44px;
   }
+
+  .result + .hide-names {
+    margin-top: calc(var(--gap) - 11px);
+  }
 }
 
 @media screen and (pointer: coarse) {
@@ -563,8 +573,9 @@ td .swatch {
   margin: 0 0 0 4px;
 }
 
-/* The plans' key. The square hangs, so the words line up. */
+/* The plans' key. The square hangs, so the words line up, under "Hide names" and not beside it. */
 .rule {
+  clear: right;
   padding-left: 18px;
   margin-top: 6px;
   font-size: var(--small);

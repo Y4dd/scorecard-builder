@@ -214,12 +214,14 @@ for (const [device, width, height] of [
       const term = (name: string) => page.locator('main').getByRole('button', { name, exact: true })
       // On Windows, Playwright's WebKit passes over links, with Tab and with Alt+Tab. On CI's Linux it doesn't.
       const passesLinks = browserName === 'webkit' && process.platform === 'win32'
+      // The costs stand above the chart on a laptop, and below the sliders on a phone.
+      const costs = [term('goal')]
       const inOrder = [
         page.getByRole('button', { name: fileButtonsCopy.open }),
         page.getByRole('button', { name: teamCopy.makeMine }),
         ...(passesLinks ? [] : await page.locator('nav').getByRole('link').all()),
         page.locator('.result .term'),
-        term('goal'),
+        ...(device === 'laptop' ? costs : []),
         page.getByLabel(compareCopy.hideNames),
         term('total score'),
         term('cap'),
@@ -228,6 +230,7 @@ for (const [device, width, height] of [
         page.getByRole('button', { name: weightsCopy.reset }),
         ...(await page.getByRole('slider').all()),
         ...(passesLinks ? [] : [page.locator('.volume').getByRole('link')]),
+        ...(device === 'phone' ? costs : []),
       ]
       for (const control of inOrder) {
         await page.keyboard.press('Tab')
@@ -284,18 +287,30 @@ test('a plan that pays only for volume says so, with its study', async ({ page }
   expect(await sliders.first().boundingBox(), 'the sliders stay where they are').toEqual(before)
 })
 
-test('a phone shows the result first, and the chart before the sliders', async ({ page }) => {
+test('a phone shows the result, then the chart, then the sliders, and the rest below', async ({
+  page,
+}) => {
   // Assumed: what a phone's browser leaves of a screen 844 pixels high.
   await page.setViewportSize({ width: 390, height: 664 })
   await page.goto('/')
   await fontsReady(page)
   await expect(page.locator('.result')).toBeInViewport({ ratio: 1 })
-  // WebKit rounds the box around it down, by less than a pixel.
-  await expect(page.locator('.compare .costs')).toBeInViewport({ ratio: 0.99 })
-  const chart = await page.locator('.chart').boundingBox()
-  const sliders = await page.locator('.weights').boundingBox()
-  if (!chart || !sliders) throw new Error('The page has no chart or no sliders')
-  expect(sliders.y).toBeGreaterThan(chart.y + chart.height)
+  // Browsers round the box around it, by less than a pixel.
+  await expect(page.locator('.person').first()).toBeInViewport({ ratio: 0.99 })
+  const inOrder = ['.result', '.chart', '.weights', '.costs', '.notice', '.payouts']
+  const ends = async () => {
+    const boxes = await Promise.all(
+      inOrder.map((part) => page.locator(`.compare ${part}`).boundingBox()),
+    )
+    return boxes.map((box) => ({ top: box?.y ?? 0, bottom: (box?.y ?? 0) + (box?.height ?? 0) }))
+  }
+  const places = await ends()
+  for (const [i, { top }] of places.slice(1).entries()) {
+    expect(top, inOrder[i + 1]).toBeGreaterThan(places[i].bottom)
+  }
+  // Turned on its side or in a wider window, the page changes with it.
+  await page.setViewportSize({ width: 1000, height: 664 })
+  await expect.poll(async () => (await ends())[3].top < (await ends())[1].top).toBe(true)
 })
 
 test('a slider move redraws every payout quickly', async ({ page, browserName }) => {

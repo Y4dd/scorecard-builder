@@ -156,7 +156,7 @@ It is for a laptop in an office by day, so it is light only.
 ## Layout
 
 - **Laptop (900px and wider):** at most 1040px of content. A 280px left column holds the result, then the sliders, which start just above the bars and stay in view while the right column scrolls. Where they are taller than the window, they stop once the last line under them is in it, and that place isn't worked out again while a slider moves. On the right are the costs, the notice, the chart and the payout table. All ten people of the sample, the sliders and the total cost fit in a 1366 by 650 window, with 2px to spare: a new line in the left column has to replace another.
-- **Narrower:** one column, in the order of the page's code: result, costs, notice, chart, sliders, table. The sliders sit right below the bars they change.
+- **Narrower:** one column: result, chart, sliders, volume warning, costs, notice, table. The sliders sit right below the bars they change, and "Hide names" is on the line of the chart's heading, as on a laptop. The page's code is in the same order in both layouts (`src/screens/wide.ts`), so the keyboard and a screen reader follow what is seen.
 - **Nothing above a slider changes height while it moves.** Text that can come and go with the weights, such as the volume warning, goes below the sliders. What has to be above them keeps its height when it is empty: the largest gain, the largest loss and the biggest change have one line each, and the reason has two with an own team. Where such a line is too long, the name in it is cut short with an ellipsis, never the amount.
 - **Phone:** tables drop to 13px, and to 12px under 375px. The arrows beside the names hang in the page's margin. With wide text spacing, large text or the longest scores, the payout table scrolls sideways by itself, and its sentences stay in the window. The page doesn't.
 - **Spacing:** 28px above a section, 4px between a heading and its hint, 5px above and below a table row.
@@ -232,7 +232,7 @@ One page to take to a meeting (`src/screens/Summary.tsx`). On a laptop it shows 
 - **It is full:** ten people with five measures and every note leave 8px of a Letter page. A new part has to take the place of another.
 
 ### Left out
-Who can't be compared, right under the costs they aren't in: how many in bold, then what is missing and for whom, then a link to where it is filled in. It is one paragraph at the small size, because every line of it moves the chart down. When nobody can be compared, it takes the place of the whole comparison, with each part on its own line, and only "Hide names" and the notice stay.
+Who can't be compared, right under the costs they aren't in: how many in bold, then what is missing and for whom, then a link to where it is filled in. It is one paragraph at the small size, because on a laptop every line of it moves the chart down. When nobody can be compared, it takes the place of the whole comparison, with each part on its own line, and only "Hide names" and the notice stay.
 
 ### Apply
 Only with an own team, under the total cost and outside the sliders' panel: a button and, beside it, whether the sliders' weights are the team's own. The words are always there. The button goes only while the team has a change that can't be saved, and the words then say so. With one measure there is no slider, no Reset and no Apply.
