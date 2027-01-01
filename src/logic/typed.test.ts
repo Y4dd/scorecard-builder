@@ -61,6 +61,21 @@ test('cents and tenths are exact, and never rounded', () => {
   assert.equal(readTyped('33.33', 1), 333.3)
 })
 
+test('money with 3 or more decimals that could be a thousand isn’t read as an amount', () => {
+  const { read } = numberKinds.money
+  for (const text of ['$1.500', '1.000', '12.500', '0.5000', '1,250.500', ' $1.500 ']) {
+    assert.ok(Number.isNaN(read(text)), text)
+  }
+  for (const [text, cents] of [
+    ['$1,500', 150_000],
+    ['1.50', 150],
+    ['1.5', 150],
+    ['4.123', 412.3],
+  ] as const) {
+    assert.equal(read(text), cents, text)
+  }
+})
+
 test('a number with more digits than can be held is refused, not rounded', () => {
   for (const text of ['0.12345678901234567890', '9007199254740993', '1'.padEnd(400, '0')]) {
     assert.ok(Number.isNaN(readTyped(text)), text)

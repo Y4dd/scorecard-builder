@@ -17,7 +17,11 @@ export const numberKinds = {
   },
   /** In cents. */
   money: {
-    read: (text: string) => readTyped(text, 2),
+    read: (text: string) => {
+      const cents = readTyped(text, 2)
+      // "$1.500" can be fifteen hundred dollars. An import refuses it too (src/store/csv.ts).
+      return /\.\d{3,}$/.test(text.trim()) && Number.isInteger(cents) ? Number.NaN : cents
+    },
     // An amount with half a cent must not look like a rounded one.
     write: (cents: number) =>
       Number.isInteger(cents) ? shortMoney(cents) : figure(movePoint(cents, 2)),

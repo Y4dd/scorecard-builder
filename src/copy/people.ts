@@ -43,7 +43,7 @@ export const peopleCopy = {
   /** Of the field with the name itself, which changes as it is typed. */
   nameField: (place: number) => `Person ${place}, name`,
   /** For an amount that is blank or can't be read. */
-  noAmount: 'Type an amount.',
+  noAmount: 'Type an amount, such as 1250.00.',
 
   add: 'Add a person',
   remove: 'Remove',

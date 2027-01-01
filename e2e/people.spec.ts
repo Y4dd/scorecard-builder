@@ -157,6 +157,7 @@ test('a repeated name and a figure that isn’t one are marked in place, and not
   for (const [column, text, error] of [
     [tickets.name, 'abc', words('notANumber')],
     [peopleCopy.bonus, 'abc', peopleCopy.noAmount],
+    [peopleCopy.bonus, '$1.500', peopleCopy.noAmount],
     [peopleCopy.bonus, '', peopleCopy.noAmount],
     [peopleCopy.bonus, '-5', words('money')],
     [paid.name, '1.005', words('money')],
