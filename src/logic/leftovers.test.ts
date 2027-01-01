@@ -47,6 +47,8 @@ test('Plan A is the sample’s while its rule is untouched and it is compared', 
   assert.ok(planA.type === 'threshold')
   // After the measure it pays on is typed over, it is still the sample's rule.
   assert.equal(left({ measures: [{ ...tickets, name: 'Revenue' }] })[2], 'Plan A')
+  // Nor is it the team's once it pays on another measure: 110 and $500 were set for the sample's.
+  assert.equal(left({ plans: [{ ...planA, measureId: solved.id }, planB] })[2], 'Plan A')
   assert.equal(left({ plans: [{ ...planA, name: 'Current' }, planB] })[2], 'Current')
   assert.equal(left({ plans: [{ ...planA, threshold: 120 }, planB] })[2], undefined)
   assert.equal(left({ plans: [{ ...planA, payoutCents: 40_000 }, planB] })[2], undefined)

@@ -23,6 +23,9 @@ export function leftovers(team: Scenario) {
     ),
     people: performers.filter((one) => isTheirs(one, team)).length,
     bonusCents: theirBonus(team),
+    // On another measure too: the sample's threshold then stands for something else, and isn't the team's either.
+    // shortcut: a team whose own plan really has the sample's threshold and payout is told so for good, unless it
+    // makes a new plan for it, save that it was seen if anyone meets that
     plan: plans.find(
       (plan) =>
         plan.type === 'threshold' &&
@@ -31,7 +34,6 @@ export function leftovers(team: Scenario) {
           (theirs) =>
             theirs.type === 'threshold' &&
             plan.id === theirs.id &&
-            plan.measureId === theirs.measureId &&
             plan.threshold === theirs.threshold &&
             plan.payoutCents === theirs.payoutCents,
         ),
