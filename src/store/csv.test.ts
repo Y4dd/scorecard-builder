@@ -353,8 +353,18 @@ test('amounts and numbers are read as a spreadsheet writes them', () => {
   assert.deepEqual(figures(['8.29', '66.66666667', '62.12 %', '4']), [829, 66.66666667, 62.12, 4])
 })
 
+test('a minus sign as this app writes it is read', () => {
+  for (const delimiter of [',', '\t']) {
+    const cells = ['500', '−1,130.5', '−62%', '4.1']
+    assert.deepEqual(figures(cells, delimiter), [50_000, -1130.5, -62, 4.1])
+  }
+  // The sign doesn't hide which mark is the decimal one.
+  assert.deepEqual(figures(['500', '1.130', '62%', '−4,5'], '\t'), [50_000, 1130, 62, -4.5])
+})
+
 const refusedNumbers = [
   ['-', 'notANumber'],
+  ['−', 'notANumber'],
   ['1.23457E+14', 'notANumber'],
   ['#DIV/0!', 'notANumber'],
   ['1,25,000', 'notANumber'],
@@ -384,6 +394,7 @@ const refusedAmounts = [
   ['€500', 'notANumber'],
   ['10%', 'notANumber'],
   ['-$500.00', 'negative'],
+  ['−$500.00', 'negative'],
   ['($500.00)', 'notANumber'],
   ['500.005', 'cents'],
   ['1.250', 'cents'],

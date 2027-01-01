@@ -9,9 +9,11 @@ const numbers: Record<Mark, RegExp> = {
 
 /** "$1,250.50" as "1250.50" when a period is the decimal mark, or undefined when it isn't a number then. */
 export function digits(cell: string, mark: Mark): string | undefined {
+  // With a minus sign as this app writes it.
+  const typed = cell.replace('−', '-')
   // How Excel's accounting format writes a zero.
-  if (/^\$ *-$/.test(cell)) return '0'
-  const [found, sign, whole = '0', decimals] = numbers[mark].exec(cell) ?? []
+  if (/^\$ *-$/.test(typed)) return '0'
+  const [found, sign, whole = '0', decimals] = numbers[mark].exec(typed) ?? []
   if (found === undefined) return undefined
   return sign + whole.replace(/\D/g, '') + (decimals ? `.${decimals}` : '')
 }
@@ -33,8 +35,7 @@ const kept = (plain: string) => plain.replace(/[-.]/g, '').replace(/^0+|0+$/g, '
  * cents, and a number with more digits than the computer can hold is NaN.
  */
 export function readTyped(text: string, places = 0, percent = false): number | null {
-  // With a minus sign as this app writes it.
-  const typed = text.trim().replace('−', '-')
+  const typed = text.trim()
   if (typed === '') return null
   const plain = digits(percent ? withoutPercent(typed) : typed, '.')
   if (plain === undefined) return Number.NaN
